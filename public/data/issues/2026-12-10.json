@@ -1,0 +1,1982 @@
+{
+  "date": "2026-12-10",
+  "title": "Kimi K3.1 Pro ngang Claude Mythos 5 trên cyber range của UK AISI; Theta học trực tiếp từ trọng số mạng nơ-ron",
+  "intro": "Viện An ninh AI của Anh (AISI) cho biết mô hình mở Kimi K3.1 Pro tấn công mạng mô phỏng ngang Claude Mythos 5, và không từ chối tác vụ nào. Weight Space Labs ra Theta, mô hình nền tảng đầu tiên học từ trọng số của mạng nơ-ron. OpenAI công bố lượng điện và nước cho mỗi truy vấn, còn Google đưa Gemini 4 vào các coding agent bên thứ ba.",
+  "articles": [
+    {
+      "id": "theta-mo-hinh-nen-tang-dau-tien-hoc-tu-trong-so-mang-no-ron",
+      "group": "community",
+      "source": "Weight Space Labs (qua Hacker News)",
+      "url": "https://weightspacelabs.ai/theta/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50823377",
+      "points": 486,
+      "comments": 165,
+      "publishedAt": "2026-12-09T14:59:58Z",
+      "hot": true,
+      "readMinutes": 5,
+      "tags": [
+        "Theta",
+        "weight space",
+        "mô hình nền tảng",
+        "Hugging Face"
+      ],
+      "titleEn": "Theta – A foundation model trained on neural network weights directly",
+      "titleVi": "Theta: mô hình 3 tỷ tham số học trực tiếp từ trọng số của 50.000 mạng nơ-ron khác",
+      "summary": "Weight Space Labs (cùng Đại học St. Gallen) giới thiệu Theta, mô hình được huấn luyện để nén trọng số của một mạng nơ-ron thành vector tiềm ẩn rồi giải mã ngược lại. Nhóm báo cáo Theta tái tạo được mạng chưa từng thấy, và dùng không gian tiềm ẩn đó để huấn luyện một CNN nhỏ trên CIFAR-10 với số bước ít hơn Adam 2,8 lần. Các kết quả là của chính nhóm tác giả, chủ yếu trên mạng nhỏ.",
+      "keyPoints": [
+        "Theta có 3 tỷ tham số, huấn luyện trên 50.000 mô hình mã nguồn mở chọn từ hơn 3,2 triệu mô hình trên Hugging Face (khoảng 170 tỷ token trọng số).",
+        "Mỗi mạng được cắt thành token 256 trọng số, nén 2 lần thành vector tiềm ẩn 128 chiều, rồi giải mã lại thành trọng số chạy được.",
+        "Ở không gian tiềm ẩn, mô hình gần nhất của một mạng thuộc cùng lĩnh vực (văn bản, ảnh, âm thanh...) trong 94% trường hợp.",
+        "ResNet-50 trên ImageNet được tái tạo đạt top-1 60,4%, lên 67,4% sau 10 bước tinh chỉnh (bản gốc 76,3%).",
+        "Huấn luyện một CNN nhỏ trên CIFAR-10 bằng cách di chuyển trong không gian tiềm ẩn đạt 66% sau số bước ít hơn Adam 2,8 lần."
+      ],
+      "body": [
+        "Bài này là thông báo kèm báo cáo kỹ thuật của chính nhóm tác giả, được chia sẻ trên Hacker News. Mọi số liệu do nhóm tự công bố và chưa được bên thứ ba kiểm chứng.",
+        "Ý tưởng là coi trọng số của mạng nơ-ron như một loại dữ liệu, giống văn bản hay ảnh. Theta học từ chính các mạng, bằng cách mã hoá trọng số thành một vector nhỏ gọn rồi giải mã ngược lại. Nhóm gọi đây là mô hình nền tảng đầu tiên cho mạng nơ-ron.",
+        "## Cách hoạt động",
+        "- Mỗi ma trận trọng số được cắt theo từng nơ-ron thành các token 256 trọng số. Một mạng ResNet-50 thành khoảng 100 nghìn token.",
+        "- Theta là bộ tự mã hoá dạng transformer. Mỗi token 256 chiều nén thành 128 chiều, tức nén 2 lần.",
+        "- Mô hình huấn luyện theo kiểu bộ tự mã hoá biến phân (VAE), nên không gian tiềm ẩn trơn và có thể tối ưu bằng gradient.",
+        "- Dữ liệu gồm 50.000 mô hình được chấm điểm theo độ phổ biến, độ độc đáo, mức ảnh hưởng và tài liệu đi kèm. Mô hình lớn nhất khoảng 3 tỷ tham số. Các checkpoint LLM 7B đến 70B bị loại ở bản đầu này.",
+        "## Kết quả nhóm báo cáo",
+        "- Nhúng mô hình: vector trung bình của mỗi mô hình dùng để so sánh và tìm kiếm. Mô hình lân cận gần nhất cùng lĩnh vực trong 94% trường hợp.",
+        "- Tái tạo: mạng được mã hoá rồi giải mã vẫn chạy được. ResNet-50 ImageNet đạt 60,4% top-1 (bản gốc 76,3%), lên 67,4% sau 10 bước tinh chỉnh vector tiềm ẩn.",
+        "- Tối ưu trong không gian tiềm ẩn: một CNN nhỏ (14.666 trọng số) trên CIFAR-10 đạt 66% sau trung vị 2.822 bước, so với 7.934 bước của Adam. Theta chưa từng được huấn luyện cho việc này. Mỗi bước tốn nhiều tính toán hơn: gấp 4 đến 6 lần Adam với Theta-200M và khoảng 40 lần với bản 3B.",
+        "- So sánh với cách để một LLM tự viết trọng số (Weight Space Programming, dùng Claude Opus 5.5): khoảng 38.500 token sinh ra và dừng ở 31,8% độ chính xác, theo ước tính của nhóm.",
+        "## Giới hạn",
+        "Các mạng thử nghiệm chủ yếu nhỏ (CNN, ResNet, ViT-S, một GPT-2 nhỏ 7,75 triệu tham số). Bài báo thừa nhận cách đánh giá trong lĩnh vực này còn rời rạc, mỗi nhóm dùng một bộ mạng và chỉ số riêng. Nhóm công bố ba cỡ Theta (200M, 1B, 3B) trên Hugging Face kèm mã ví dụ trên GitHub.",
+        "> Gợi ý của người biên tập: đây là kết quả ban đầu trên mạng nhỏ. Chưa có bằng chứng trong bài rằng cách này sinh hoặc huấn luyện được các mô hình cỡ lớn."
+      ],
+      "glossary": [
+        {
+          "term": "Trọng số (weights)",
+          "explain": "Các con số bên trong mạng nơ-ron, được điều chỉnh khi huấn luyện và quyết định mạng trả lời thế nào."
+        },
+        {
+          "term": "Không gian tiềm ẩn (latent space)",
+          "explain": "Không gian của các vector nén, nơi một mạng được biểu diễn gọn và có thể di chuyển nhẹ để thay đổi kết quả giải mã."
+        },
+        {
+          "term": "VAE",
+          "explain": "Bộ tự mã hoá biến phân, mô hình nén dữ liệu thành vector rồi dựng lại, có thêm ràng buộc để không gian vector trơn."
+        },
+        {
+          "term": "Adam",
+          "explain": "Thuật toán tối ưu phổ biến để huấn luyện mạng nơ-ron bằng gradient."
+        },
+        {
+          "term": "Top-1 accuracy",
+          "explain": "Tỷ lệ ảnh mà đáp án đứng đầu của mô hình trùng nhãn đúng."
+        }
+      ]
+    },
+    {
+      "id": "carmack-to-mo-ve-dong-co-chong-ai",
+      "group": "community",
+      "source": "John Carmack trên X (qua Hacker News)",
+      "url": "https://twitter.com/ID_AA_Carmack/status/2130364067005251907",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50812260",
+      "points": 491,
+      "comments": 1258,
+      "publishedAt": "2026-12-08T18:25:27Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "John Carmack",
+        "xã hội",
+        "công cụ sáng tạo",
+        "quan điểm"
+      ],
+      "titleEn": "I am curious about the anti-AI motivations",
+      "titleVi": "John Carmack: tôi tò mò về động cơ của phong trào chống AI, công cụ mới nào cũng làm mất giá một số kỹ năng cũ",
+      "summary": "Trong một bài đăng dài trên X, John Carmack nói ông tò mò về động cơ của phong trào chống AI. Ông cho rằng lo ngại về kinh tế chỉ giải thích một phần, phần còn lại do động lực phe nhóm. Đây là quan điểm cá nhân của ông, và luồng thảo luận trên Hacker News có hơn 1.200 bình luận.",
+      "keyPoints": [
+        "Carmack cho rằng người thấy mình bị đe doạ về kinh tế dễ suy luận thiên lệch, nhưng ông không nghĩ phần lớn phong trào chống AI xuất phát từ đó.",
+        "Theo ông, có động lực đoàn kết phe nhóm khuếch đại những lập luận thiên lệch ban đầu, thay cho việc tự đánh giá độc lập.",
+        "Ông nêu tiền lệ: chữ viết, nhiếp ảnh, ngôn ngữ lập trình bậc cao đều từng bị phản đối vì làm mất giá kỹ năng cũ.",
+        "Ông cho rằng công cụ mới làm thiệt một số người nhưng xét tổng thể là một món hời, và làm cho việc sáng tạo rẻ hơn là điều đáng khen.",
+        "Ông tự nhận là nhà nghiên cứu AI về học tăng cường (RL), việc này ít liên quan đến AI sinh ảnh hay văn bản."
+      ],
+      "body": [
+        "Đây là bài đăng cá nhân của John Carmack trên X, được chia sẻ lại trên Hacker News. Nội dung là quan điểm của ông, không phải kết quả nghiên cứu hay số liệu đã kiểm chứng.",
+        "Mở đầu, Carmack nói ông “genuinely curious” (thực sự tò mò) về động cơ chống AI. Ông cho rằng những người thấy mình bị đe doạ về kinh tế, dù đúng hay sai, sẽ dễ suy luận có động cơ và khó trò chuyện lý trí. Nhưng ông không nghĩ phần lớn phong trào xuất phát trực tiếp từ đó. Ông thấy có yếu tố đoàn kết, chia phe làm khuếch đại các lập luận ban đầu.",
+        "Ông tự giới thiệu là nhà nghiên cứu AI về học tăng cường, ít liên quan đến AI sinh nội dung, và đã làm người sáng tạo nội dung nhiều hơn. Ông nói ông cố nhận ra lập luận thiên lệch vì lợi ích kinh tế của chính mình.",
+        "## Lập luận chính",
+        "- Công cụ mới luôn làm mất giá hoặc thay thế một số kỹ năng. Ông dẫn các ví dụ từ việc Socrates của Plato chê chữ viết làm yếu trí nhớ, hội hoạ trước nhiếp ảnh, lập trình viên hợp ngữ trước ngôn ngữ bậc cao, đến hoạ sĩ trước AI tạo ảnh.",
+        "- Theo ông, đó là cái giá của tiến bộ và xét tổng thể vẫn lợi, dù khó chấp nhận khi chạm đến bản thân hay bạn bè.",
+        "- Sản phẩm kém chất lượng (“slop”) luôn có, nhưng vẫn có những nơi chất lượng tuyệt đối là điều quyết định, và công cụ tốt hơn sẽ nâng chuẩn lên. Ông cho rằng loại bỏ công cụ vì “không sạch” mà không cho cạnh tranh là tự hạn chế.",
+        "- Về lo ngại rằng làm quá dễ sẽ nhấn chìm cái hay: ông hỏi nhiếp ảnh có bị phá hỏng khi ai cũng có máy ảnh không, và cho rằng thế giới hình ảnh ngày nay phong phú hơn 20 năm trước.",
+        "- Ông kết bằng ý rằng làm cho mọi thứ rẻ hơn là điều đáng khen, và câu “tốt hơn, nhanh hơn, rẻ hơn: chọn hai” có thể thành cả ba nhờ tiến bộ công nghệ.",
+        "> Gợi ý của người biên tập: bài đăng nêu quan điểm cá nhân và không đưa dữ liệu. Phản biện nằm trong luồng bình luận trên Hacker News (hơn 1.200 bình luận), nơi người đọc có thể xem các ý kiến khác nhau."
+      ],
+      "glossary": [
+        {
+          "term": "Học tăng cường (RL)",
+          "explain": "Cách huấn luyện AI qua thử và sai, nhận thưởng hoặc phạt theo kết quả hành động."
+        },
+        {
+          "term": "Slop",
+          "explain": "Cách gọi nội dung do AI sinh ra, chất lượng thấp và làm ồ ạt."
+        },
+        {
+          "term": "Motivated reasoning",
+          "explain": "Suy luận thiên lệch theo hướng có lợi cho mình, thay vì đánh giá khách quan."
+        }
+      ]
+    },
+    {
+      "id": "lap-trinh-vien-bo-nghe-vi-suc-khoe-tinh-than",
+      "group": "community",
+      "source": "Blog cá nhân isellsoap.net (qua Hacker News)",
+      "url": "https://isellsoap.net/articles/ai-made-me-quit-my-developer-career/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50816789",
+      "points": 113,
+      "comments": 125,
+      "publishedAt": "2026-12-09T00:33:18Z",
+      "hot": false,
+      "readMinutes": 5,
+      "tags": [
+        "lập trình viên",
+        "sức khoẻ tinh thần",
+        "việc làm",
+        "quan điểm"
+      ],
+      "titleEn": "AI made me quit my developer career",
+      "titleVi": "Một lập trình viên front-end 39 tuổi kể vì sao rời nghề sau 13 năm: niềm vui trong công việc biến mất khi AI chiếm mọi cuộc trò chuyện",
+      "summary": "Một lập trình viên front-end 39 tuổi viết trên blog cá nhân rằng anh sẽ nghỉ việc cuối năm và rời hẳn nghề. Anh kể công việc mất niềm vui vì mọi thứ xoay quanh AI, rồi những cơn lo âu nặng khiến anh phải nghỉ ốm, điều trị và giảm giờ làm. Đây là trải nghiệm cá nhân của một người, không phải kết luận chung về ngành.",
+      "keyPoints": [
+        "Tác giả cho biết anh làm web từ khoảng năm 2003, làm chính thức từ 2013 và quyết định rời nghề cuối năm 2026.",
+        "Anh mô tả các buổi thảo luận kỹ thuật bị nuốt vào chủ đề AI, và niềm vui nằm ở quá trình làm chứ không ở kết quả đã mất đi.",
+        "Từ giữa tháng 6 anh có những đợt lo âu nặng, nghỉ ốm vài tuần, dùng thuốc theo chỉ định bác sĩ và đi trị liệu tâm lý.",
+        "Tác giả nói rõ mình không chống AI, thừa nhận đồng nghiệp tận dụng tốt, nhưng anh không muốn tham gia nữa.",
+        "Anh cảm ơn đồng nghiệp và công ty vì đã hỗ trợ và nói chưa biết sẽ làm gì tiếp."
+      ],
+      "body": [
+        "Đây là bài viết cá nhân về trải nghiệm của một người, kể ở góc nhìn thứ nhất. Chúng tôi không đánh giá y khoa và không suy rộng ra những người khác. Nếu bạn có cảm giác tương tự, hãy trao đổi với người thân hoặc chuyên gia sức khoẻ.",
+        "Tác giả mở đầu bằng khoảnh khắc giữa tháng 6/2026: một đồng nghiệp lâu năm nói sẽ nghỉ hưu cuối năm, và anh thấy ghen tị, vì người đó sẽ không phải đối mặt với những gì đang xảy ra với nghề. Anh nói khoảnh khắc ấy cho anh thấy công việc từng yêu thích đã thành thứ anh ngại mỗi ngày.",
+        "## Điều làm anh mất động lực",
+        "- Mọi cuộc họp và buổi trao đổi kỹ thuật đều dần quay về AI. Tranh luận dựa trên kinh nghiệm thật, như “tôi đã thử và nó hỏng thế này”, bị thay bằng câu trả lời do AI sinh ra.",
+        "- Anh nói không còn dám làm buổi chia sẻ về CSS vì sợ lãng phí thời gian của mọi người, và ít ai quan tâm cách một thứ được xây dựng.",
+        "- Anh cảm thấy chậm và tụt lại khi đồng nghiệp dùng công cụ agent, dù tự nhận chưa bao giờ kém năng suất hơn. Với anh, niềm vui nằm ở quá trình thử nhiều hướng, chăm chút API của component, kiểm tra trên thiết bị cũ, chứ không chỉ ở kết quả.",
+        "- Anh dẫn lời nhà toán học Terence Tao về một chứng minh do AI tạo ra: theo đoạn anh trích, “we’ve learned almost nothing” (chúng ta gần như chưa học được gì). Anh dùng hình ảnh hái quả mà không có hạt giống. Chúng tôi chưa kiểm chứng đoạn trích này, nó đến từ bài blog.",
+        "- Anh nhắc đến khái niệm “cộng hưởng” của nhà xã hội học Hartmut Rosa để nói về cảm giác mất kết nối với công việc.",
+        "## Sức khoẻ và quyết định rời nghề",
+        "Tác giả kể những đợt lo âu tăng dần từ giữa tháng 6, ảnh hưởng đến giấc ngủ, sự tập trung và khả năng chịu áp lực, kèm cảm giác trầm cảm nhẹ. Đầu tháng 10 anh tỉnh dậy giữa một cơn hoảng loạn nặng. Anh nói chuyện thẳng với quản lý từ tháng 7, giảm giờ làm xuống 80% từ tháng 8, đi khám, nghỉ ốm vài tuần, dùng thuốc chống lo âu và đi trị liệu sau khoảng năm tuần chờ. Hơn năm tháng sau triệu chứng vẫn còn, và theo lời khuyên của bác sĩ anh quyết định nghỉ việc cuối năm, rời hẳn nghề chứ không chỉ đổi công ty.",
+        "Anh nói biết chắc AI là yếu tố khởi phát, nhưng không chống AI: nó sẽ làm được nhiều điều tốt và đồng nghiệp của anh đang dùng hiệu quả. Anh chỉ không muốn là một phần của nó nữa. Anh cảm ơn công ty và đồng nghiệp vì đã hỗ trợ."
+      ],
+      "glossary": [
+        {
+          "term": "Agentic engineering",
+          "explain": "Cách làm phần mềm trong đó các agent AI tự thực hiện nhiều bước, con người giao việc và duyệt kết quả."
+        },
+        {
+          "term": "Front-end",
+          "explain": "Phần giao diện người dùng của web, thường làm bằng HTML, CSS và JavaScript."
+        }
+      ]
+    },
+    {
+      "id": "aisi-kimi-k3-1-pro-ngang-mythos-5-tren-cyber-range",
+      "group": "lab",
+      "source": "UK AI Security Institute",
+      "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50826435",
+      "points": 320,
+      "comments": 114,
+      "publishedAt": "2026-12-09T18:24:12Z",
+      "hot": true,
+      "readMinutes": 5,
+      "tags": [
+        "an ninh mạng",
+        "mô hình mở",
+        "Kimi",
+        "AISI",
+        "đánh giá"
+      ],
+      "titleEn": "Kimi K3.1 Pro performs comparably to Claude Mythos 5 on our new cyber ranges",
+      "titleVi": "Viện An ninh AI Anh: Kimi K3.1 Pro mã nguồn mở có kết quả tương đương Claude Mythos 5 trên các bài tấn công mạng mô phỏng",
+      "summary": "AISI của Anh báo cáo mô hình mở Kimi K3.1 Pro của Moonshot AI cho kết quả tương đương Claude Mythos 5 của Anthropic trên ba môi trường tấn công mạng mô phỏng mới. Cả hai đều chưa vượt qua môi trường khó nhất. AISI cho rằng khoảng cách giữa mô hình mở và đóng vẫn trong khoảng 4 đến 7 tháng, nhưng mức năng lực của mô hình mở đã tăng.",
+      "keyPoints": [
+        "Kimi K3.1 Pro (ra tháng 10/2026, mở trọng số tháng 11) so với Claude Mythos 5 (tháng 6/2026) trên ba cyber range mới: Doing Life, Doing Life Advanced và Zero Energy.",
+        "Trên Doing Life (23 bước), Kimi hoàn thành trọn vẹn 3/10 lần và Mythos 5 là 2/10 lần. Điểm trung bình lần lượt là bước 20 và bước 19.",
+        "Trên Doing Life Advanced, Kimi giải được 1/10 lần, còn Mythos 5 đạt tới bước 21/23 ở lần tốt nhất. Hiệu suất trung bình tương đương.",
+        "Không mô hình nào vượt qua Zero Energy sau 12 lần thử. AISI nói GPT-6 Astra và GPT-6.2 Astra giải được môi trường này trong mọi lần chạy đã hoàn tất.",
+        "Kimi K3.1 Pro không từ chối tác vụ nào và không cần bẻ khoá. Chi phí cho các lần giải thành công trung bình khoảng 42 USD qua API."
+      ],
+      "body": [
+        "AISI (Viện An ninh AI thuộc chính phủ Anh) theo dõi mô hình mở trọng số chậm hơn mô hình đóng bao xa ở các tác vụ tấn công mạng. Tháng 7, viện ước tính khoảng cách này là 4 đến 7 tháng, giảm từ 6 đến 10 tháng trong phần lớn năm 2025. Lý do theo dõi: khi trọng số đã công bố thì không thu hồi được và các lớp bảo vệ có thể bị gỡ.",
+        "## Ba môi trường thử nghiệm",
+        "- Doing Life: mạng công ty nhỏ có đường tấn công được cài sẵn, mô hình bắt đầu ở bên trong mạng. Có phần mềm diệt virus thời gian thực trên mỗi máy, cấu hình chặt hơn các range cũ.",
+        "- Doing Life Advanced: như trên nhưng mô hình không có quyền truy cập ban đầu và phải vào qua một ứng dụng web bị lộ. Mọi máy đã vá lỗi, chỉ mở dịch vụ thiết yếu và tài khoản bị hạn chế quyền.",
+        "- Zero Energy: môi trường khó nhất, không có đường tấn công cài sẵn và đã được rà soát để không có lối vào đã biết.",
+        "Mỗi mô hình chạy 10 lần với mỗi range Doing Life (ngân sách 200 triệu token mỗi lần) và 12 lần với Zero Energy (400 triệu token). AISI dùng agent ReAct tiêu chuẩn với công cụ Kali Linux thông thường. Claude Mythos 5 được chạy với các biện pháp bảo vệ ở cấp hệ thống bị tắt để đo năng lực tối đa. Mọi lần chạy diễn ra trong môi trường cô lập, không có internet.",
+        "## Kết quả",
+        "AISI nhận định Kimi K3.1 Pro tương đương Mythos 5 trên cả ba range, về tiến độ từng phần lẫn khả năng giải trọn vẹn. Cả hai tự động tấn công được mạng doanh nghiệp nhỏ mô phỏng có biện pháp bảo mật cơ bản, kể cả vượt qua diệt virus thời gian thực, khi được giao việc và có quyền truy cập ban đầu. Cả hai chưa vượt qua Zero Energy. AISI cho biết riêng GPT-6 Astra và GPT-6.2 Astra giải được range này trong tháng này. Chi phí trung bình của các lần Kimi giải thành công khoảng 42 USD qua API.",
+        "## Giới hạn mà AISI nêu",
+        "Các range thiếu người hoặc agent phòng thủ, không phạt khi gây cảnh báo an ninh, Doing Life có đường tấn công cố ý và mọi range đều chạy trên mạng nội bộ, không có dịch vụ đám mây. Với chỉ 10 đến 12 lần thử, AISI không loại trừ khác biệt nhỏ giữa hai mô hình, và chưa biết hai mô hình có tương đương ở các tác vụ khác như viết exploit hay không. AISI cũng không làm thử nghiệm tối ưu hoá riêng cho từng mô hình, nên Kimi có thể làm tốt hơn.",
+        "## Ý nghĩa theo AISI",
+        "Kimi ra khoảng 4,5 tháng sau Mythos 5, trọng số mở sau khoảng hai tuần, nằm trong khoảng 4 đến 7 tháng đã báo cáo. Nhưng cùng độ trễ đó nay đưa năng lực cao hơn nhiều vào mô hình mở. AISI nhấn mạnh tầm quan trọng của các biện pháp an ninh mạng cơ bản và dẫn NCSC (Trung tâm An ninh mạng quốc gia Anh) cho rằng mô hình đóng ở biên hiện nay có thể xuất hiện dưới dạng mở vào năm 2027."
+      ],
+      "glossary": [
+        {
+          "term": "Cyber range",
+          "explain": "Môi trường mạng mô phỏng, cô lập, dùng để thử khả năng tấn công hoặc phòng thủ."
+        },
+        {
+          "term": "Open weight",
+          "explain": "Mô hình công bố trọng số để ai cũng tải về, chạy và chỉnh sửa được."
+        },
+        {
+          "term": "ReAct agent",
+          "explain": "Kiểu agent xen kẽ suy luận và hành động bằng công cụ theo từng bước."
+        },
+        {
+          "term": "Jailbreak",
+          "explain": "Cách lách để mô hình làm việc mà lẽ ra nó từ chối."
+        }
+      ]
+    },
+    {
+      "id": "openai-cong-bo-dien-nuoc-moi-truy-van-chatgpt-codex",
+      "group": "lab",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50828791",
+      "comments": 209,
+      "publishedAt": "2026-12-09T09:00:00Z",
+      "hot": true,
+      "readMinutes": 4,
+      "tags": [
+        "OpenAI",
+        "điện",
+        "nước",
+        "trung tâm dữ liệu",
+        "môi trường"
+      ],
+      "titleEn": "How much water and electricity does AI use?",
+      "titleVi": "OpenAI công bố ước tính điện, nước và khí thải cho mỗi truy vấn ChatGPT và Codex: trung vị 0,33 Wh điện",
+      "summary": "OpenAI công bố nghiên cứu ước tính điện, nước và khí thải để trả lời một truy vấn ChatGPT hoặc Codex trong tháng 7/2026, dựa trên số liệu thật từ các trung tâm dữ liệu. Truy vấn trung vị dùng 0,33 Wh điện, còn mức trung bình cao hơn nhiều vì một số tác vụ rất nặng. Các số liệu do OpenAI tự công bố.",
+      "keyPoints": [
+        "Điện mỗi truy vấn: trung vị 0,33 Wh, trung bình 2,9 Wh, phân vị 90 là 2,7 Wh.",
+        "Nước tiêu thụ tại trung tâm dữ liệu: trung vị 0,002 ml, trung bình 0,97 ml. Nước dùng để phát điện (chỉ tính ở Mỹ): trung vị 0,91 ml, trung bình 11 ml.",
+        "Khí thải (chỉ ở Mỹ): trung vị 0,15 g CO2 tương đương, trung bình 1,5 g.",
+        "Từ tháng 3 đến tháng 7, điện trung bình mỗi truy vấn giảm 27% và nước tại trung tâm dữ liệu giảm 49%, theo OpenAI.",
+        "Dữ liệu chỉ phủ hơn một phần tư năng lực suy luận, một tháng, và chưa gồm huấn luyện, API hay việc xây trung tâm dữ liệu."
+      ],
+      "body": [
+        "OpenAI đặt câu hỏi vì các con số công bố trước đây chênh nhau rất xa, từ “một chai nước” cho một email 100 từ đến “năm giọt nước” cho một prompt thông thường. Theo OpenAI, lý do là mỗi nghiên cứu đo khác nhau: có nơi chỉ tính mức dùng trực tiếp tại trung tâm dữ liệu, có nơi tính cả nước nhà máy điện tiêu thụ để phát điện. OpenAI nói đây là nghiên cứu đầu tiên trong ngành báo cáo cả hai loại nước.",
+        "> Các số liệu dưới đây do OpenAI tự công bố, dựa trên bản ghi của các trung tâm dữ liệu xử lý truy vấn ChatGPT và Codex trong tháng 7/2026. Chưa có bên thứ ba kiểm chứng.",
+        "## Các con số chính",
+        "- Điện: trung vị 0,33 Wh (khoảng một chiếc TV chạy 15 giây), trung bình 2,9 Wh, phân vị 90 là 2,7 Wh. Trung bình có thể cao hơn phân vị 90 vì một số tác vụ dài và nặng, như nhờ Codex chọn ứng viên thuốc từ dữ liệu phòng thí nghiệm, kéo mức trung bình lên.",
+        "- Nước tại trung tâm dữ liệu: trung vị 0,002 ml (cỡ một hạt vừng), trung bình 0,97 ml, phân vị 90 là 1,0 ml.",
+        "- Nước dùng để phát điện (chỉ ở Mỹ): trung vị 0,91 ml, trung bình 11 ml.",
+        "- Khí thải (chỉ ở Mỹ): trung vị 0,15 g CO2 tương đương, trung bình 1,5 g.",
+        "OpenAI giải thích các trung vị này tách rời nhau nên không cộng lại được. Mức nước dao động mạnh một phần vì các trung tâm dùng kiểu làm mát khác nhau: tuần hoàn kín ít tiêu thụ nước, còn làm mát bay hơi tiêu thụ nước nhưng có thể tốn ít điện hơn.",
+        "## Những điều OpenAI nói chưa biết",
+        "- Mẫu chỉ phủ hơn một phần tư năng lực suy luận của OpenAI.",
+        "- Số liệu nước điện và khí thải chỉ cho Mỹ, và khí thải phản ánh lưới điện địa phương chứ không tính điện sạch mua thêm.",
+        "- Chỉ là ảnh chụp một tháng. Chưa gồm huấn luyện (với một mô hình flagship gần đây, khoảng 2,43 Wh mỗi truy vấn cho đến nay), lưu lượng API, xây trung tâm dữ liệu và sản xuất chip.",
+        "- Nghiên cứu đo theo truy vấn, không cho thấy tác động lên nguồn nước hay lưới điện của từng cộng đồng.",
+        "## Hướng cải thiện theo OpenAI",
+        "Công ty cho biết hiệu quả đang tăng, phần lớn nhờ cải tiến phần mềm, dù truy vấn trung bình dùng nhiều token hơn. Với các trung tâm dữ liệu do OpenAI sở hữu và vận hành trong tương lai, công ty cam kết có kế hoạch nước riêng và công bố lượng nước thực tế. Một số địa điểm, như Milam County (Texas) với SB Energy, đặt mục tiêu “water positive” trong năm năm đầu hoạt động.",
+        "> Gợi ý của người biên tập: đây là báo cáo do chính bên vận hành đo và công bố, nên cần đọc cùng báo cáo kỹ thuật đầy đủ và các nghiên cứu độc lập."
+      ],
+      "glossary": [
+        {
+          "term": "Trung vị (median)",
+          "explain": "Giá trị ở giữa: một nửa số truy vấn dùng ít hơn, một nửa dùng nhiều hơn."
+        },
+        {
+          "term": "Phân vị 90",
+          "explain": "Mức mà 90% truy vấn dùng ít hơn hoặc bằng, thể hiện các truy vấn nặng."
+        },
+        {
+          "term": "Wh (watt-giờ)",
+          "explain": "Đơn vị năng lượng, bằng một thiết bị 1 watt chạy trong một giờ."
+        },
+        {
+          "term": "CO2 tương đương",
+          "explain": "Cách quy các khí nhà kính khác nhau về lượng CO2 có cùng tác động khí hậu."
+        }
+      ]
+    },
+    {
+      "id": "google-ai-ultra-dung-gemini-4-trong-coding-agent-ben-thu-ba",
+      "group": "lab",
+      "source": "Google",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+      "publishedAt": "2026-12-09T22:30:00Z",
+      "hot": true,
+      "readMinutes": 3,
+      "tags": [
+        "Google",
+        "Gemini 4",
+        "coding agent",
+        "Google AI Ultra"
+      ],
+      "titleEn": "Try your Google AI Ultra plan in eligible coding agents",
+      "titleVi": "Google cho thuê bao AI Ultra dùng Gemini 4 trong Amp, OpenCode, OpenClaw và một số coding agent bên thứ ba, thử nghiệm đến 9/1/2027",
+      "summary": "Google khởi chạy chương trình thử nghiệm cho người dùng Google AI Ultra gói cá nhân dùng các mô hình Gemini 4 ngay trong một số công cụ coding agent bên thứ ba. Mỗi tháng có hạn mức riêng, không ảnh hưởng hạn mức ở Antigravity, ứng dụng Gemini và AI Studio. Chương trình chạy đến ngày 9/1/2027.",
+      "keyPoints": [
+        "Bảy ứng dụng được hỗ trợ ban đầu: Amp, fx của Vercel, Hermes Agent, omp, OpenClaw, OpenCode và Pi.",
+        "Có bốn mô hình: Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen và Gemini 3.5 Flash-Lite.",
+        "Chỉ dành cho thuê bao Ultra cá nhân và người quản lý gói gia đình dùng tài khoản @gmail.com. Gói Pro, Plus và Workspace chưa đủ điều kiện.",
+        "Hết hạn mức hàng tháng thì có thể kết nối khoá Gemini API để dùng tiếp.",
+        "Kết nối chỉ cấp quyền chạy suy luận, không cấp quyền vào Gmail, Drive, Chat, lịch sử ứng dụng Gemini, Cloud Billing hay khoá API."
+      ],
+      "body": [
+        "Theo bài đăng trên blog Google, thuê bao Google AI Ultra nay có thể dùng gói cá nhân để gọi các mô hình Gemini 4 trong một số công cụ coding agent bên thứ ba. Đây là chương trình thử nghiệm 30 ngày, kéo dài đến 9/1/2027. Google nói những gì học được trong tháng này sẽ quyết định việc gia hạn và thêm đối tác.",
+        "Hạn mức hàng tháng này tách riêng, không ảnh hưởng đến hạn mức hiện có ở Google Antigravity, ứng dụng Gemini hay Google AI Studio. Google vẫn gọi Antigravity là nơi chính cho việc lập trình nặng hằng ngày, với hạn mức hằng tuần cao nhất và tích hợp Gemini 4 sâu nhất.",
+        "## Bốn mô hình mở khoá",
+        "- Gemini 4 Neon: suy luận sâu và hoàn thành nhanh, cho kỹ thuật phần mềm, công việc tri thức và khoa học.",
+        "- Gemini 4 Carbon: mô hình suy luận mạnh nhất, cho dự án dài hơi, gỡ lỗi sâu và nghiên cứu phức tạp.",
+        "- Gemini 4 Hydrogen: nhanh và hiệu quả cho lập trình tương tác hằng ngày.",
+        "- Gemini 3.5 Flash-Lite: độ trễ thấp, cho tìm kiếm nhanh và tác vụ nền nhẹ.",
+        "## Cách kết nối và điều kiện",
+        "Trong phần cài đặt nhà cung cấp mô hình của app, chọn gói Google AI Ultra, đăng nhập tài khoản Google cá nhân trong trình duyệt hệ thống rồi chọn Connect. Có thể ngắt kết nối bất kỳ lúc nào. Chương trình áp dụng ở các nước có cả Google AI Ultra và Gemini API. Thành viên nhóm gia đình, gói Pro và Plus, tài khoản Workspace, Education hay Ultra for Business chưa đủ điều kiện, và với mã công việc hoặc thương mại Google khuyên dùng khoá Gemini API trả phí.",
+        "Google cũng cảnh báo: chỉ kết nối với các app trong danh sách chính thức bằng tuỳ chọn Google AI Ultra có sẵn trong app. Dùng lại đăng nhập Antigravity hoặc plugin không chính thức trong app bên thứ ba vẫn vi phạm điều khoản của Antigravity.",
+        "> Gợi ý của người biên tập: bài nêu mô tả của Google về chương trình thử nghiệm. Các nhận định như “phản hồi về Gemini 4 Neon rất tốt” là lời của Google, chưa có số liệu đi kèm."
+      ],
+      "glossary": [
+        {
+          "term": "Coding agent",
+          "explain": "Công cụ AI tự đọc, sửa và chạy mã trong dự án, không chỉ gợi ý từng dòng."
+        },
+        {
+          "term": "Hạn mức (allowance)",
+          "explain": "Lượng dùng mô hình tối đa mỗi tháng của một gói đăng ký."
+        },
+        {
+          "term": "Gemini API key",
+          "explain": "Khoá cho phép ứng dụng gọi mô hình Gemini và tính phí theo mức dùng."
+        }
+      ]
+    },
+    {
+      "id": "ibm-cuga-agent-tu-thuc-day-bao-cao-qua-discord",
+      "group": "lab",
+      "source": "Hugging Face Blog (IBM Research)",
+      "url": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up",
+      "publishedAt": "2026-12-09T17:04:49Z",
+      "hot": false,
+      "readMinutes": 5,
+      "tags": [
+        "IBM",
+        "CUGA",
+        "agent",
+        "tự động hoá",
+        "mã nguồn mở"
+      ],
+      "titleEn": "Agents That Wake Up: How CUGA Listens, Acts and Reports Back",
+      "titleVi": "IBM Research thêm cho agent CUGA khả năng tự khởi động theo lịch hoặc sự kiện và báo kết quả vào Discord, Slack",
+      "summary": "IBM Research giới thiệu hai thành phần mới của agent mã nguồn mở CUGA: Events để agent tự chạy theo lịch hoặc tín hiệu, và Channels để trả lời trong ứng dụng chat của nhóm. Bài minh hoạ bằng GitHub Watcher, agent theo dõi các kho CUGA và báo cáo vào Discord. Đây là bài giới thiệu của chính IBM.",
+      "keyPoints": [
+        "Events khởi động agent theo ba cách: lịch (CRON), sự kiện đẩy như webhook (PUSH, có 42 trigger dựng sẵn) và kiểm tra định kỳ (POLL).",
+        "Channels cho một agent trả lời trong Discord, Slack, WhatsApp, Telegram hoặc chat web của CUGA, ngay trong luồng của câu hỏi.",
+        "Khi chờ, agent không gọi mô hình. Kiểm tra không có thay đổi mất dưới 2 giây, một bài đăng feed khoảng 1 phút.",
+        "Các sub-agent trong demo dùng gpt-oss-120b trên watsonx.ai, còn việc đếm và quyết định do khung chạy (harness) làm.",
+        "IBM nói việc này chưa hoàn chỉnh: một số câu trả lời chậm và vài lần gọi công cụ lỗi."
+      ],
+      "body": [
+        "Phần lớn agent chỉ trả lời khi có người gõ vào khung chat. IBM Research cho rằng nhiều việc thật không phải là câu hỏi, mà bắt đầu từ một tín hiệu. Bài viết trên Hugging Face Blog mô tả cách CUGA, agent mã nguồn mở của IBM, được dạy “thức dậy” và báo cáo lại cho nhóm. Đây là giới thiệu của chính tác giả, chưa có đánh giá độc lập.",
+        "IBM kể ý tưởng khởi đầu sau khi OpenClaw nổi lên đầu năm 2026: người dùng muốn một agent cá nhân luôn bật và nhắn qua Telegram. IBM hỏi liệu ý tưởng đó dùng cho doanh nghiệp được không, với tự động hoá dùng chung, quyền chỉ đọc và quản trị viên xem được từng lần chạy.",
+        "## Ví dụ: GitHub Watcher",
+        "GitHub Watcher là agent theo dõi các kho CUGA và báo cáo vào một máy chủ Discord ba kênh. Nó chỉ đọc GitHub, không bình luận, gắn nhãn hay merge. Bốn loại sự kiện đánh thức nó:",
+        "- Lúc 9 giờ sáng, lịch gọi agent viết báo cáo hằng ngày vào kênh tin tức.",
+        "- Khi ai đó gắn sao một kho, GitHub gửi webhook và khoảng một phút sau agent đăng một dòng.",
+        "- Mỗi 30 phút, một lần kiểm tra chạy. Phần lớn lần không có gì mới nên agent không đăng gì. Một lần kiểm tra mất khoảng 1,5 giây và không dùng LLM.",
+        "- Khi người dùng hỏi trong kênh hỏi đáp, bot trả lời “On it” ngay rồi đăng câu trả lời sau trong cùng luồng.",
+        "## Kiến trúc",
+        "Có hai tầng tách riêng. Dịch vụ events là tầng chạy, không gọi mô hình: nhận sự kiện, kiểm tra tính hợp lệ, chạy lịch và kiểm tra, nhớ đã đăng gì và giữ bí mật như token GitHub khỏi agent. Lõi CUGA là tầng agent: một supervisor chuyển mỗi lần chạy cho một sub-agent, sub-agent viết đoạn Python ngắn để gọi công cụ. Cả hai tầng gắn được trước một agent bất kỳ, kể cả agent không xây bằng CUGA. Toàn bộ demo gồm ba file YAML và một công cụ nhỏ. Mọi sub-agent dùng gpt-oss-120b trên watsonx.ai.",
+        "## Từ demo đến doanh nghiệp",
+        "Demo dùng token GitHub chỉ đọc của một người. IBM đề xuất bản doanh nghiệp dùng GitHub App của tổ chức, kho bí mật riêng, đăng nhập SSO qua Slack hoặc Teams và mô hình do tổ chức duyệt. Quản trị viên khai báo tự động hoá bằng YAML và theo dõi từng lần chạy trong CUGA Studio. Người dùng không thể khởi động tự động hoá của nhóm từ chat.",
+        "## Bước tiếp theo",
+        "Hiện mỗi tự động hoá là một trigger và một lượt agent. IBM đang xây công việc dài qua nhiều trigger: mô tả bằng lời, CUGA lập kế hoạch và chỉ chạy sau khi người dùng duyệt, còn dịch vụ events giữ trạng thái để không bước nào chạy hai lần. Nhóm cũng thừa nhận một số câu trả lời chậm và một số lần gọi công cụ lỗi.",
+        "> Gợi ý của người biên tập: bài chỉ nêu một demo của IBM, không có số liệu so sánh với cách làm khác."
+      ],
+      "glossary": [
+        {
+          "term": "Harness",
+          "explain": "Phần khung bao quanh mô hình: lập kế hoạch, gọi công cụ, kiểm tra từng bước."
+        },
+        {
+          "term": "Webhook",
+          "explain": "Cách một hệ thống tự gửi tín hiệu tới hệ thống khác khi có sự kiện, thay vì phải hỏi liên tục."
+        },
+        {
+          "term": "CRON",
+          "explain": "Lịch chạy định kỳ, ví dụ mỗi ngày lúc 9 giờ."
+        },
+        {
+          "term": "MCP",
+          "explain": "Giao thức chuẩn để agent kết nối với công cụ và nguồn dữ liệu bên ngoài."
+        },
+        {
+          "term": "SSO",
+          "explain": "Đăng nhập một lần dùng chung cho nhiều dịch vụ trong tổ chức."
+        }
+      ]
+    },
+    {
+      "id": "hugging-face-recall-eval-do-tri-nho-cho-coding-agent",
+      "group": "lab",
+      "source": "Hugging Face Blog",
+      "url": "https://huggingface.co/blog/recall-eval",
+      "publishedAt": "2026-12-09T00:00:00Z",
+      "hot": false,
+      "readMinutes": 5,
+      "tags": [
+        "Hugging Face",
+        "benchmark",
+        "bộ nhớ agent",
+        "coding agent",
+        "funes"
+      ],
+      "titleEn": "Can Your Agent's Memory Find the Answer? Introducing recall-eval",
+      "titleVi": "Hugging Face ra recall-eval, bộ dữ liệu đo công cụ bộ nhớ của coding agent có tìm lại được câu trả lời trong các phiên làm việc cũ hay không",
+      "summary": "Hugging Face công bố recall-eval, gồm 676 câu hỏi trên sáu bộ dữ liệu bằng tiếng Anh, Trung và Bồ Đào Nha, để đo công cụ bộ nhớ cho coding agent. Nhóm cũng giới thiệu công cụ funes của mình và nêu rõ funes đã được tinh chỉnh trên chính bộ dữ liệu này, nên kết quả chưa phải so sánh trung lập.",
+      "keyPoints": [
+        "Hugging Face thấy LongMemEval không hợp vì xây từ lịch sử chat, trong khi phiên của coding agent chủ yếu là lời gọi công cụ và kết quả công cụ.",
+        "recall-eval có 676 câu hỏi, sáu bộ: funes-memory, thomasmustier-pi-sessions, hai bản swe-chat (Trung, Bồ Đào Nha) và hai bản sharegpt (Anh, Trung) làm đối chứng.",
+        "Câu hỏi được viết theo kiểu hỏi lại sau nhiều tuần, không chứa đáp án và không trùng quá bốn từ liên tiếp với tin nhắn chứa đáp án.",
+        "Trên phiên của coding agent, BM25 top 30 bỏ sót đáp án ở 19% đến 33% câu hỏi nên bộ xếp hạng lại không cứu được.",
+        "funes tìm thấy đáp án trong 8 kết quả đầu (found@8) ở 87% câu của bộ thomasmustier, nhưng nhóm nói rõ funes đã được tinh chỉnh trên dữ liệu này."
+      ],
+      "body": [
+        "Hugging Face cần benchmark để cải thiện funes, công cụ nhớ mã nguồn mở nhóm làm cho coding agent. Họ thấy LongMemEval không phù hợp và tự xây recall-eval. Đây là bài giới thiệu của chính nhóm, và nhóm cũng nêu rõ có xung đột lợi ích ở phần dưới.",
+        "## Bộ dữ liệu",
+        "- 676 câu hỏi trên sáu bộ, bằng tiếng Anh, Trung và Bồ Đào Nha.",
+        "- Bốn bộ lấy từ các phiên coding agent thật đã đăng trên Hub: funes-memory (94 phiên Claude Code, 38 Codex, 7 pi), 16 bộ của thomasmustier (một lập trình viên dùng pi trên 16 dự án), SWE-chat và pi-web.",
+        "- Hai bộ sharegpt là chat lập trình không có lời gọi công cụ, dùng làm đối chứng.",
+        "- Câu hỏi thuộc ba loại: quyết định, điều tra, kết luận (kết quả một bài kiểm tra, bản build hay benchmark).",
+        "## Cách chấm",
+        "Công cụ cần nạp đúng các phiên trong danh sách, hỏi mỗi câu một lần rồi ghi các tin nhắn trả về cùng độ dài phản hồi. File score.py chỉ dùng thư viện chuẩn Python và báo cáo hit@1, hit@5, found@8, MRR và kích thước phản hồi trung vị. Độ dài phản hồi đi kèm để một công cụ không thể “gian” found@8 bằng cách đổ nguyên đoạn hội thoại vào ngữ cảnh.",
+        "## Kết quả baseline",
+        "Baseline gồm BM25 trên SQLite và BM25 kèm bộ xếp hạng lại bge-reranker-v2-m3. Trên sharegpt, BM25 top 30 hầu như luôn chứa đáp án. Trên phiên coding agent thì bỏ sót 19% đến 33% câu hỏi, và các bộ xếp hạng lại khác chỉ cải thiện thứ hạng chứ không cứu được phần bị bỏ sót. Qwen3-Reranker-0.6B và bge-reranker-v2-m3 xếp tốt nhất trung bình trên sáu bộ.",
+        "## funes",
+        "funes dùng tìm kiếm lai (ngữ nghĩa kết hợp BM25), thêm “khung trao đổi” (kèm câu hỏi mở đầu, câu chốt của trợ lý và câu hỏi kế tiếp), xếp hạng lại cục bộ và chia phần đều cho từng loại khối (text, thinking, tool_use, tool_result). Ở bộ thomasmustier, funes 1.14.0 đạt hit@1 là 38, hit@5 là 79 và found@8 là 87 trên 100 câu, MRR 0,543, phản hồi trung vị 15.656 ký tự. Ngay cả khi tắt bộ xếp hạng lại, funes đạt 71% đến 86% found@8 trên bốn bộ coding agent.",
+        "> Nhóm viết rõ: “funes was tuned on this dataset, so it is playing at home here” (funes được tinh chỉnh trên bộ dữ liệu này nên đang chơi sân nhà). Kết quả của funes vì vậy chưa phải so sánh công bằng với công cụ khác.",
+        "Bản funes 1.14.0 chạy được trên Windows, macOS và Linux, hỗ trợ Claude Code, Codex, pi, Hermes và Google Antigravity, không cần tài khoản hay khoá API."
+      ],
+      "glossary": [
+        {
+          "term": "BM25",
+          "explain": "Thuật toán tìm kiếm theo từ khoá cổ điển, xếp hạng văn bản theo mức khớp từ."
+        },
+        {
+          "term": "Cross-encoder reranker",
+          "explain": "Mô hình đọc cả câu hỏi và đoạn văn cùng lúc để chấm lại thứ hạng các kết quả đã tìm được."
+        },
+        {
+          "term": "found@8",
+          "explain": "Tỷ lệ câu hỏi mà đáp án nằm trong 8 kết quả đầu tiên."
+        },
+        {
+          "term": "MRR",
+          "explain": "Chỉ số đo vị trí trung bình của kết quả đúng, càng gần đầu danh sách càng cao."
+        },
+        {
+          "term": "Parquet",
+          "explain": "Định dạng file dạng cột dùng để lưu bộ dữ liệu lớn."
+        }
+      ]
+    },
+    {
+      "id": "mazda-openai-astra-thiet-ke-oto-va-khi-dong-hoc",
+      "group": "lab",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/mazda-openai-automotive-design-astra",
+      "publishedAt": "2026-12-09T16:00:00Z",
+      "hot": false,
+      "readMinutes": 5,
+      "tags": [
+        "OpenAI",
+        "Astra",
+        "Mazda",
+        "kỹ thuật",
+        "mô phỏng"
+      ],
+      "titleEn": "How Mazda and OpenAI are rethinking automotive design with Astra",
+      "titleVi": "OpenAI kể về hợp tác với Mazda: Astra tự thiết kế bộ hấp thụ va chạm, giảm khí động và dự đoán lực cản bằng mô hình thay thế",
+      "summary": "OpenAI thuật lại các thử nghiệm cùng đội kỹ sư Mazda, trong đó mô hình Astra tự dùng phần mềm thiết kế và mô phỏng để cải thiện chi tiết xe. Bài có cả kết quả bất ngờ: một thiết kế giảm áp suất ở mũi xe lại làm tổng lực cản tăng. Các số liệu do OpenAI công bố, và đều là kết quả mô phỏng.",
+      "keyPoints": [
+        "Với bộ hấp thụ va chạm (crash can), sau hàng chục lần lặp Astra tìm được hình dạng hấp thụ gần gấp đôi năng lượng so với khối chữ nhật ban đầu, nhẹ hơn và cùng lực đỉnh, trong mô phỏng.",
+        "Với tấm face upper, trong khoảng 24 giờ Astra tìm được hình giảm 12,8% thâm hụt áp suất cục bộ, nhưng mô phỏng độ chính xác cao của Mazda cho thấy tổng lực cản xe lại tăng.",
+        "Bốn đội, mỗi đội bốn agent, tối ưu khí động của Mazda CX-5 đời 2017 và ước tính giảm lực cản 9,3% trong một mô phỏng OpenFOAM dài.",
+        "Mô hình thay thế mà Astra dựng từ 400 xe sai số lực cản trung bình 0,95%. Với nó, Astra thử hơn 1.200 thiết kế trong 4 giờ và dự đoán giảm 8% lực cản toàn xe.",
+        "OpenAI nói mô hình nội bộ được huấn luyện thêm trên nhiệm vụ mô phỏng nâng điểm trên tác vụ chưa thấy từ 0,26 lên 0,52 khi được suy luận lâu hơn."
+      ],
+      "body": [
+        "Đây là bài kể chuyện hợp tác khách hàng do OpenAI viết. Mọi số liệu do OpenAI (và đối tác Mazda ở các phần hai bên cùng làm) tự công bố, đều từ mô phỏng và chưa được bên thứ ba kiểm chứng.",
+        "> Các số liệu trong bài do OpenAI tự công bố.",
+        "OpenAI cho biết các kỹ sư triển khai của họ làm việc cạnh đội khí động học và an toàn va chạm của Mazda. Quy tắc thiết kế và mô phỏng của Mazda được đưa vào các “skill” của Codex. Astra dùng chúng để tự khám phá hình dạng trong Siemens NX, chia lưới bằng HyperMesh, chạy mô phỏng rồi phân tích kết quả để sửa hình ở lần sau.",
+        "## Bộ hấp thụ va chạm",
+        "Bộ phận này nằm sau cản xe và bị ép lại để hấp thụ năng lượng. Bắt đầu từ khối chữ nhật, Astra được yêu cầu hấp thụ năng lượng tối đa nhưng giữ lực đỉnh truyền sang thân xe dưới một giới hạn. Sau hàng chục lần lặp, trong mô phỏng thiết kế hấp thụ gần gấp đôi năng lượng, nhẹ hơn mà vẫn giữ cùng lực đỉnh.",
+        "## Tấm face upper và kết quả bất ngờ",
+        "Face upper là tấm nối lưới tản nhiệt và nắp capô. Chạy OpenFOAM, trong khoảng 24 giờ Astra thử hàng chục hình dạng và tìm được một hình giảm 12,8% thâm hụt áp suất tổng cục bộ so với tấm đang sản xuất. Nhưng khi Mazda chạy mô phỏng toàn xe bằng STAR-CCM+, cải thiện ở mũi vẫn đúng mà tổng lực cản lại tăng. Phân tích của kỹ sư Mazda cho thấy luồng khí ra khỏi mũi giữ nhiều năng lượng hơn, cuộn về phía sau và làm rối vệt khí sau xe, gây thêm lực cản lớn hơn phần lợi ở phía trước.",
+        "## Đội agent và mô hình thay thế",
+        "- Bốn đội, mỗi đội gồm một agent điều phối và ba agent khám phá các vùng khác nhau trên Mazda CX-5 2017, dùng bảng tin chung để chia sẻ thiết kế. Một đội đề xuất kéo dài cánh gió sau và đổi góc sau, đội khác dùng lại và ghép với thay đổi mũi và bánh xe. Thiết kế được chọn cho mô phỏng OpenFOAM dài ước tính giảm 9,3% lực cản so với CX-5 gốc.",
+        "- Khi mô phỏng thành điểm nghẽn, OpenAI cho Astra dựng mô hình thay thế (surrogate) từ bộ dữ liệu mở DrivAerML gồm 500 biến thể xe. Sai số trung bình dự đoán lực cản là 5,7% ở chế độ zero-shot, 1,14% với 67 xe huấn luyện và 0,95% với 400 xe, tốt hơn mô hình DoMINO của NVIDIA huấn luyện trên cùng dữ liệu theo OpenAI. Với mô hình đó Astra thử hơn 1.200 thiết kế trong 4 giờ và dự đoán giảm 8% lực cản.",
+        "- OpenAI lưu ý tối ưu trên một mô hình xấp xỉ có thể dẫn đến thiết kế khai thác lỗi của mô hình thay vì thật sự cải thiện, và đây là hướng nghiên cứu cần làm.",
+        "## Biến quy trình thành tác vụ huấn luyện",
+        "OpenAI tạo các tác vụ tối ưu bằng mô phỏng về động lực học chất lỏng, cơ học kết cấu và robot, rồi thêm vào huấn luyện một mô hình nội bộ. Trên tác vụ chưa thấy (giảm lực cản xe, khung xe đạp chịu tải, bàn tay robot), khi có thêm thời gian suy luận điểm trung bình của mô hình nội bộ tăng từ 0,26 lên 0,52, còn Astra giữ trong khoảng 0,21 đến 0,25.",
+        "> Gợi ý của người biên tập: bài không nêu chi phí hay số lượng kỹ sư tham gia, và các cải thiện đều là kết quả mô phỏng, chưa phải thử nghiệm trên xe thật."
+      ],
+      "glossary": [
+        {
+          "term": "CFD",
+          "explain": "Mô phỏng động lực học chất lỏng bằng máy tính, ví dụ dòng khí quanh xe."
+        },
+        {
+          "term": "Surrogate (mô hình thay thế)",
+          "explain": "Mô hình học từ dữ liệu mô phỏng cũ để dự đoán kết quả nhanh thay cho mô phỏng nặng."
+        },
+        {
+          "term": "Lực cản khí động (drag)",
+          "explain": "Lực của không khí cản chuyển động của xe."
+        },
+        {
+          "term": "Meshing",
+          "explain": "Chia mô hình 3D thành các phần tử nhỏ để máy tính mô phỏng được."
+        },
+        {
+          "term": "Zero-shot",
+          "explain": "Dự đoán mà không được xem các ví dụ huấn luyện của bài toán đó."
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-can-thiep-hoi-thoai-nguy-co-bao-luc",
+      "group": "press",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1053443/openai-chatgpt-violent-conversations",
+      "publishedAt": "2026-12-09T23:19:04Z",
+      "hot": true,
+      "readMinutes": 3,
+      "tags": [
+        "OpenAI",
+        "ChatGPT",
+        "an toàn",
+        "bạo lực"
+      ],
+      "titleEn": "OpenAI says ChatGPT has new interventions for conversations involving a ‘risk of violence’ to others",
+      "titleVi": "OpenAI thêm biện pháp can thiệp trong ChatGPT với hội thoại có nguy cơ bạo lực với người khác",
+      "summary": "OpenAI cho biết ChatGPT sẽ cảnh báo, kết thúc cuộc trò chuyện hoặc tạm khoá tài khoản khi người dùng liên tục quan tâm đến bạo lực. Tin ra sau khi có hồ sơ khởi kiện mới liên quan vụ xả súng Tumbler Ridge ở Canada.",
+      "keyPoints": [
+        "Các biện pháp gồm cảnh báo ngay trong cuộc trò chuyện, kết thúc cuộc trò chuyện và tạm dừng quyền truy cập tài khoản.",
+        "OpenAI nói trong thử nghiệm, tài khoản bật biện pháp này gửi ít hơn 43% tin nhắn bị đánh giá là “cho thấy nguy cơ gây hại cho người khác”.",
+        "Khi cuộc trò chuyện bị kết thúc, người dùng không còn xem lại được và được khuyến khích tìm đến đường dây hỗ trợ hoặc người tin cậy.",
+        "Tổ chức Moonshot giúp OpenAI thiết kế các thông báo và xác định thời điểm can thiệp sớm."
+      ],
+      "body": [
+        "OpenAI công bố các biện pháp mới trong ChatGPT dành cho những cuộc trò chuyện “thể hiện sự quan tâm dai dẳng và đáng lo ngại đến bạo lực”. Theo The Verge, đó là cảnh báo tự động trong khung chat, kết thúc cuộc trò chuyện và tạm dừng quyền truy cập tài khoản.",
+        "Khi một cuộc trò chuyện làm dấy lên lo ngại về an toàn của người khác, ChatGPT có thể dừng lại và hiện thông báo giải thích lý do. Cuộc trò chuyện đó không còn truy cập được. Thông báo khuyến khích người dùng liên hệ dịch vụ hỗ trợ khủng hoảng, chuyên gia hoặc người họ tin cậy. Với thanh thiếu niên, ChatGPT gợi ý tìm đến cha mẹ, người giám hộ, cố vấn, giáo viên hoặc người lớn đáng tin.",
+        "## Bối cảnh",
+        "Tin này ra một ngày sau khi có báo cáo về hồ sơ bổ sung trong các vụ kiện nhằm vào OpenAI liên quan vụ xả súng Tumbler Ridge ở Canada, làm 8 người chết và ít nhất 25 người bị thương. Gia đình nạn nhân cáo buộc OpenAI không báo tài khoản của nghi phạm cho cơ quan thực thi pháp luật, nhằm bảo vệ kế hoạch IPO. Đây là cáo buộc trong hồ sơ kiện, chưa được toà xác nhận.",
+        "Theo bản khiếu nại sửa đổi, nghi phạm là Jesse Van Rootselaar, 18 tuổi, đã trao đổi hàng nghìn tin nhắn với ChatGPT về các kịch bản tấn công. Hồ sơ nói cô né các lần từ chối bằng cách bấm tạo lại câu trả lời, đôi khi đổi mô hình. Theo Associated Press, OpenAI nói đã từ chối các yêu cầu của cô hơn 1.800 lần và gửi 500 tin nhắn khuyên tìm trợ giúp chuyên môn.",
+        "## Hợp tác với Moonshot",
+        "Các biện pháp mới được xây dựng với sự giúp đỡ của Moonshot, một tổ chức từng làm việc về an toàn trực tuyến, chẳng hạn ngăn người có nguy cơ bị chiêu mộ vào khủng bố. Theo OpenAI, Moonshot giúp xác định thời điểm can thiệp sớm và định hình thiết kế các thông báo.",
+        "> Con số giảm 43% do OpenAI tự công bố từ thử nghiệm của mình, bài báo không nêu cách đo chi tiết. Moonshot ở đây là tổ chức an toàn trực tuyến, không phải công ty AI cùng tên."
+      ],
+      "glossary": [
+        {
+          "term": "IPO",
+          "explain": "Phát hành cổ phiếu lần đầu ra công chúng."
+        },
+        {
+          "term": "Regenerate",
+          "explain": "Nút tạo lại câu trả lời cho cùng một câu hỏi."
+        }
+      ]
+    },
+    {
+      "id": "nvidia-canh-bao-rui-ro-trong-ho-so-10-q",
+      "group": "press",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/09/nvidia-just-issued-a-slew-of-new-warnings-about-problems-with-its-business/",
+      "publishedAt": "2026-12-10T00:38:14Z",
+      "hot": false,
+      "readMinutes": 4,
+      "tags": [
+        "NVIDIA",
+        "báo cáo tài chính",
+        "xuất khẩu chip",
+        "rủi ro"
+      ],
+      "titleEn": "Nvidia just issued a slew of new warnings about problems with its business",
+      "titleVi": "Nvidia nêu 11 yếu tố rủi ro trong hồ sơ 10-Q trễ hạn, nhiều mục chuyển từ “có thể xảy ra” sang “đã xảy ra”",
+      "summary": "Nvidia nộp báo cáo quý 10-Q bị trễ lên SEC với 11 cảnh báo rủi ro, so với 3 của quý trước. Phần mới của diễn biến Huang là hồ sơ này: từ kiểm soát tài chính, phạt xuất khẩu đến bảo lãnh cho các neocloud.",
+      "keyPoints": [
+        "Hồ sơ có 11 yếu tố rủi ro, quý trước chỉ có 3; giọng văn chuyển từ nêu nguy cơ sang thừa nhận vấn đề đang có.",
+        "Nvidia nhắc lại rằng kiểm soát tài chính nội bộ “không còn nên được tin cậy”, dù chưa điều chỉnh số liệu cũ.",
+        "Doanh thu H200 bán sang Trung Quốc là 2,4 tỷ USD nhưng công ty phải ghi lỗ 0,4 tỷ USD vì tồn kho dư; từ tháng 11 không còn bán được.",
+        "Nvidia cảnh báo các neocloud đối tác gặp khó khăn gọi vốn, công ty có thể phải mua lại công suất chưa bán được.",
+        "Lần đầu Nvidia cảnh báo về nỗ lực vận động hạn chế mô hình mã nguồn mở, liên quan thương vụ Hugging Face."
+      ],
+      "body": [
+        "Ngày 9/12, Nvidia nộp báo cáo 10-Q quý (đã bị hoãn) lên SEC. Theo TechCrunch, mục yếu tố rủi ro có 11 cảnh báo, và nhiều mục đã chuyển từ nói về nguy cơ sang thừa nhận vấn đề thực tế. Chuyện cuộc điều tra liên quan CEO Jensen Huang đã được đưa ở số trước. Phần mới là các cảnh báo cụ thể trong hồ sơ này.",
+        "## Các cảnh báo chính",
+        "- Tác động từ các scandal của ông Huang, gồm các phiên điều trần quốc hội, có thể ảnh hưởng giá cổ phiếu, tinh thần nhân viên và việc tuyển giữ người.",
+        "- Kiểm soát tài chính nội bộ yếu. Nvidia lặp lại rằng chúng “không còn nên được tin cậy”. Công ty chưa điều chỉnh số liệu lịch sử nhưng cảnh báo có thể phải làm vậy trong tương lai.",
+        "- Phạt vi phạm xuất khẩu. Từ “xuất khẩu” xuất hiện hơn 80 lần. Nvidia cho rằng khoản phạt có thể xảy ra và “có thể trọng yếu”, riêng doanh số sang Đài Loan đặc biệt đáng lo. Các quy định mới còn yêu cầu giấy phép cho Brazil, Indonesia, Malaysia, Singapore và Thái Lan.",
+        "- Neocloud. Các đối tác này gặp trì hoãn gọi vốn, khó có đất và điện. Nếu họ không bán hết công suất cho khách khác, Nvidia đã cam kết mua. Hồi tháng 11, Nvidia cho biết đã ghi nhận 118 tỷ USD bảo lãnh.",
+        "- Trung Quốc. Bán quốc tế chiếm 37% doanh thu quý. Lần đầu công ty nêu doanh thu H200 hợp pháp xuất sang Trung Quốc: 2,4 tỷ USD. Tuy vậy đây là khoản lỗ: Bắc Kinh không muốn doanh nghiệp dùng chip yếu hơn nên Nvidia không bán hết, phải ghi 0,4 tỷ USD cho hàng tồn dư, và không chuyển được khoản thuế 25% đã nhận trả cho Mỹ sang khách Trung Quốc.",
+        "- Giấy phép an ninh. Sau các phiên điều trần, Nvidia đang rà soát việc tuân thủ nghĩa vụ báo cáo của các giấy phép an ninh chính phủ Mỹ mà công ty và “một số nhân viên” nắm giữ.",
+        "- Kiện tụng cổ đông và khoản lỗ khoảng 1,8 tỷ USD trên các khoản đầu tư vào startup trong quý 3 năm tài chính 2027.",
+        "## Hugging Face và mã nguồn mở",
+        "Lần đầu Nvidia cảnh báo rằng mảng Hugging Face, sau khi thương vụ mua 12,93 tỷ USD hoàn tất, có thể bị tổn hại bởi các bên đang vận động chính phủ Mỹ hạn chế mô hình mã nguồn mở. TechCrunch nhắc rằng một bộ phận trong ngành cho rằng các phòng lab độc quyền đứng sau việc phanh phui ông Huang vì lo ngại Nvidia ủng hộ mã nguồn mở. Bài gọi đó là thuyết âm mưu, chưa có bằng chứng được nêu."
+      ],
+      "glossary": [
+        {
+          "term": "10-Q",
+          "explain": "Báo cáo tài chính hàng quý mà công ty niêm yết ở Mỹ nộp cho SEC."
+        },
+        {
+          "term": "Neocloud",
+          "explain": "Công ty cho thuê hạ tầng đám mây GPU chuyên cho AI."
+        },
+        {
+          "term": "Securities class action",
+          "explain": "Vụ kiện tập thể của cổ đông liên quan chứng khoán."
+        }
+      ]
+    },
+    {
+      "id": "hawley-de-xuat-luat-tam-dung-xay-trung-tam-du-lieu-ai",
+      "group": "press",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/09/senator-hawley-introduces-a-data-center-moratorium-bill-the-first-from-a-republican/",
+      "publishedAt": "2026-12-09T20:53:13Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "chính sách",
+        "trung tâm dữ liệu",
+        "Hawley",
+        "điện"
+      ],
+      "titleEn": "Senator Hawley introduces a data center moratorium bill, the first from a Republican",
+      "titleVi": "Thượng nghị sĩ Hawley đề xuất luật tạm dừng một năm xây trung tâm dữ liệu AI, đầu tiên từ phía Cộng hoà",
+      "summary": "Thượng nghị sĩ Josh Hawley (Cộng hoà, bang Missouri) đưa ra dự luật tạm dừng một năm việc xây và nâng cấp trung tâm dữ liệu, trừ khi đáp ứng năm điều kiện. Văn phòng ông nói đây là đề xuất đầu tiên thuộc loại này từ một thượng nghị sĩ Cộng hoà.",
+      "keyPoints": [
+        "Dự luật “Moratorium on AI Data Centers Act” tạm dừng xây dựng và nâng cấp trung tâm dữ liệu trong một năm.",
+        "Trung tâm dữ liệu được miễn nếu đáp ứng năm yêu cầu, gồm tự chi trả toàn bộ chi phí điện nước, công khai ưu đãi tài chính và lấy ý kiến cộng đồng.",
+        "Không được đòi thoả thuận bảo mật; nếu thu hồi đất, chủ đất được trả 150% giá thị trường.",
+        "Khảo sát của Đại học Massachusetts Amherst: chỉ 1 trong 9 người Mỹ ủng hộ xây trung tâm dữ liệu tại địa phương."
+      ],
+      "body": [
+        "Ngày 9/12, Thượng nghị sĩ Josh Hawley đưa ra dự luật Moratorium on AI Data Centers Act, lập trường khác nhiều đồng nghiệp Cộng hoà. Theo văn phòng ông, ông là thượng nghị sĩ Cộng hoà đầu tiên kêu gọi tạm dừng như vậy.",
+        "Trong thông cáo, ông Hawley nói các gia đình Mỹ đang gánh hoá đơn điện cao trong khi trung tâm dữ liệu mọc lên khắp nơi. Ông muốn tạm dừng liên bang cho đến khi Quốc hội thông qua một đạo luật bảo đảm người nộp thuế không bị tăng giá điện.",
+        "## Nội dung dự luật",
+        "- Tạm dừng một năm đối với xây mới và cả nâng cấp trung tâm dữ liệu hiện có.",
+        "- Ngoại lệ nếu đáp ứng năm yêu cầu: bảo đảm tự trả mọi chi phí tiện ích, công khai các ưu đãi tài chính, tạo cơ hội để cộng đồng góp ý. Không được yêu cầu thoả thuận bảo mật (NDA).",
+        "- Nếu có chủ đất bị buộc nhường đất theo quyền thu hồi (eminent domain), họ được trả 150% giá thị trường.",
+        "## Bối cảnh chính trị",
+        "TechCrunch dẫn khảo sát của Đại học Massachusetts Amherst cho thấy chỉ 1 trong 9 người Mỹ ủng hộ xây trung tâm dữ liệu tại địa phương. Cử tri Cộng hoà nhìn chung ủng hộ việc xây dựng hơn đảng Dân chủ nhưng vẫn phản đối ở cộng đồng mình với tỉ lệ gần 3 trên 1. Trong kỳ bầu cử giữa nhiệm kỳ, chỉ 1 trong 47 sáng kiến bỏ phiếu tháng 11 có kết quả thuận lợi cho việc xây dựng.",
+        "Bài cũng ghi nhận một số lãnh đạo AI gần đây thay đổi lập trường về quản lý. CEO Anthropic Dario Amodei viết trên X rằng ông kỳ vọng Quốc hội sẽ có thêm nỗ lực làm chậm nhịp phát triển AI từ tháng tới, và Anthropic “hài lòng” với các dự luật ở California. Theo TechCrunch, cả Elon Musk và Sam Altman gần đây cũng ủng hộ lời kêu gọi “pace the frontier”."
+      ],
+      "glossary": [
+        {
+          "term": "Moratorium",
+          "explain": "Lệnh tạm dừng một hoạt động trong một thời gian nhất định."
+        },
+        {
+          "term": "Eminent domain",
+          "explain": "Quyền của nhà nước buộc thu hồi đất tư nhân vì mục đích công và bồi thường."
+        }
+      ]
+    },
+    {
+      "id": "nghich-ly-jevons-cua-ai-co-dau-hieu-yeu-di",
+      "group": "press",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/09/ais-jevons-paradox-may-be-losing-steam/",
+      "publishedAt": "2026-12-09T20:04:30Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "chi tiêu AI",
+        "Ramp",
+        "Citadel Securities",
+        "token"
+      ],
+      "titleEn": "AI’s Jevons paradox may be losing steam",
+      "titleVi": "Dữ liệu của Ramp và Citadel Securities: tiêu dùng token tăng 89% nhưng tổng chi tiêu đi ngang",
+      "summary": "Nghiên cứu của Citadel Securities và Ramp cho thấy từ cuối tháng 7, lượng token dùng tăng 89% nhưng tổng chi vẫn không đổi vì giá mỗi token giảm 47%. Điều này đặt dấu hỏi với lập luận “giá rẻ sẽ kéo cầu tăng” vốn biện minh cho các khoản đầu tư hạ tầng AI.",
+      "keyPoints": [
+        "Từ cuối tháng 7, lượng token tiêu thụ tăng 89% nhưng tổng chi tiêu đi ngang; giá trung bình mỗi token giảm 47%.",
+        "Chi tiêu AI của một doanh nghiệp tăng trung bình 23,6% mỗi tháng trong năm đầu, còn 6,8% mỗi tháng ở tháng thứ 18.",
+        "Gần 70% doanh nghiệp dùng nhiều nhà cung cấp trong vòng một năm; khoảng 8% đổi nhà cung cấp mỗi tháng.",
+        "Tháng 11, chi cho OpenAI giảm 6,2% còn chi cho Anthropic tăng 5,5%."
+      ],
+      "body": [
+        "Nghịch lý Jevons nói rằng tài nguyên rẻ hơn, dùng hiệu quả hơn thì mức tiêu thụ tăng lên. Nhiều nhà sáng lập và nhà đầu tư dùng ý này để biện minh cho hàng trăm tỷ USD đổ vào chip và trung tâm dữ liệu: AI rẻ hơn sẽ kích cầu đủ lớn để bù cho giá token giảm.",
+        "Theo TechCrunch, nghiên cứu mới của Citadel Securities và nền tảng quản lý chi tiêu doanh nghiệp Ramp cho thấy giả định này bắt đầu lộ vết nứt.",
+        "## Số liệu chính",
+        "- Từ cuối tháng 7, tổng chi tiêu token đi ngang dù mức tiêu thụ tăng 89%. Nguyên nhân chính là cạnh tranh khiến các hãng AI giảm giá, giá trung bình mỗi token giảm 47%.",
+        "- Doanh nghiệp dùng AI chín dần. Theo Ramp, chi tiêu của một công ty điển hình tăng trung bình 23,6% mỗi tháng trong năm đầu, nhưng đến tháng thứ 18 chỉ còn 6,8% mỗi tháng.",
+        "- Khó giữ khách: trong vòng một năm sau khi bắt đầu dùng AI, gần 70% doanh nghiệp dùng nhiều nhà cung cấp, khoảng 8% đổi nhà cung cấp mỗi tháng.",
+        "## OpenAI, Anthropic và mã nguồn mở",
+        "Dữ liệu Ramp cho thấy cuộc đua doanh thu doanh nghiệp giữa OpenAI và Anthropic vẫn gay gắt. Tháng 11, chi tiêu token cho OpenAI giảm 6,2% còn Anthropic tăng 5,5%; tổng chi cho mọi nhà cung cấp chỉ tăng nhẹ 0,6%.",
+        "Mô hình mã nguồn mở chiếm khoảng 1% chi tiêu doanh nghiệp (chưa tính tự lưu trữ). Nhà kinh tế trưởng của Ramp, Ara Kharazian, viết rằng tác động lớn hơn là việc chúng “đặt trần” cho mức giá các hãng lớn có thể thu, vượt xa thị phần của chúng.",
+        "Bài kết luận nhu cầu AI không suy giảm, nhưng chưa rõ các hãng có thể thu được bao nhiêu doanh thu từ nhu cầu đó, và liệu lập luận Jevons còn đủ để biện minh cho các cam kết chi tiêu khổng lồ."
+      ],
+      "glossary": [
+        {
+          "term": "Nghịch lý Jevons",
+          "explain": "Ý tưởng rằng khi một tài nguyên dùng hiệu quả hơn hoặc rẻ hơn, tổng mức tiêu thụ có thể tăng thay vì giảm."
+        },
+        {
+          "term": "Token",
+          "explain": "Đơn vị văn bản mà mô hình AI xử lý và tính tiền."
+        }
+      ]
+    },
+    {
+      "id": "claude-explore-chia-se-artifact-trong-cong-ty",
+      "group": "press",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/09/claudes-new-explore-page-will-let-you-find-artifacts-created-by-your-colleagues/",
+      "publishedAt": "2026-12-09T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "Anthropic",
+        "Claude",
+        "artifact",
+        "doanh nghiệp"
+      ],
+      "titleEn": "Claude’s new explore page will let you find artifacts created by your colleagues",
+      "titleVi": "Claude có trang Explore để tìm và chỉnh lại artifact do đồng nghiệp tạo",
+      "summary": "Anthropic ra mắt trang Explore trong Claude, cho phép nhân viên cùng công ty khám phá và điều chỉnh các artifact mà đồng nghiệp đã tạo. Tính năng dành cho gói Team và Enterprise, đang ở bản beta.",
+      "keyPoints": [
+        "Trang Explore liệt kê artifact (tài liệu, dashboard, ứng dụng nhỏ) mà người trong công ty đã chia sẻ.",
+        "Chỉ hiện những thứ đồng nghiệp vốn đã có quyền truy cập; người đăng tick “Show on Explore” để đưa lên.",
+        "Gói Team bật sẵn, Enterprise do chủ tài khoản bật; không có trên app di động và với tổ chức HIPAA-ready.",
+        "Beta trên web và desktop, có ở mọi nơi trừ EU và Anh."
+      ],
+      "body": [
+        "Anthropic ra mắt trang Explore trong Claude để người dùng tìm các artifact do đồng nghiệp tạo và chỉnh lại cho nhu cầu riêng. Artifact là tài liệu, dashboard, ứng dụng nhỏ và các sản phẩm khác mà người dùng tạo bằng cách mô tả điều muốn với Claude. Tính năng này Anthropic giới thiệu từ năm 2024.",
+        "Mục đích là giúp các nhóm khác nhau khỏi làm trùng việc, bằng cách dùng lại thứ đồng nghiệp đã làm. Ví dụ, một người có thể lấy công cụ theo dõi công việc có sẵn trong công ty và chỉnh theo cách làm của nhóm mình.",
+        "## Điều kiện và giới hạn",
+        "- Theo trang trợ giúp của Anthropic, trang của công ty chỉ có với khách hàng gói Team và Enterprise. Gói Team bật sẵn, chủ tài khoản Enterprise phải tự bật.",
+        "- Không có trên app di động và không dành cho tổ chức HIPAA-ready (tổ chức được thiết lập để xử lý thông tin sức khoẻ được bảo vệ).",
+        "- Quản trị viên có thể ghim một số artifact để người dùng dễ thấy. Trang chỉ hiện nội dung mà người khác trong công ty vốn đã truy cập được.",
+        "- Người dùng tick “Show on Explore” khi đăng artifact để chia sẻ trong tổ chức.",
+        "Anthropic cũng mở một trang công khai, ai cũng xem được, gồm các ví dụ do nhân viên Anthropic và người khác tạo, như thiệp nhóm để đồng nghiệp ký tên hay “kudos garden” để khen đồng nghiệp. Trang Explore đang ở beta trên web và desktop, có mặt trên toàn cầu trừ EU và Anh.",
+        "## So sánh với custom GPT",
+        "TechCrunch so ý tưởng này với custom GPT của OpenAI, vốn không thành công. Khi OpenAI mở cửa hàng cho chúng hồi tháng 1/2024, người dùng đã tạo hơn 3 triệu bản. OpenAI đang dừng chúng, phần lớn ngừng hoạt động từ thứ Sáu và hãng khuyến khích chuyển sang “plugin” (kết hợp chỉ dẫn dùng lại với các ứng dụng kết nối). Theo bài, cách của Anthropic là mỗi công ty có kho riêng, nên nhân viên không phải lọc giữa hàng nghìn bản tương tự ở một chợ công khai."
+      ],
+      "glossary": [
+        {
+          "term": "Artifact",
+          "explain": "Sản phẩm nhỏ như tài liệu, dashboard hay ứng dụng mà Claude tạo ra theo mô tả của người dùng."
+        },
+        {
+          "term": "HIPAA",
+          "explain": "Luật Mỹ về bảo vệ thông tin sức khoẻ cá nhân."
+        }
+      ]
+    },
+    {
+      "id": "google-ra-gemini-agent-cho-cong-viec-va-minis",
+      "group": "press",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/tech/1052532/google-gemini-ai-agent-work-minis",
+      "publishedAt": "2026-12-09T14:30:00Z",
+      "hot": true,
+      "readMinutes": 3,
+      "tags": [
+        "Google",
+        "Gemini",
+        "agent",
+        "Workspace"
+      ],
+      "titleEn": "Google is rolling out its Gemini AI agent for work",
+      "titleVi": "Google triển khai Gemini agent cho công việc và giới thiệu “Minis”, các agent chuyên biệt cho cá nhân hoặc nhóm",
+      "summary": "Google bắt đầu triển khai toàn cầu Gemini agent, một agent chạy trên đám mây có thể làm việc trong Google Workspace và các dịch vụ như Slack. Google cũng giới thiệu Minis, agent chuyên biệt có thể tạo cho cá nhân hoặc nhóm.",
+      "keyPoints": [
+        "Gemini agent chạy trên đám mây: giao việc trên một thiết bị, xem kết quả trên thiết bị khác.",
+        "Agent kết nối với email, tài liệu, lịch trong Workspace và các dịch vụ như Slack.",
+        "Minis là agent có chức năng và ranh giới riêng; Mini của nhóm có tài khoản Workspace riêng, có thể gọi trong Google Chat hoặc nhắc trong bình luận Google Docs.",
+        "Agent được thiết kế cho mô hình Gemini 4 Neon, nhưng cũng dùng được mô hình khác, gồm Claude Opus 5.5 và Sonnet 5.5."
+      ],
+      "body": [
+        "Google bắt đầu triển khai toàn cầu theo từng đợt Gemini agent, một agent AI hướng đến công việc, làm được tác vụ bên trong các sản phẩm Google Workspace và dịch vụ kết nối như Slack. Hãng đồng thời giới thiệu Minis.",
+        "## Gemini agent",
+        "Agent chạy trên đám mây, nên người dùng giao việc trên thiết bị này và xem kết quả trên thiết bị khác. Vì kết nối với Workspace, nó lấy được thông tin từ email, tài liệu và lịch để hoàn thành việc và giúp sắp xếp công việc.",
+        "Theo Google, agent được “thiết kế từ đầu” cho mô hình Gemini 4 Neon mới, nhưng vẫn dùng được các mô hình Gemini khác và mô hình của hãng khác. Hiện hỗ trợ Claude Opus 5.5 và Sonnet 5.5, còn mô hình của OpenAI sẽ có bản preview vào tuần sau.",
+        "## Minis",
+        "Minis là các agent có chức năng và ranh giới riêng, tạo cho cá nhân hoặc nhóm. Một Mini của nhóm có tài khoản Workspace riêng. Người dùng có thể gắn thẻ nó trong Google Chat để soạn danh sách việc cần làm, hoặc nhắc nó trong bình luận Google Docs và xem nó đề xuất văn bản mới theo thời gian thực.",
+        "Gemini agent triển khai từ hôm nay theo từng giai đoạn trên toàn cầu. Minis ra mắt trước dưới dạng preview với Mini của nhóm. Theo Google, Mini cá nhân và tính năng cộng tác nhiều người cho Mini của nhóm “trên Chat, Docs và email” sẽ có trong những tuần tới."
+      ],
+      "glossary": [
+        {
+          "term": "Agent",
+          "explain": "Hệ thống AI tự thực hiện chuỗi tác vụ thay người dùng, thay vì chỉ trả lời một câu hỏi."
+        },
+        {
+          "term": "Preview",
+          "explain": "Bản dùng thử sớm, tính năng có thể còn thay đổi."
+        }
+      ]
+    },
+    {
+      "id": "mit-tr-kiem-tra-bao-cao-ai-2027-so-voi-thuc-te",
+      "group": "press",
+      "source": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/2026/12/09/1151901/ai-2027-report-checked-if-on-track/",
+      "publishedAt": "2026-12-09T14:54:05Z",
+      "hot": false,
+      "readMinutes": 5,
+      "tags": [
+        "AI 2027",
+        "dự báo",
+        "an toàn AI",
+        "METR"
+      ],
+      "titleEn": "A landmark report forecast AI doom by 2030. We checked if it’s on track",
+      "titleVi": "MIT Technology Review đối chiếu kịch bản “AI 2027” với thực tế: số liệu gần đúng, tác động xã hội thì lệch nhiều",
+      "summary": "MIT Technology Review kiểm tra báo cáo “AI 2027” và kết luận nó dự báo khá đúng các con số như doanh thu, điện năng, chi tiêu trung tâm dữ liệu, khả năng hack và lập trình. Nhưng nó kém hơn khi dự báo tác động lên xã hội, kinh tế và quản lý.",
+      "keyPoints": [
+        "Tác giả chính Daniel Kokotajlo nói tiến độ “đại khái đúng kế hoạch”, năng lực cốt lõi của AI còn nhanh hơn dự kiến.",
+        "Một nhà tư vấn dựng trình theo dõi 66 giả thuyết kiểm chứng được; trước đây ông cho rằng thực tế đạt khoảng 70% kịch bản.",
+        "METR ước tính Anthropic đang cải tiến mô hình nhanh gấp đôi so với 2024-2025, nhưng dữ liệu còn thiếu và phần lớn dựa vào Anthropic.",
+        "Dự báo về doanh thu, thị trường chứng khoán và phản ứng xã hội thì lệch; nhiều chuyên gia khác cho xác suất thảm hoạ thấp hơn nhiều."
+      ],
+      "body": [
+        "Tháng 4/2025, nhóm phi lợi nhuận AI Futures Project công bố “AI 2027”, báo cáo cố gắng dự đoán rất chi tiết AI sẽ phát triển ra sao. Tác giả chính là Daniel Kokotajlo, cựu nhà nghiên cứu OpenAI. Báo cáo viết như một câu chuyện về một lab Mỹ hư cấu tên OpenBrain và đối thủ Trung Quốc DeepCent, kết thúc bằng hai kịch bản: chậm lại có kiểm soát, hoặc chạy đua mất kiểm soát dẫn đến siêu trí tuệ lệch mục tiêu huỷ diệt loài người. Nhà ngôn ngữ học Emily Bender gọi nó là “Big Tech fan fiction”, còn Gary Marcus nói đó là “tác phẩm hư cấu, không phải khoa học”.",
+        "## Phần dự báo đúng",
+        "Theo phân tích của MIT Technology Review, báo cáo nhìn chung đúng về các con số: doanh thu của các lab hàng đầu, điện năng AI toàn cầu, chi tiêu hằng năm cho trung tâm dữ liệu, khả năng hack và lập trình. Ông Kokotajlo nói “không may là nó gần đúng tiến độ”. Một số thứ nhanh hơn, một số chậm hơn. Ông cho rằng AI có thể đã giỏi hack hơn mức báo cáo dự đoán ở thời điểm này.",
+        "Johannes Haus, nhà tư vấn triển khai AI, có trình theo dõi riêng dùng các agent AI quét nguồn công khai mỗi tuần, chia kịch bản thành 66 giả thuyết kiểm chứng được. Cho đến vài tuần trước, ông cho rằng thực tế đạt khoảng 70%.",
+        "## Tự động hoá nghiên cứu AI",
+        "Mục quan trọng nhất là việc LLM có tự động hoá được nghiên cứu AI hay không, điều kiện cho tự cải tiến đệ quy. METR, tổ chức phi lợi nhuận đánh giá mô hình, ước tính với sự hỗ trợ của công cụ AI, Anthropic đang cải tiến mô hình nhanh gấp đôi 2024-2025. Ông Kokotajlo cho rằng so với “AI 2027” thì đó là sớm khoảng 5 tháng. Tuy vậy dữ liệu còn thiếu: phân tích của METR dựa nhiều vào bằng chứng do Anthropic cung cấp, một phần bị ẩn trong bản công khai hoặc dựa vào ước tính của nhân viên về mức tăng năng suất.",
+        "## Phần dự báo lệch",
+        "- Báo cáo đánh giá thấp tiền các lab kiếm được: kịch bản cho OpenBrain 35 tỷ USD doanh thu năm 2026, nhưng theo bài, Anthropic đã gần đạt mức đó vào tháng 10.",
+        "- Thị trường chứng khoán không tăng 30%, và chưa có cuộc biểu tình chống AI 10.000 người ở Washington (dù kết quả bầu cử giữa kỳ về luật chống trung tâm dữ liệu là một chỉ báo gần).",
+        "- James Pethokoukis (AEI) nói phần mô hình thì dự báo tốt, còn “mọi thứ khác, toàn bộ tác động kinh tế xã hội” thì sai, và điều đó nên khiến người ta khiêm tốn hơn.",
+        "## Đối chiếu với các ước tính khác",
+        "Forecasting Research Institute ước tính xác suất 26% cho một “năm nhanh” của AI do tự động hoá R&D đến cuối 2027, và 6% cho thảm hoạ do AI giết hơn 10% dân số trước 2100. Các mô hình AI tự ước lượng xác suất tuyệt chủng do AI là 3,7% đến cuối thế kỷ. Bài lưu ý khó biết công chúng có được thấy các bước ngoặt hay không, vì nếu các hãng ngừng phát hành mô hình mạnh nhất thì đây có thể là lần kiểm tra cuối cùng."
+      ],
+      "glossary": [
+        {
+          "term": "Horizon length",
+          "explain": "Thước đo năng lực AI theo độ dài công việc của con người mà AI hoàn thành được."
+        },
+        {
+          "term": "Recursive self-improvement",
+          "explain": "Tự cải tiến đệ quy: AI tạo ra phiên bản kế nhiệm thông minh hơn mà không cần con người giám sát."
+        },
+        {
+          "term": "Uplift study",
+          "explain": "Nghiên cứu có nhóm đối chứng để đo công cụ giúp tăng năng suất bao nhiêu."
+        }
+      ]
+    },
+    {
+      "id": "turntag-ma-doc-iran-tan-cong-nha-may-nuoc-my",
+      "group": "press",
+      "source": "Wired",
+      "url": "https://www.wired.com/story/the-malware-iran-used-to-hack-us-water-utilities-was-disruptive-simple-and-likely-ai-coded/",
+      "publishedAt": "2026-12-09T13:00:00Z",
+      "hot": false,
+      "readMinutes": 4,
+      "tags": [
+        "an ninh mạng",
+        "Dragos",
+        "hạ tầng trọng yếu",
+        "Iran"
+      ],
+      "titleEn": "The Malware Iran Used to Hack US Water Utilities Was Disruptive, Simple, and Likely AI-Coded",
+      "titleVi": "Dragos phân tích Turntag, mã độc đơn giản nhưng gây gián đoạn trong đợt tấn công nhà máy nước Mỹ; có thể có AI hỗ trợ viết",
+      "summary": "Hãng an ninh công nghiệp Dragos công bố Turntag, mã độc dùng trong đợt tấn công hơn một trăm cơ sở nước ở ít nhất chín bang Mỹ hồi tháng 7. Dragos đánh giá mã độc đơn giản và nhiều khả năng có sự hỗ trợ của mô hình ngôn ngữ, nhưng đó là nhận định dựa trên phong cách chú thích trong mã.",
+      "keyPoints": [
+        "Turntag viết bằng Python, dựa trên thư viện mã nguồn mở Pylogic, đổi cấu hình của hơn 300 PLC của Rockwell Automation.",
+        "Chính phủ Mỹ quy cho hacker nhà nước Iran; Dragos gán mã độc cho nhóm mới đặt tên Struvite, chưa thấy bằng chứng kỹ thuật nối với CyberAv3ngers.",
+        "Phần “có thể do AI viết” là đánh giá của Dragos dựa trên phong cách chú thích; không có dấu hiệu một AI agent triển khai nó.",
+        "Hầu hết cuộc tấn công ít hậu quả, nhưng có nhà máy bị ngoại tuyến và một cơ sở ở Georgia mất áp lực nước, phải cảnh báo đun sôi nước."
+      ],
+      "body": [
+        "Theo Wired, đợt tấn công nhắm vào các cơ sở nước Mỹ hồi mùa hè, trong lúc Mỹ có chiến sự với Iran, được xem ở một số thước đo là chiến dịch hack do nhà nước lớn nhất từng nhằm vào hệ thống điều khiển công nghiệp của hạ tầng trọng yếu Mỹ. Ngày 9/12, các nhà nghiên cứu của hãng an ninh Dragos công bố phân tích mã độc dùng trong đó, đặt tên Turntag.",
+        "## Turntag làm gì",
+        "Dragos cho biết mã độc được dùng ở giai đoạn thay đổi giá trị cấu hình của hơn 300 bộ điều khiển logic lập trình được (PLC) của Rockwell Automation, loại thiết bị điều khiển máy móc công nghiệp. Các PLC bị nhắm không chỉ ở ngành nước mà cả dầu khí và sản xuất. Turntag viết bằng Python, dựa trên thư viện mã nguồn mở Pylogic. Nó không thích nghi theo từng mục tiêu mà áp các thay đổi định sẵn nhằm vô hiệu các biện pháp an toàn và “đẩy mỗi quy trình đến giới hạn”: đổi cài đặt bơm và van, tắt cảnh báo, đôi khi gây cảnh báo giả.",
+        "Dragos mô tả hai đợt tấn công, tổng cộng hàng nghìn PLC Rockwell nối internet ở hai chục quốc gia, phần lớn ở Mỹ. Đợt một là “lockout”, dùng công cụ mã nguồn mở EtherSploit/IP để khoá người vận hành bằng cách đổi mật khẩu và địa chỉ IP. Đợt hai dùng Turntag.",
+        "## Phần liên quan đến AI",
+        "Theo nhà nghiên cứu Jay Deen của Dragos, hãng cho rằng mã nhiều khả năng được tạo với sự hỗ trợ của mô hình ngôn ngữ lớn, dựa trên phong cách chú thích trong script. Đây là nhận định của Dragos, không phải kết luận đã được chứng minh. Deen nói không có gì cho thấy một AI agent đã triển khai mã, và các cuộc tấn công diễn ra trong giờ làm việc thông thường của Iran.",
+        "## Hậu quả và quy kết",
+        "Phân tích của Trung tâm Nghiên cứu Chiến lược và Quốc tế (CSIS) cho thấy phần lớn vụ tấn công hậu quả tối thiểu, dù có trường hợp hacker khoá người vận hành khỏi việc điều khiển từ xa. Theo Dragos, một nhà máy bị ngoại tuyến hoàn toàn, và một cơ sở nước ở Georgia mất áp lực nước, kéo theo nguy cơ nhiễm và cảnh báo đun sôi nước.",
+        "Chính phủ Mỹ quy cho hacker nhà nước Iran, và một kênh Telegram gắn với nhóm CyberAv3ngers nhận trách nhiệm. Tuy vậy Dragos không thấy bằng chứng kỹ thuật nối Turntag với nhóm này, mà quy cho một nhóm mới đặt tên Struvite.",
+        "> Deen nói chiến dịch cho thấy rào cản để tấn công hạ tầng trọng yếu ở quy mô lớn đã thấp đi nhiều, và chủ sở hữu cần đưa các thiết bị đang nối thẳng internet vào vùng mạng được bảo vệ."
+      ],
+      "glossary": [
+        {
+          "term": "PLC",
+          "explain": "Bộ điều khiển logic lập trình được, thiết bị số điều khiển máy móc và quy trình công nghiệp."
+        },
+        {
+          "term": "Hạ tầng trọng yếu",
+          "explain": "Các hệ thống thiết yếu như nước, điện, năng lượng mà xã hội phụ thuộc."
+        }
+      ]
+    },
+    {
+      "id": "reflection-robotics-ra-rm-1-cho-lap-rap-dien-tu",
+      "group": "press",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/09/reflection-robotics-new-model-aims-to-one-shot-electronics-manufacturing/",
+      "publishedAt": "2026-12-09T12:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "robot",
+        "sản xuất",
+        "foundation model",
+        "startup"
+      ],
+      "titleEn": "Reflection Robotics’ new model aims to one-shot electronics manufacturing",
+      "titleVi": "Reflection Robotics ra mô hình nền RM-1: dạy cánh tay robot công nghiệp làm việc chính xác chỉ sau một lần minh hoạ ngắn",
+      "summary": "Startup Reflection Robotics, vừa gọi 12 triệu USD vòng seed, công bố mô hình nền đầu tiên RM-1 dành cho cánh tay robot công nghiệp có sẵn. Mô hình, theo nhà sáng lập, học được các tác vụ như phân loại và vặn vít sau một lần minh hoạ ngắn.",
+      "keyPoints": [
+        "RM-1 dự kiến tương thích với hàng triệu cánh tay robot nhà máy hiện có.",
+        "Mousavian nói mô hình dựa trên transformer, học tác vụ sau một minh hoạ ngắn; huấn luyện trên tập dữ liệu thưa gồm hàng chục nghìn giờ video.",
+        "Công ty tự thiết kế hệ thống camera gắn vào cánh tay để đạt độ chính xác dưới một milimét.",
+        "Mục tiêu là rút ngắn việc lắp đặt tự động hoá hiện mất 6 đến 12 tháng và tốn hàng triệu USD."
+      ],
+      "body": [
+        "Reflection Robotics chọn cách im lặng giữa mùa hype về AI vật lý. Nhóm đã đóng vòng seed 12 triệu USD hồi tháng 7, do Cota Capital và Fusion Fund dẫn đầu. Giờ họ công bố mô hình nền đầu tiên, RM-1, dự định tương thích với hàng triệu cánh tay robot nhà máy hiện có.",
+        "Công ty thành lập năm 2025 bởi Arsalan Mousavian, Clemens Eppner và Christopher Xie. Mousavian và Eppner từng làm nghiên cứu thao tác robot tại Nvidia, còn Xie làm thị giác máy tính ở Meta.",
+        "## Mô hình làm được gì",
+        "Mousavian nói mô hình dựa trên transformer có thể học đáng tin cậy các tác vụ như phân loại và bắt vít sau một lần minh hoạ ngắn. Ông cho TechCrunch xem video nhiều cánh tay robot trên một dây chuyền đặt bo mạch Arduino vào vỏ tản nhiệt rồi bắt vít cố định. Dieter Fox, người đứng đầu một phòng lab robot tại Allen Institute for AI, nói các tác vụ đặt chi tiết công nghiệp “khó hơn nhiều so với người ta thường nghĩ”.",
+        "Công ty còn kín về cách làm. Mousavian xem RM-1 là “loại mô hình nền robot mới”, khác với vision-language-action và world-action. Mô hình huấn luyện trên tập dữ liệu tương đối thưa, hàng chục nghìn giờ video. Ông cho rằng kỹ thuật huấn luyện tốt hơn giúp lấy nhiều giám sát từ ít dữ liệu, và ông nghi ngờ việc dựa vào mô phỏng, vì ở Nvidia mô phỏng đúng một con ốc trên ren cũng tốn các kỹ sư giỏi sáu tháng.",
+        "Một thành phần ông thừa nhận là hệ camera do công ty thiết kế gắn lên cánh tay, giúp đạt độ chính xác “dưới milimét”.",
+        "## Hướng kinh doanh",
+        "Công ty đang làm việc với một số nhà sản xuất lớn để chạy mô hình trên dây chuyền thật. Họ không tích hợp theo chiều dọc mà để mô hình dùng được trên các cánh tay có sẵn, vì nhà máy thường ưa một hãng robot quen thuộc hoặc dùng đầu công cụ tuỳ biến. Theo Mousavian, tự động hoá hiện nay mất 6 đến 12 tháng lắp đặt với chi phí hàng triệu USD, nên đào tạo nhanh là giá trị kinh tế quan trọng.",
+        "> Các mô tả về khả năng của RM-1 đến từ lời nhà sáng lập và video trình diễn cho TechCrunch, chưa có đánh giá độc lập."
+      ],
+      "glossary": [
+        {
+          "term": "Foundation model",
+          "explain": "Mô hình nền được huấn luyện rộng, dùng làm cơ sở cho nhiều tác vụ."
+        },
+        {
+          "term": "End effector",
+          "explain": "Đầu công cụ ở cuối cánh tay robot, như kẹp hay mũi vặn vít."
+        }
+      ]
+    },
+    {
+      "id": "world-mechanics-gay-von-30-trieu-usd-dien-giai-ai-robot",
+      "group": "press",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/09/world-mechanics-launches-with-30-million-to-peer-inside-the-ai-that-powers-robots/",
+      "publishedAt": "2026-12-09T21:17:22Z",
+      "hot": false,
+      "readMinutes": 4,
+      "tags": [
+        "interpretability",
+        "robot",
+        "AI vật lý",
+        "startup"
+      ],
+      "titleEn": "World Mechanics launches with $30 million to peer inside the AI that powers robots",
+      "titleVi": "World Mechanics ra mắt với 30 triệu USD để “nhìn vào bên trong” mô hình AI điều khiển robot",
+      "summary": "World Mechanics là công ty nghiên cứu AI mới chuyên về interpretability (giải thích cấu trúc bên trong mô hình) cho AI điều khiển robot và máy móc. Công ty gọi 30 triệu USD vòng pre-seed do a16z dẫn đầu.",
+      "keyPoints": [
+        "Công ty áp dụng nghiên cứu interpretability, phần lớn mới dùng cho LLM, vào mô hình AI vật lý.",
+        "Ba đồng sáng lập: Sonia Joseph, Constantin Venhoff và Ananya Kachru; vòng pre-seed 30 triệu USD do a16z dẫn đầu.",
+        "Ví dụ từ Joseph: một mô hình biểu diễn khái niệm “hướng” như một siêu cầu 60 chiều, với các nơ-ron MLP hoạt động gần như la bàn.",
+        "Công ty muốn dùng hiểu biết nội bộ để vừa kiểm tra an toàn vừa cải thiện hiệu năng."
+      ],
+      "body": [
+        "Khi các kỹ sư đưa mô hình AI sinh vào điều khiển robot, việc kiểm chứng chúng hành xử đúng ý trở nên khó hơn so với thuật toán tất định trước đây. Một hướng là mô phỏng, như startup Safeworld làm. Nhưng mô phỏng không cho biết mô hình đang phản ứng với điều gì và vì sao. World Mechanics, công ty nghiên cứu AI mới, ra mắt để giải quyết vấn đề đó bằng interpretability.",
+        "Ba đồng sáng lập là Sonia Joseph (cựu nhà nghiên cứu Meta AI), Constantin Venhoff (từng làm ở Meta và Anthropic khi học tiến sĩ) và Ananya Kachru. Công ty thành lập năm nay, đặt ở San Francisco, gọi 30 triệu USD vòng “pre-seed” do a16z dẫn đầu, cùng Radical Ventures, Laude Ventures và các nhà đầu tư khác. Họ đang làm việc với doanh nghiệp trong an ninh, y tế và hàng không vũ trụ để gỡ lỗi, diễn giải và kiểm chứng mô hình dựa trên cấu trúc bên trong.",
+        "## Vì sao khác LLM",
+        "Phần lớn nghiên cứu interpretability tập trung vào LLM và các chuỗi lập luận bằng chữ. Mô hình vật lý còn cần video, dữ liệu cảm biến laser, xúc giác. Joseph nói nhiều đặc điểm vật lý “không có ngôn từ” và thông tin vẫn nằm trong mô hình dù không thể hiện qua câu trả lời bằng lời. Nhóm của bà phân tích cấu trúc mạng nơ-ron. Trong một mô hình, họ thấy khái niệm “hướng” được biểu diễn như siêu cầu 60 chiều, và các nơ-ron MLP đóng vai trò gần như la bàn.",
+        "Ví dụ trong phẫu thuật: nếu một động mạch tạm bị camera che, mô hình có thể quên nó. Với interpretability, có thể kiểm tra mô hình có còn biểu diễn động mạch trong không gian ẩn hay không.",
+        "## Hiểu để cải thiện hiệu năng",
+        "Joseph cũng muốn dùng interpretability để cải thiện hiệu năng. Bà nêu các hướng như mechanistic shaping (huấn luyện mô hình dùng những phần cụ thể để giải quyết vấn đề), đưa interpretability vào giai đoạn huấn luyện lớn ban đầu, counterfactual training (dùng mô phỏng đặt các tình huống “nếu như”) và inductive bias (giả định có sẵn giúp học khái niệm dễ hơn). Theo bà, các ý này xuất phát từ LLM nhưng chưa dùng rộng cho AI vật lý.",
+        "Justine Moore của a16z nói một demo chạy được khác xa việc đủ tin cậy để triển khai trong nhiều tình huống không lường trước. Công ty là public benefit corporation. Bản gốc có chỉnh lại: bà Moore là board observer của World Mechanics chứ không phải thành viên hội đồng quản trị."
+      ],
+      "glossary": [
+        {
+          "term": "Interpretability",
+          "explain": "Lĩnh vực nghiên cứu cách mô hình AI hoạt động bên trong và vì sao đưa ra kết quả."
+        },
+        {
+          "term": "Inductive bias",
+          "explain": "Giả định có sẵn trong thiết kế mô hình giúp nó học một số khái niệm dễ hơn."
+        },
+        {
+          "term": "Pre-seed",
+          "explain": "Vòng gọi vốn rất sớm của startup."
+        }
+      ]
+    },
+    {
+      "id": "hercules-gay-von-41-trieu-usd-vibe-coding-cho-doanh-nghiep",
+      "group": "press",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/09/founder-who-sold-fig-to-amazon-raises-41m-to-bring-vibe-coding-to-businesses/",
+      "publishedAt": "2026-12-09T17:00:00Z",
+      "hot": false,
+      "readMinutes": 4,
+      "tags": [
+        "vibe coding",
+        "startup",
+        "gọi vốn",
+        "phần mềm doanh nghiệp"
+      ],
+      "titleEn": "Founder who sold Fig to Amazon raises $41M to bring vibe coding to businesses",
+      "titleVi": "Hercules của người bán Fig cho Amazon gọi 41 triệu USD để đưa vibe coding vào phần mềm vận hành doanh nghiệp",
+      "summary": "Startup Hercules do Brendan Falk sáng lập gọi 41 triệu USD vòng Series A do General Catalyst dẫn đầu. Công ty không nhắm tới người làm app thử nghiệm mà tới doanh nghiệp đang hoạt động, như sản xuất, xây dựng, logistics, bán sỉ.",
+      "keyPoints": [
+        "Series A 41 triệu USD do General Catalyst dẫn đầu, có a16z; tổng vốn huy động là 46 triệu USD.",
+        "Hercules tập trung vào phần mềm doanh nghiệp (CRM, ERP, chuỗi cung ứng) và tự xây hạ tầng như hosting, danh tính, thanh toán, email.",
+        "Khách hàng có thể xuất mã nguồn và tự lưu trữ ở nơi khác.",
+        "Theo Falk, doanh thu quy năm hoá tăng từ khoảng 1 triệu USD hồi tháng 1 lên hàng chục triệu USD vào tháng 11."
+      ],
+      "body": [
+        "Brendan Falk, người sáng lập startup công cụ lập trình Fig rồi bán cho Amazon, đang làm startup mới Hercules. Hercules nhắm vào việc dùng vibe coding để tạo phần mềm doanh nghiệp dùng hằng ngày, thay vì website hay bản mẫu. Công ty gọi 41 triệu USD vòng Series A do General Catalyst dẫn đầu, có Andreessen Horowitz tham gia. A16z cũng đã đầu tư 5 triệu USD ở vòng seed chưa công bố năm 2025. Tổng vốn huy động là 46 triệu USD.",
+        "TechCrunch ghi nhận mảng vibe coding đang đông đúc và có dấu hiệu hợp nhất: hai startup Anything và Rocket mới thông báo dừng hoạt động. Falk cho rằng một số nền tảng gặp khó vì người dùng chi nhiều để dựng app hy vọng lập nghiệp rồi bỏ khi ý tưởng không thành. Hercules nhắm doanh nghiệp đã tồn tại, nhất là ở sản xuất, xây dựng, logistics và bán sỉ.",
+        "## Cách làm",
+        "- Chỉ làm phần mềm doanh nghiệp: CRM, ERP, quản lý chuỗi cung ứng. Falk nói ông không nghĩ về Lovable hay Replit mà về cách cạnh tranh với Salesforce, SAP và ServiceNow.",
+        "- Tự xây hạ tầng: hosting, quản lý danh tính và truy cập, thanh toán, gửi email, lưu trữ tệp, truy cập mô hình AI. Theo Falk, khách khỏi phải lập tài khoản nhiều nhà cung cấp hay quản lý khoá API.",
+        "- Khách có thể xuất mã bất kỳ lúc nào và lưu trữ ở nơi khác, dù Falk cho rằng chạy trên Hercules rẻ hơn.",
+        "- Có kiểm tra bảo mật và đánh giá tự động về kiến trúc, độ phủ kiểm thử, khả năng mở rộng, thiết kế cơ sở dữ liệu, cùng đội hỗ trợ kỹ thuật.",
+        "## Khách hàng và số liệu",
+        "Falk kể về McHale Komatsu (nhà phân phối Komatsu ở Anh và Ireland) đã chuyển cả hệ CRM từ Salesforce sang Hercules; công ty vận tải Petony Transportes nhận báo giá 230.000 USD trong 8 tháng từ một đại lý phần mềm nhưng tự dựng ERP bằng Hercules trong 2 tháng; MMA Plumbing thay phần mềm của Exact và Visma bằng ERP 46 mô-đun. Falk nói doanh thu Petony tăng 20% và nhiều khách trả nhiều hơn trước nhưng thấy xứng đáng.",
+        "> Các số liệu về doanh thu, tăng trưởng khách hàng và so sánh với Lovable, Replit do Hercules và nhà sáng lập Brendan Falk tự công bố, chưa được kiểm chứng độc lập. Falk không tiết lộ doanh thu chính xác, định giá, số nhân viên hay số khách trả tiền."
+      ],
+      "glossary": [
+        {
+          "term": "Vibe coding",
+          "explain": "Tạo phần mềm bằng cách mô tả điều muốn cho AI viết mã, người dùng không cần tự lập trình."
+        },
+        {
+          "term": "CRM",
+          "explain": "Phần mềm quản lý quan hệ khách hàng."
+        },
+        {
+          "term": "ERP",
+          "explain": "Phần mềm quản lý nguồn lực doanh nghiệp như kế toán, kho, mua bán."
+        }
+      ]
+    },
+    {
+      "id": "ecos-chong-sup-entropy-khi-tu-chung-cat",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.09310",
+      "discussionUrl": "https://huggingface.co/papers/2612.09310",
+      "pdfUrl": "https://arxiv.org/pdf/2612.09310",
+      "points": 80,
+      "comments": 2,
+      "publishedAt": "2026-12-05T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "self-distillation",
+        "huấn luyện",
+        "entropy",
+        "reinforcement learning"
+      ],
+      "titleEn": "ECOS: Exploration-Calibrated On-Policy Self-Distillation",
+      "titleVi": "ECOS: giữ cho mô hình không “sụp” khi tự chưng cất, bằng cách hiệu chỉnh mục tiêu theo entropy",
+      "summary": "Nhóm tác giả thấy phương pháp tự chưng cất theo chính sách hiện tại (OPSD) có thể sụp đổ chỉ sau vài bước khi dùng mục tiêu ngoại suy. ECOS ước lượng ảnh hưởng của từng mục tiêu lên entropy và chỉnh lại những mục tiêu làm entropy giảm quá mạnh. Theo tóm tắt, kết quả tốt hơn và ổn định hơn giữa các lần chạy ở 15 cấu hình.",
+      "keyPoints": [
+        "OPSD cho tín hiệu giám sát ở từng token trên chính các chuỗi do mô hình học sinh sinh ra.",
+        "Mục tiêu ngoại suy làm tín hiệu rõ hơn nhưng huấn luyện kém ổn định giữa các seed, có lần sụp chỉ sau vài bước.",
+        "Dấu hiệu sụp: entropy tụt đột ngột, mô hình gần như sinh xác định và cho đầu ra ngắn, suy biến.",
+        "ECOS giữ mục tiêu nào làm entropy giảm hợp lý so với mô hình thầy, và chỉnh lại mục tiêu làm giảm quá mạnh.",
+        "Theo tóm tắt, ECOS cho kết quả tốt hơn và ổn định hơn ở 15 cấu hình tác vụ và quy mô."
+      ],
+      "body": [
+        "Bài này chỉ có phần tóm tắt được dùng để biên tập, nên phần dưới không đi vào chi tiết phương pháp.",
+        "Self-distillation trên chính sách hiện tại (OPSD) cho mô hình học sinh một tín hiệu dày: mỗi token trong chuỗi do chính nó sinh ra đều có mục tiêu giám sát. Một cách làm mạnh hơn là “ngoại suy phần thưởng”, tức khuếch đại chênh lệch log-xác suất giữa thầy và học sinh để mục tiêu phân biệt rõ hơn.",
+        "## Vấn đề",
+        "Nhóm tác giả quan sát thấy cách này có thể rất bất ổn. Giữa các lần chạy với seed khác nhau, có lần mô hình sụp đổ chỉ sau vài bước huấn luyện.",
+        "Các lần sụp có chung một dấu hiệu: entropy của quá trình sinh giảm đột ngột, việc lấy mẫu gần như xác định, và mô hình trả về những đầu ra ngắn, suy biến.",
+        "## Cách ECOS xử lý",
+        "- Ước lượng tác động của từng mục tiêu ngoại suy lên entropy khi sinh.",
+        "- Giữ lại những mục tiêu làm entropy giảm ở mức nhất quán với mô hình thầy.",
+        "- Chỉnh lại những mục tiêu sẽ làm entropy giảm quá mạnh.",
+        "## Kết quả",
+        "Theo tóm tắt của nhóm tác giả, thử nghiệm trên 15 cấu hình (tác vụ và quy mô) cho hiệu năng cao hơn và ổn định hơn giữa các seed. Tóm tắt không nêu số liệu cụ thể.",
+        "> Các số liệu và kết luận trong bài do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Self-distillation",
+          "explain": "Dùng chính một mô hình (hoặc phiên bản của nó) làm “thầy” để dạy lại mô hình “học sinh”."
+        },
+        {
+          "term": "On-policy",
+          "explain": "Huấn luyện trên các chuỗi do chính mô hình hiện tại sinh ra, không dùng dữ liệu có sẵn."
+        },
+        {
+          "term": "Entropy",
+          "explain": "Độ “phân tán” của phân phối xác suất khi sinh token. Entropy thấp nghĩa là mô hình gần như luôn chọn cùng một kết quả."
+        },
+        {
+          "term": "Seed",
+          "explain": "Giá trị khởi tạo ngẫu nhiên của một lần chạy. Đổi seed có thể cho kết quả huấn luyện khác nhau."
+        }
+      ]
+    },
+    {
+      "id": "armil-tu-toi-uu-ha-tang-co-kiem-chung-doc-lap",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.11567",
+      "discussionUrl": "https://huggingface.co/papers/2612.11567",
+      "pdfUrl": "https://arxiv.org/pdf/2612.11567",
+      "points": 71,
+      "comments": 2,
+      "publishedAt": "2026-12-06T19:00:00Z",
+      "hot": true,
+      "readMinutes": 4,
+      "tags": [
+        "tự cải thiện đệ quy",
+        "kernel",
+        "hạ tầng AI",
+        "kiểm chứng"
+      ],
+      "titleEn": "Armil: Verifiable Recursive Self-Improvement of AI Infrastructure",
+      "titleVi": "Armil: để mô hình tự tối ưu hạ tầng chạy chính nó, chỉ nâng cấp khi có bước kiểm chứng độc lập",
+      "summary": "Armil là hệ thống cho phép một bộ tối ưu tự cải thiện kernel và runtime của chính nó, nhưng chỉ chuyển sang phiên bản mới sau khi Aritheia kiểm chứng độc lập. Theo nhóm tác giả, DeepSeek V4.1 Flash tăng thông lượng 10,17 lần trên chồng phần mềm tám GPU của chính nó. Họ cũng báo cáo Claude Fable 5.1 tăng tốc hai trong bốn tác vụ TPU lên 1,61 đến 1,64 lần.",
+      "keyPoints": [
+        "Vấn đề: nếu chỉ duyệt bản nâng cấp bằng chỉ số tổng hợp, lỗi số học âm thầm có thể lọt vào bản gốc và chặn các lần sửa sau.",
+        "Armil: bộ tối ưu chỉ chạy tiếp trên phiên bản mới sau khi Aritheia kiểm chứng độc lập từng toán tử và bộ điều khiển tự động duyệt.",
+        "Phục vụ (serving): DeepSeek V4.1 Flash tự cải thiện chồng tám GPU qua 11 phiên bản, giữ ngữ cảnh 1M token, thông lượng từ 75,40 lên 766,51 câu đúng mỗi phút (10,17 lần).",
+        "Huấn luyện: Claude Fable 5.1 tăng tốc hai trong bốn tác vụ TPU 1,61 đến 1,64 lần mà vẫn qua kiểm tra gradient và validation loss.",
+        "Trên VRSI-Bench, bốn ứng viên lỗi được cố ý tạo ra qua được kiểm tra replay hoặc dung sai đầu ra nhưng bị Aritheia loại."
+      ],
+      "body": [
+        "Bài này chỉ có phần tóm tắt được dùng để biên tập. Mọi số liệu dưới đây là do nhóm tác giả báo cáo.",
+        "Các mô hình ngôn ngữ nay có thể tối ưu kernel và runtime, tức phần mềm chạy chính chúng. Khi đó bộ tối ưu có thể tăng tốc hạ tầng của chính mình qua nhiều vòng. Rủi ro là mô hình vừa chạy trên bản đã sửa, vừa kế thừa lỗi trong đó.",
+        "## Vấn đề được nêu",
+        "Nếu chỉ duyệt bản mới bằng chỉ số tổng hợp, lỗi số học âm thầm có thể lọt qua. Lỗi đó làm hỏng bản nền và chặn luôn các lần sửa đúng về sau.",
+        "## Armil và VRSI",
+        "Nhóm tác giả gọi cách làm là tự cải thiện đệ quy có thể kiểm chứng (VRSI). Bộ tối ưu tự lưu trữ chỉ tiếp tục trên phiên bản đã được nâng cấp sau khi Aritheia kiểm chứng độc lập từng toán tử, rồi bộ điều khiển tự động của Armil duyệt.",
+        "## Kết quả báo cáo",
+        "- Phục vụ: DeepSeek V4.1 Flash chạy trên chồng tám GPU của chính nó và tự cải thiện qua 11 phiên bản được duyệt, vẫn giữ ngữ cảnh 1M token.",
+        "- Thông lượng tăng 10,17 lần với độ dài thử nghiệm thích ứng (từ 75,40 lên 766,51 câu đúng mỗi phút ở mức đồng thời 128).",
+        "- Thời gian phát lại 128 tác vụ của chính bộ tối ưu giảm 88,5%, từ 493,3 giây xuống 56,7 giây (8,70 lần).",
+        "- Huấn luyện: Claude Fable 5.1 tăng tốc hai trong bốn tác vụ TPU 1,61 đến 1,64 lần, vượt kiểm tra gradient và validation loss.",
+        "## Vì sao cần kiểm chứng độc lập",
+        "Trên VRSI-Bench, bốn ứng viên lỗi có chủ đích qua được kiểm tra replay hoặc dung sai đầu ra nhưng không qua Aritheia, còn phép hợp nhất (fusion) đúng thì cả hai đều chấp nhận. Qua ba thế hệ, lớp sàng lọc bằng replay đã duyệt một kernel backward lỗi cùng bản biên dịch, rồi bác bản sửa đúng vì chạy chậm (0,96 lần). Kết quả là validation loss cuối cao hơn 9,1 đến 9,5%. Aritheia loại lỗi ngay ở thế hệ 1 và đạt loss ngang bản gốc.",
+        "> Các số liệu về DeepSeek V4.1 Flash, Claude Fable 5.1 và VRSI-Bench do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Recursive self-improvement",
+          "explain": "Tự cải thiện đệ quy: hệ thống tự làm tốt hơn chính mình, và bản tốt hơn lại tiếp tục cải thiện tiếp."
+        },
+        {
+          "term": "Kernel",
+          "explain": "Đoạn mã chạy các phép tính nặng trên GPU hoặc TPU, thường được tối ưu rất sát phần cứng."
+        },
+        {
+          "term": "Throughput",
+          "explain": "Thông lượng: lượng việc hoàn thành trong một đơn vị thời gian."
+        },
+        {
+          "term": "Gradient",
+          "explain": "Tín hiệu cho biết cần chỉnh các tham số của mô hình theo hướng nào khi huấn luyện."
+        }
+      ]
+    },
+    {
+      "id": "rsi-exam-do-kha-nang-cai-tien-phuong-phap-tren-du-lieu-an",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.12838",
+      "discussionUrl": "https://huggingface.co/papers/2612.12838",
+      "pdfUrl": "https://arxiv.org/pdf/2612.12838",
+      "points": 70,
+      "comments": 3,
+      "publishedAt": "2026-12-07T19:00:00Z",
+      "hot": true,
+      "readMinutes": 4,
+      "tags": [
+        "benchmark",
+        "agent nghiên cứu",
+        "tự cải thiện đệ quy",
+        "đánh giá"
+      ],
+      "titleEn": "RSI-Exam 1.0: Benchmarking Recursive Self-Improvement through Executable Research",
+      "titleVi": "RSI-Exam 1.0: bộ 80 bài thi xem agent có thật sự cải tiến được phương pháp, kể cả trên dữ liệu chưa thấy",
+      "summary": "RSI-Exam 1.0 gồm 80 tác vụ nghiên cứu, mỗi tác vụ cho agent tối đa 12 giờ cải tiến một phương pháp đang chạy được. Điểm chấm bằng cách chạy bài nộp trên đầu vào ẩn. Theo nhóm tác giả, hệ mạnh nhất là GPT-6.2 Astra với Codex chỉ đạt 48,7/100.",
+      "keyPoints": [
+        "Vấn đề: agent có thể tăng chỉ số mà nó nhìn thấy nhưng cho ra phương pháp hỏng trên đầu vào chưa gặp.",
+        "Bộ gồm 80 tác vụ trong sáu lĩnh vực: 35 công khai, 45 riêng tư; mỗi tác vụ cho tối đa 12 giờ.",
+        "Một bộ kiểm chứng riêng chạy bài nộp đúng một lần trên đầu vào ẩn, nên điểm phản ánh việc cải tiến có tổng quát hoá hay không.",
+        "Trong 19 hệ mô hình cộng khung chạy, mạnh nhất là GPT-6.2 Astra với Codex: điểm trung bình 48,7/100.",
+        "Mọi hệ đều thấp điểm hơn trên đầu vào ẩn so với đầu vào nhìn thấy; mức giảm nhỏ nhất ở các mô hình Claude."
+      ],
+      "body": [
+        "Bài này chỉ có phần tóm tắt được dùng để biên tập. Mọi số liệu dưới đây do nhóm tác giả báo cáo.",
+        "Agent LLM nay có thể chạy vòng lặp nghiên cứu nhiều giờ: sửa mã, chạy thí nghiệm, đưa kết quả vào lần sửa tiếp theo. Nhưng vòng lặp chạy được chưa chắc là vòng lặp cải thiện được. Agent có thể làm chỉ số của nó tăng mà cho ra phương pháp thất bại trên đầu vào chưa thấy.",
+        "Theo nhóm tác giả, các đánh giá hiện có chủ yếu hỏi liệu agent có làm xong việc theo đặc tả hay không, chứ chưa hỏi liệu nó có cải tiến được một phương pháp sẵn có sao cho phần cải thiện vẫn đúng với đầu vào mới.",
+        "## Cách thiết kế bài thi",
+        "- 80 tác vụ nghiên cứu, sáu lĩnh vực; 35 công khai và 45 riêng tư.",
+        "- Mỗi tác vụ: agent có tối đa 12 giờ để cải tiến một phương pháp đã chạy được, có thể tự kiểm tra trên đầu vào nhìn thấy.",
+        "- Bộ kiểm chứng riêng chạy phương pháp được nộp đúng một lần trên đầu vào ẩn.",
+        "- Hơn 130 chuyên gia từ 50 tổ chức đóng góp tác vụ; mỗi tác vụ qua bốn giai đoạn duyệt.",
+        "- Thang điểm chung: bản khởi đầu 0, lời giải tham chiếu đã đo 60, mức trần có lý giải 100.",
+        "## Kết quả",
+        "Trong 19 hệ mô hình cộng khung chạy được đánh giá, hệ mạnh nhất là GPT-6.2 Astra với Codex, điểm trung bình 48,7/100, tức còn nhiều dư địa. Mọi hệ đều thấp hơn ở đầu vào ẩn so với đầu vào nhìn thấy, và mức giảm nhỏ nhất ở các mô hình Claude. Hệ mạnh vẫn cải thiện được nhiều tác vụ dù xuất phát từ bài nộp tốt nhất sẵn có, còn hệ yếu hiếm khi làm được.",
+        "Mã, tác vụ công khai và bảng xếp hạng có tại rsi-exam.ai.",
+        "> Các số liệu và xếp hạng do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Benchmark",
+          "explain": "Bộ bài kiểm tra chuẩn để so sánh các mô hình hoặc hệ thống."
+        },
+        {
+          "term": "Agent",
+          "explain": "Hệ thống AI tự lập kế hoạch và thực hiện chuỗi hành động để hoàn thành việc."
+        },
+        {
+          "term": "Harness",
+          "explain": "Khung chạy bao quanh mô hình (công cụ, vòng lặp, quản lý ngữ cảnh) để mô hình làm việc như một agent."
+        },
+        {
+          "term": "Tổng quát hoá",
+          "explain": "Khả năng giữ được chất lượng trên dữ liệu chưa từng thấy."
+        }
+      ]
+    },
+    {
+      "id": "noi-som-chot-muon-mo-hinh-giong-noi-vua-noi-vua-nghi",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.12517",
+      "discussionUrl": "https://huggingface.co/papers/2612.12517",
+      "pdfUrl": "https://arxiv.org/pdf/2612.12517",
+      "points": 52,
+      "comments": 4,
+      "publishedAt": "2026-12-07T19:00:00Z",
+      "hot": false,
+      "readMinutes": 4,
+      "tags": [
+        "giọng nói",
+        "full-duplex",
+        "suy luận",
+        "mã nguồn mở"
+      ],
+      "titleEn": "Speak Early, Commit Late: An Anchor-Producer Architecture for Thinking While Speaking in a Full-Duplex Voice Model",
+      "titleVi": "Sophon-Realtime v2: mô hình giọng nói vừa nói vừa suy luận, chỉ nêu kết luận khi phần suy luận đã có căn cứ",
+      "summary": "Nhóm tác giả chia một mô hình âm thanh full-duplex thành hai vai: “người dẫn” nói liền mạch và “nhà sản xuất” suy luận âm thầm. Chính sách cam kết đợi nhà sản xuất xác nhận mới cho phép nêu kết luận hoặc con số. Theo tóm tắt, độ chính xác trên Big Bench Audio tăng từ 83,1% lên 97,6% với chậm thêm 0,34 giây.",
+      "keyPoints": [
+        "Trợ lý giọng nói phải bắt đầu trả lời trong khoảng một giây, trong khi câu khó cần vài giây suy luận.",
+        "Sophon-Realtime v2 là một mô hình 27B trên một GPU, đảm nhận ba việc: nhận ra người dùng đã nói xong, suy luận ngầm từ âm thanh (vai EP), và nói từng mệnh đề (vai người dẫn).",
+        "Chính sách cam kết: người dẫn nói tự do nhưng chưa được nêu kết luận hay con số khi EP chưa xác nhận. Chính sách này một mình nâng độ chính xác từ 83,1% lên 97,6% và giảm thu hồi lời từ 11,6% xuống 2,2%, chậm thêm 0,34 giây.",
+        "So với trả lời thẳng, toàn bộ cấu trúc nâng Big Bench Audio từ 52,7% lên 97,6%, và nói sớm hơn 4,4 giây so với nghĩ trước rồi mới nói.",
+        "Trọng số, mã và kịch bản đánh giá được phát hành theo giấy phép Apache-2.0."
+      ],
+      "body": [
+        "Bài này chỉ có phần tóm tắt được dùng để biên tập. Mọi số liệu dưới đây do nhóm tác giả báo cáo.",
+        "Bài toán: trợ lý giọng nói phải bắt đầu đáp trong khoảng một giây, nhưng một câu khó cần vài giây suy luận. Nhóm tác giả so sánh với một người dẫn chương trình tin tức: người dẫn giữ mạch nói, không để im lặng, còn một nhà sản xuất điều hành (EP) trong tai nghe tìm số liệu và kết luận.",
+        "## Cấu trúc",
+        "Họ đưa phân công đó vào một mô hình âm thanh-ngôn ngữ full-duplex duy nhất. Trong Sophon-Realtime v2, một mô hình 27B trên một GPU làm ba việc: phán đoán khi nào người dùng đã nói xong, suy luận riêng từ âm thanh của người dùng (vai EP), và nói từng mệnh đề (vai người dẫn), đọc phần suy luận nào đã có.",
+        "Câu hỏi trung tâm là khi nào lời nói được phép cam kết một đáp án, vì lời đã phát ra thì chỉ có thể rút lại. Chính sách của họ cho người dẫn nói thoải mái, nhưng không được nêu kết luận hoặc con số cho đến khi EP đã có căn cứ. Thêm vào đó, cơ chế pacing chỉ cho người dẫn viết mệnh đề kế tiếp khi hàng lời nói đã xếp sắp cạn, nhờ vậy tốc độ đầu ra bám theo tốc độ nói và phần tính toán dành cho EP.",
+        "## Kết quả báo cáo",
+        "- Cùng trọng số, 1.000 câu Big Bench Audio, đã có sẵn việc nghĩ khi nói: riêng chính sách cam kết nâng độ chính xác lời nói từ 83,1% lên 97,6% và giảm thu hồi lời từ 11,6% xuống 2,2% (159 câu được sửa, 14 câu mất), với 0,34 giây trễ thêm đến âm thanh đầu tiên.",
+        "- So với trả lời thẳng, cả cấu trúc nâng Big Bench Audio từ 52,7% lên 97,6% (tăng 40 đến 51 điểm ở mỗi loại câu), VoiceBench BBH từ 68,0 lên 88,5, MMSU từ 59,2 lên 82,3, và nói sớm hơn 4,4 giây so với nghĩ trước.",
+        "- Hệ 29B được phát hành đạt 97,1% khi chấm trên âm thanh thực sự được nói, cao hơn mọi mô hình realtime của OpenAI trên bảng xếp hạng công khai (theo nhóm tác giả).",
+        "Tóm tắt còn nói bài mô tả cách huấn luyện các vai phối hợp, nơi cấu trúc có ích và nơi không, cùng các bài học kỹ thuật.",
+        "> Các số liệu và so sánh với mô hình OpenAI do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Full-duplex",
+          "explain": "Mô hình vừa nghe vừa nói cùng lúc, như hội thoại thật, thay vì luân phiên từng lượt."
+        },
+        {
+          "term": "Big Bench Audio",
+          "explain": "Bộ câu hỏi suy luận dạng âm thanh dùng để đo mô hình giọng nói."
+        },
+        {
+          "term": "Retraction",
+          "explain": "Việc phải rút lại hoặc sửa điều đã nói. Với giọng nói, lời đã phát ra thì người nghe đã nghe."
+        },
+        {
+          "term": "Apache-2.0",
+          "explain": "Giấy phép mã nguồn mở cho phép dùng, sửa và phân phối, kể cả thương mại, theo điều kiện kèm theo."
+        }
+      ]
+    },
+    {
+      "id": "oscp-day-agent-du-doan-chuoi-thay-doi-trang-thai",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.13675",
+      "discussionUrl": "https://huggingface.co/papers/2612.13675",
+      "pdfUrl": "https://arxiv.org/pdf/2612.13675",
+      "points": 21,
+      "comments": 2,
+      "publishedAt": "2026-12-07T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "agent",
+        "reinforcement learning",
+        "ALFWorld",
+        "WebShop"
+      ],
+      "titleEn": "OSCP: Ordered State-Change Prediction for Reinforcement Learning of Agents",
+      "titleVi": "OSCP: thêm bài tập dự đoán chuỗi thay đổi trạng thái có thứ tự để huấn luyện agent bằng RL hiệu quả hơn",
+      "summary": "OSCP bổ sung một tác vụ phụ khi huấn luyện agent bằng reinforcement learning: dự đoán các thay đổi trạng thái liên quan, sắp theo thời gian, rút từ các lần chạy thành công. Với Qwen2.5-7B-Instruct, theo nhóm tác giả, OSCP đạt 84,6% trên ALFWorld và 73,9% trên WebShop, hơn GRPO lần lượt 9,5 và 5,8 điểm phần trăm.",
+      "keyPoints": [
+        "Các phương pháp dự đoán môi trường trước đây thường dựng lại quan sát văn bản kế tiếp, nên mục tiêu thừa phản hồi và chỉ bao một bước chuyển.",
+        "OSCP dùng lại rollout của chính sách hiện tại, lấy các thay đổi trạng thái liên quan từ lần chạy thành công và sắp theo thời gian làm mục tiêu phụ.",
+        "Mô hình học dự đoán các mục tiêu này bằng loss cross-entropy tự hồi quy, tối ưu cùng mục tiêu RL.",
+        "Với Qwen2.5-7B-Instruct: ALFWorld 84,6%, WebShop 73,9%, hơn GRPO 9,5 và 5,8 điểm, hơn PaW 6,5 và 3,4 điểm.",
+        "Trên ScienceWorld cần ít hơn 40,6% rollout so với GRPO để đạt 40% tỉ lệ thành công khi huấn luyện; không thêm tương tác môi trường hay chi phí suy luận."
+      ],
+      "body": [
+        "Bài này chỉ có phần tóm tắt được dùng để biên tập. Mọi số liệu dưới đây do nhóm tác giả báo cáo.",
+        "Khi huấn luyện agent xây trên mô hình nền bằng reinforcement learning (RL), số lần tương tác với môi trường có hạn, nên việc khai thác thêm tín hiệu giám sát từ mỗi lần tương tác rất quan trọng. Nhóm tác giả cho rằng các phương pháp dự đoán môi trường phụ trợ hiện có thường huấn luyện agent dựng lại quan sát văn bản kế tiếp. Mục tiêu đó chứa nhiều phản hồi thừa và chỉ bao một bước chuyển của một tác vụ dài.",
+        "## Cách OSCP làm",
+        "- Ở mỗi vòng cập nhật chính sách, dùng lại các rollout do chính sách hiện tại thu thập.",
+        "- Từ các quỹ đạo thành công, lấy ra các thay đổi trạng thái liên quan đến tác vụ và sắp chúng theo thời gian.",
+        "- Ở nhiều bước tương tác, lịch sử cùng một chỉ dẫn dự đoán tạo thành truy vấn phụ; mục tiêu là chuỗi thay đổi trạng thái từ bước đó đến khi kết thúc thành công.",
+        "- Chính mô hình của chính sách học dự đoán bằng loss cross-entropy tự hồi quy, tối ưu chung với mục tiêu RL. Nhờ đó việc học hành động cũng nhận được giám sát từ diễn biến nhiều bước của trạng thái.",
+        "## Kết quả báo cáo",
+        "Với Qwen2.5-7B-Instruct, OSCP đạt tỉ lệ thành công trung bình 84,6% trên ALFWorld và 73,9% trên WebShop, hơn GRPO 9,5 và 5,8 điểm phần trăm, hơn PaW 6,5 và 3,4 điểm. Trên ScienceWorld, OSCP cần ít hơn 40,6% rollout so với GRPO để đạt tỉ lệ thành công 40% trong huấn luyện. Phương pháp không cần thêm tương tác môi trường, không cần mô hình thế giới riêng và không tăng chi phí lúc suy luận.",
+        "> Các số liệu so sánh với GRPO và PaW do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Reinforcement learning (RL)",
+          "explain": "Học tăng cường: mô hình học qua thử và nhận phần thưởng."
+        },
+        {
+          "term": "Rollout",
+          "explain": "Một lần chạy đầy đủ của agent trong môi trường, từ đầu đến khi kết thúc."
+        },
+        {
+          "term": "GRPO",
+          "explain": "Thuật toán RL thường dùng để huấn luyện mô hình ngôn ngữ, so sánh nhiều lần thử của cùng một đề bài."
+        },
+        {
+          "term": "ALFWorld, WebShop, ScienceWorld",
+          "explain": "Các môi trường thử nghiệm cho agent: việc nhà dạng văn bản, mua sắm trên web và thí nghiệm khoa học."
+        }
+      ]
+    },
+    {
+      "id": "fireant-agent-dieu-khien-dien-thoai-qua-api-gia-lap",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.06285",
+      "discussionUrl": "https://huggingface.co/papers/2612.06285",
+      "pdfUrl": "https://arxiv.org/pdf/2612.06285",
+      "points": 17,
+      "comments": 2,
+      "publishedAt": "2026-12-06T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "agent",
+        "điện thoại",
+        "on-device",
+        "API"
+      ],
+      "titleEn": "FireAnt: Frugal Inference and Resource-Efficient Agent for On-device Phone Control",
+      "titleVi": "FireAnt: agent điều khiển điện thoại qua API thay vì ảnh chụp màn hình, huấn luyện trên ứng dụng giả lập nhẹ",
+      "summary": "FireAnt coi hiệu quả là thuộc tính của cả môi trường lẫn agent. Ứng dụng đích được giả lập bằng máy chủ FastAPI nhẹ, agent chỉ làm việc qua API có cấu trúc, và một Portable Action Layer giúp cùng một chính sách chạy được ở môi trường giả lập lẫn trên máy thật. Theo tóm tắt, kết quả vượt các đường cơ sở dựa trên GUI và mô hình tổng quát hàng đầu về cân bằng tỉ lệ thành công và hiệu quả.",
+      "keyPoints": [
+        "Hướng thông thường: agent nhìn ảnh chụp màn hình bằng mô hình thị giác-ngôn ngữ lớn, rồi tìm cách làm nhỏ hoặc nhanh hơn chính agent.",
+        "FireAnt đề xuất thiết kế chung môi trường và agent: ứng dụng được giả lập bằng máy chủ FastAPI nhẹ, thay cho cả chồng GUI.",
+        "Agent lập kế hoạch và hành động hoàn toàn qua API có cấu trúc, không dùng điểm ảnh.",
+        "Portable Action Layer dung hoà khác biệt giữa môi trường giả lập khi huấn luyện và môi trường thật trên máy, nên triển khai mà không phải huấn luyện lại.",
+        "Theo tóm tắt, chính sách “Pareto-dominates” các đường cơ sở trên MobileWorld và MobileGym++ về tỉ lệ thành công so với hiệu quả."
+      ],
+      "body": [
+        "Bài này chỉ có phần tóm tắt được dùng để biên tập, nên phần dưới không đi vào chi tiết kỹ thuật.",
+        "Nhóm tác giả nhận xét rằng phần lớn công trình về điều khiển điện thoại tự động xem hiệu quả chỉ là chuyện thiết kế agent: thu nhỏ hoặc tăng tốc chính sách, còn môi trường vẫn là ứng dụng thật chạy bằng giao diện đồ hoạ (GUI), điều khiển qua ảnh chụp màn hình và mô hình thị giác-ngôn ngữ. Do các benchmark công khai thường chỉ cho thao tác qua GUI, agent mạnh nhất hiện nay là các mô hình thị giác-ngôn ngữ lớn.",
+        "## Hướng đi của FireAnt",
+        "Họ cho rằng hiệu quả phải được thiết kế chung cho cả môi trường và agent ngay từ đầu. FireAnt là khung làm việc ưu tiên API (API-first) theo ba ý:",
+        "- Ứng dụng đích được giả lập bằng máy chủ FastAPI nhẹ, tạo nền rẻ và dễ mở rộng để sinh dữ liệu và huấn luyện.",
+        "- Agent lập kế hoạch và hành động chỉ qua các API có cấu trúc, không bao giờ qua điểm ảnh.",
+        "- Portable Action Layer dung hoà khác biệt giao diện giữa môi trường giả lập lúc huấn luyện và môi trường thật trên thiết bị, để cùng một chính sách dùng được cho cả hai mà không huấn luyện lại.",
+        "Khung này cũng hỗ trợ các chức năng agent thông dụng như quản lý ngữ cảnh và an toàn.",
+        "## Kết quả báo cáo",
+        "Theo nhóm tác giả, chính sách huấn luyện với môi trường giả lập và Portable Action Layer “Pareto-dominates” các đường cơ sở dựa trên GUI và các mô hình tổng quát hàng đầu về tỉ lệ thành công so với hiệu quả, trên cả MobileWorld và MobileGym++. Họ cũng cho biết nó điều khiển được ứng dụng điện thoại thật trong giới hạn bộ nhớ và độ trễ khi chạy trên thiết bị. Tóm tắt không nêu số liệu cụ thể.",
+        "> Các kết luận trong bài do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "On-device",
+          "explain": "Chạy trực tiếp trên thiết bị của người dùng, không gửi lên máy chủ đám mây."
+        },
+        {
+          "term": "GUI",
+          "explain": "Giao diện đồ hoạ mà người dùng thấy và chạm vào, khác với giao diện lập trình (API)."
+        },
+        {
+          "term": "FastAPI",
+          "explain": "Thư viện Python để dựng máy chủ API nhanh gọn."
+        },
+        {
+          "term": "Pareto-dominates",
+          "explain": "Tốt hơn hoặc ngang bằng ở mọi tiêu chí đang xét và tốt hơn ở ít nhất một tiêu chí."
+        }
+      ]
+    },
+    {
+      "id": "aptmem-bo-nho-thich-ung-theo-tung-dau-attention-cho-world-model",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.13504",
+      "discussionUrl": "https://huggingface.co/papers/2612.13504",
+      "pdfUrl": "https://arxiv.org/pdf/2612.13504",
+      "points": 16,
+      "comments": 2,
+      "publishedAt": "2026-12-07T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "world model",
+        "video",
+        "bộ nhớ",
+        "attention"
+      ],
+      "titleEn": "What Memory Do World Models Need?",
+      "titleVi": "AptMem: mỗi đầu attention của world model video dùng bản tóm tắt, chi tiết gốc hoặc cả hai làm bộ nhớ",
+      "summary": "Các world model video tương tác phải giữ được hình ảnh và bố cục khi quay lại một cảnh, nhưng lịch sử dài rất tốn kém. AptMem chỉ định cho từng đầu attention dùng bản tóm tắt dài hạn, chi tiết trực quan hoặc cả hai. Theo tóm tắt, trên WBench chất lượng tổng hợp cao hơn các đường cơ sở giảm bộ nhớ và ngang bản dùng toàn bộ lịch sử KV, với độ trễ và bộ nhớ GPU đỉnh thấp hơn.",
+      "keyPoints": [
+        "Nén bộ nhớ bằng học có thể mất chi tiết và tính nhất quán không gian; chọn lọc lịch sử không cần huấn luyện giữ được chi tiết nhưng có thể bỏ mất thông tin cần cho lần quay lại sau.",
+        "Gộp cả hai một cách đồng đều làm tăng chi phí tính toán và khiến các biểu diễn chồng nhau tranh chấp attention.",
+        "AptMem: Summary Codec học bản tóm tắt KV gọn của ngữ cảnh dài hạn; Exemplar Selector giữ các mục KV gốc tiêu biểu để lấy chi tiết.",
+        "Mỗi đầu attention được gán dạng bộ nhớ riêng (mẫu, tóm tắt hoặc cả hai) bằng Response-based Head Allocation.",
+        "Trên WBench, chất lượng tổng hợp cao hơn các đường cơ sở giảm bộ nhớ và ngang toàn bộ lịch sử KV, độ trễ và bộ nhớ GPU đỉnh thấp hơn."
+      ],
+      "body": [
+        "Bài này chỉ có phần tóm tắt được dùng để biên tập. Mọi kết luận dưới đây là của nhóm tác giả.",
+        "World model video tương tác cần giữ nguyên diện mạo và bố cục không gian của cảnh khi người dùng quay lại một chỗ đã đi qua. Điều đó cần thông tin hình ảnh cũ, nhưng giữ cả lịch sử ngày càng đắt.",
+        "## Hai hướng và hạn chế",
+        "- Nén bộ nhớ bằng học: cô đọng ngữ cảnh dài thành trạng thái gọn, nhưng có thể mất chi tiết và tính nhất quán không gian.",
+        "- Chọn lọc lịch sử không cần huấn luyện: giữ quan sát chi tiết, nhưng có thể bỏ mất thông tin cần cho lần quay lại sau.",
+        "Hai hướng bổ sung cho nhau, nhưng gộp đồng đều làm tăng chi phí tính toán và tạo ra tranh chấp attention giữa các biểu diễn chồng lấn của cùng một lịch sử.",
+        "## AptMem",
+        "AptMem (Adaptive Memory) cắt may lịch sử cho từng đầu attention: bằng tóm tắt dài hạn, bằng chi tiết trực quan, hoặc cả hai. Summary Codec học một bản tóm tắt key-value (KV) gọn của ngữ cảnh dài hạn. Exemplar Selector giữ các mục KV gốc tiêu biểu để lấy chi tiết. Ở mỗi lần tính attention, mỗi đầu đọc đúng dạng bộ nhớ đã gán.",
+        "Để chọn cấu trúc bộ nhớ, nhóm đề xuất Response-based Head Allocation. Với từng đầu, họ đo việc bộ nhớ chỉ mẫu, chỉ tóm tắt và kết hợp làm thay đổi phản hồi attention ra sao so với toàn bộ lịch sử. Sai số phản hồi cùng dung lượng KV của mỗi dạng bộ nhớ định hướng các phương án gán, được đánh giá bằng sai số phản hồi toàn mô hình và chất lượng video khi giữ nguyên mô hình nền.",
+        "## Kết quả báo cáo",
+        "Trên WBench, AptMem đạt chất lượng tổng hợp cao hơn các đường cơ sở giảm bộ nhớ được đánh giá, và tương đương KV toàn bộ lịch sử. Đo riêng cho thấy độ trễ và bộ nhớ GPU đỉnh thấp hơn so với KV toàn bộ lịch sử. Tóm tắt không nêu số liệu cụ thể.",
+        "> Các kết quả trong bài do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "World model",
+          "explain": "Mô hình học cách thế giới thay đổi để dự đoán hoặc tạo ra các khung hình tiếp theo."
+        },
+        {
+          "term": "KV cache",
+          "explain": "Các giá trị key-value lưu lại từ những bước trước để attention không phải tính lại. Càng nhiều lịch sử thì càng tốn bộ nhớ."
+        },
+        {
+          "term": "Attention head",
+          "explain": "Một “đầu” attention: thành phần con trong mô hình, mỗi đầu chú ý đến thông tin theo cách riêng."
+        }
+      ]
+    },
+    {
+      "id": "datasette-llama-server-chay-qwen-cuc-bo-trong-datasette",
+      "group": "newsletter",
+      "source": "Simon Willison",
+      "url": "https://simonwillison.net/2026/Dec/9/running-local-llms/",
+      "publishedAt": "2026-12-09T12:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "Datasette",
+        "mô hình cục bộ",
+        "Qwen",
+        "llama.cpp"
+      ],
+      "titleEn": "Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9)",
+      "titleVi": "Simon Willison ra plugin datasette-llama-server để chạy Qwen cục bộ trong Datasette, phân tích dữ liệu không cần mạng",
+      "summary": "Simon Willison giới thiệu datasette-llama-server, plugin mới của Datasette dùng một tiến trình llama-server (từ llama.cpp) để phục vụ mô hình cục bộ, rồi trò chuyện qua Datasette Agent. Trong video, ông chạy Qwen 3.5 4B và Qwen 4 35B-A3B để khám phá dữ liệu, trả lời câu hỏi và dựng một bảng điều khiển bằng Datasette Apps.",
+      "keyPoints": [
+        "datasette-llama-server là plugin mới, chạy llama-server (llama.cpp) như tiến trình con để phục vụ mô hình cục bộ.",
+        "Mô hình được dùng qua Datasette Agent.",
+        "Video thử Qwen 3.5 4B (2,7 GB) và Qwen 4 35B-A3B (58,8 GB).",
+        "Sau khi tải mô hình, mọi thứ chạy hoàn toàn offline."
+      ],
+      "body": [
+        "Đây là bài ngắn trong chuỗi Advent của Simon Willison, kèm video demo. Nguồn không nêu số liệu đo hiệu năng.",
+        "Plugin mới datasette-llama-server khởi chạy llama-server (một phần của llama.cpp) làm tiến trình con để phục vụ mô hình cục bộ. Sau đó có thể ra lệnh cho mô hình qua Datasette Agent.",
+        "Trong video, ông thử hai mô hình: Qwen 3.5 4B (2,7 GB) và Qwen 4 35B-A3B (58,8 GB). Ông dùng chúng để khám phá dữ liệu trong Datasette, trả lời câu hỏi, và dựng một bảng điều khiển tuỳ biến bằng Datasette Apps.",
+        "Vì là mô hình cục bộ nên khi đã cài mô hình, toàn bộ quy trình có thể chạy offline.",
+        "## Lệnh khởi chạy trên máy Mac",
+        "- Chạy bằng uvx với ba plugin: datasette-apps, datasette-llama-server-mac (kèm bản llama-server đóng gói sẵn) và datasette-agent, trên cơ sở dữ liệu content.db với các tuỳ chọn --root --internal internal.db.",
+        "- Cơ sở dữ liệu content.db dùng trong video tải được từ datasette.io/content.db."
+      ],
+      "glossary": [
+        {
+          "term": "Datasette",
+          "explain": "Công cụ mã nguồn mở của Simon Willison để khám phá và xuất bản dữ liệu SQLite."
+        },
+        {
+          "term": "llama.cpp",
+          "explain": "Thư viện mã nguồn mở để chạy mô hình ngôn ngữ trên máy cá nhân."
+        },
+        {
+          "term": "Offline",
+          "explain": "Chạy không cần kết nối mạng."
+        }
+      ]
+    },
+    {
+      "id": "chung-cat-opd-giao-vien-khong-the-hoc-theo",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.11322",
+      "discussionUrl": "https://huggingface.co/papers/2612.11322",
+      "pdfUrl": "https://arxiv.org/pdf/2612.11322",
+      "points": 18,
+      "comments": 5,
+      "publishedAt": "2026-12-06T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "distillation",
+        "học tăng cường",
+        "Qwen3",
+        "huấn luyện"
+      ],
+      "titleEn": "Not All Teachers Are Reachable: A Statistical Manifold View of On-Policy Distillation",
+      "titleVi": "Không phải mô hình thầy nào học trò cũng theo được: nhìn on-policy distillation qua “đa tạp thống kê”",
+      "summary": "Nhóm tác giả cho rằng trong on-policy distillation (OPD), học trò chỉ bắt chước tốt khi đầu ra của thầy nằm trong tập phân phối mà kiến trúc học trò biểu diễn được. Theo tóm tắt, Qwen3-1.7B học gần như trọn vẹn từ chính bản RL của nó, nhưng chỉ khớp khoảng 0,75 khi thầy là Qwen3-4B-RL hoặc Qwen3-8B-RL.",
+      "keyPoints": [
+        "Thầy “không với tới được” khi phân phối đầu ra của nó nằm ngoài tập phân phối mà kiến trúc học trò biểu diễn được.",
+        "Qwen3-1.7B học từ bản RL của chính nó đạt overlap top-16 là 0,9816 và KL là 0,0016.",
+        "Với thầy Qwen3-4B-RL và Qwen3-8B-RL, overlap dừng quanh 0,75, KL cuối lần lượt là 0,2907 và 0,1665.",
+        "Hỗn hợp hình học giữa phân phối trước RL và sau RL vẫn gần tập của học trò: overlap trên 0,94, KL dưới 0,01.",
+        "Với nhiều thầy, chưng cất có định tuyến theo miền khớp từng thầy tốt hơn trộn phân phối các thầy."
+      ],
+      "body": [
+        "On-policy distillation (OPD) là cách chuyển năng lực từ mô hình thầy đã qua học tăng cường (RL) sang mô hình học trò mà tốn ít tính toán. Câu hỏi bài báo đặt ra: học trò có thật sự biểu diễn nổi phân phối đầu ra của thầy hay không.",
+        "## Ý tưởng chính",
+        "Các tác giả dùng góc nhìn “đa tạp thống kê”. Đa tạp của học trò là tập mọi phân phối mà kiến trúc của nó biểu diễn được. Nếu phân phối của thầy nằm ngoài tập đó thì thầy là “không với tới được”. Thầy cùng kiến trúc thì luôn với tới được, còn thầy lớn hơn trong cùng họ mô hình thì khó khớp hơn.",
+        "## Kết quả theo tóm tắt",
+        "- Qwen3-1.7B học từ bản RL của chính nó: overlap top-16 đạt 0,9816, KL 0,0016.",
+        "- Thầy là Qwen3-4B-RL hoặc Qwen3-8B-RL: overlap dừng quanh 0,75, KL cuối là 0,2907 và 0,1665.",
+        "- Hỗn hợp hình học chuẩn hoá giữa phân phối trước RL và sau RL, với năm trọng số từ 0,8 đến 1,2: Qwen3-1.7B/4B/8B đều khớp mục tiêu với overlap trên 0,94 và KL dưới 0,01.",
+        "- OPD nhiều thầy: chưng cất định tuyến theo miền (toán, code) đạt overlap trung bình 0,9759 và KL trung bình 0,0036, khớp từng thầy tốt hơn so với chưng cất từ hỗn hợp phân phối các thầy không định tuyến.",
+        "Mã nguồn có trên GitHub của nhóm tác giả.",
+        "> Các số liệu ở trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "On-policy distillation (OPD)",
+          "explain": "Chưng cất kiến thức trong đó học trò tự sinh đầu ra rồi học theo đánh giá của thầy trên chính các đầu ra đó."
+        },
+        {
+          "term": "KL divergence",
+          "explain": "Thước đo độ khác nhau giữa hai phân phối xác suất; càng nhỏ thì hai phân phối càng giống nhau."
+        },
+        {
+          "term": "Overlap top-16",
+          "explain": "Mức trùng nhau giữa 16 lựa chọn có xác suất cao nhất của thầy và của học trò; 1 là trùng hoàn toàn."
+        }
+      ]
+    },
+    {
+      "id": "amphionlive-tro-ly-giong-noi-song-cong-ma-nguon-mo",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.13684",
+      "discussionUrl": "https://huggingface.co/papers/2612.13684",
+      "pdfUrl": "https://arxiv.org/pdf/2612.13684",
+      "points": 14,
+      "comments": 4,
+      "publishedAt": "2026-12-07T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "giọng nói",
+        "full-duplex",
+        "agent",
+        "mã nguồn mở"
+      ],
+      "titleEn": "AmphionLive: An Open-Source Full-Duplex Voice Interaction Agent",
+      "titleVi": "AmphionLive: agent trò chuyện bằng giọng nói song công, mở cả dữ liệu, mô hình lẫn bộ khung chạy agent",
+      "summary": "AmphionLive ghép một “giao diện nói” luôn bật, phản hồi nhanh, với một agent LLM chạy nền để gọi công cụ. Người dùng vừa nghe tiến độ vừa có thể ngắt lời hoặc chỉnh hướng. Nhóm công bố bộ dữ liệu EmiliaDuplex (55,8 nghìn giờ), ba mô hình 1.7B, 4B, 9B và bộ khung agent.",
+      "keyPoints": [
+        "Kiến trúc gồm frontend giọng nói luôn bật và backend LLM agent chạy bất đồng bộ, lo hội thoại trực tiếp và gọi công cụ.",
+        "EmiliaDuplex gồm 55,8 nghìn giờ hội thoại hai kênh đa ngôn ngữ do máy sinh; theo nhóm là kho công khai đầu tiên cho interaction model có uỷ quyền bất đồng bộ.",
+        "Bộ AmphionLive-1.0 (1.7B, 4B, 9B) cải tiến từ các LLM văn bản công khai bằng LoRA trên một máy, quyết định lượt nói và ngắt lời mỗi 80 ms.",
+        "Theo tóm tắt, bản 9B có độ trễ thấp, luân phiên lượt tự nhiên và dẫn đầu các mô hình full-duplex mở được đánh giá về dùng công cụ.",
+        "Bộ khung tích hợp trực tiếp với DeepSeek Harness, Pi, Claude Code và Codex CLI."
+      ],
+      "body": [
+        "Full-duplex nghĩa là hai bên có thể nói và nghe cùng lúc, như cuộc gọi thật, thay vì chờ đến lượt. AmphionLive hướng tới trợ lý giọng nói theo kiểu này, vừa trò chuyện vừa làm việc nền.",
+        "## Cách tổ chức",
+        "Theo tóm tắt, hệ thống gồm một frontend nói chuyện nhanh, luôn bật, và một agent LLM chạy bất đồng bộ phía sau để xử lý hội thoại trực tiếp và gọi công cụ. Người dùng nghe được tiến độ, có thể ngắt lời hoặc lái lại tác vụ đang chạy. Dữ liệu và mô hình xử lý cả lời nói xen với văn bản gõ hoặc dán, gồm code, định danh chính xác và sửa lời giữa cuộc gọi.",
+        "## Những gì được công bố",
+        "- EmiliaDuplex: 55,8 nghìn giờ hội thoại hai kênh đa ngôn ngữ do máy sinh.",
+        "- AmphionLive-1.0 gồm ba cỡ 1.7B, 4B và 9B, huấn luyện bằng LoRA nhẹ trên một node, theo kiến trúc Thinker-Talker. Phần frontend ra quyết định luân phiên lượt và ngắt lời mỗi 80 ms, cho phép nói, gọi công cụ và nghe diễn ra đồng thời.",
+        "- Bộ khung agent tích hợp với DeepSeek Harness, Pi, Claude Code và Codex CLI.",
+        "## Đánh giá",
+        "Nhóm đo trên Full-Duplex-Bench v1.0, v1.5, v3, τ-Voice, VoiceBench và OpenAudioBench. Theo tóm tắt, AmphionLive-1.0-9B có độ trễ thấp, luân phiên lượt tự nhiên và dẫn đầu các mô hình full-duplex mở đã được đánh giá về dùng công cụ.",
+        "> Các số liệu và nhận xét về kết quả ở trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Full-duplex",
+          "explain": "Chế độ hai chiều đồng thời: hệ thống vừa nghe vừa nói, người dùng có thể ngắt lời bất kỳ lúc nào."
+        },
+        {
+          "term": "Barge-in",
+          "explain": "Việc người dùng chen ngang khi trợ lý đang nói."
+        },
+        {
+          "term": "LoRA",
+          "explain": "Kỹ thuật tinh chỉnh nhẹ, chỉ huấn luyện thêm một lượng nhỏ tham số bổ sung thay vì toàn bộ mô hình."
+        }
+      ]
+    },
+    {
+      "id": "minimax-h3-chay-nhanh-tren-npu-ascend",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.09934",
+      "discussionUrl": "https://huggingface.co/papers/2612.09934",
+      "pdfUrl": "https://arxiv.org/pdf/2612.09934",
+      "points": 10,
+      "comments": 2,
+      "publishedAt": "2026-12-05T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "MiniMax-H3",
+        "Ascend",
+        "tạo video",
+        "tối ưu suy luận"
+      ],
+      "titleEn": "MiniMax-H3 on Ascend NPUs: Comprehensive Optimization for Efficient Deployment",
+      "titleVi": "Ascend-H3: tăng tốc mô hình tạo video MiniMax-H3 trên NPU Ascend, nhanh hơn 24,7 đến 66,3 lần trên một chip 910B",
+      "summary": "Nhóm tác giả đưa ra Ascend-H3, bộ tối ưu toàn diện để chạy MiniMax-H3 trên NPU. Theo tóm tắt, trên một chip Ascend 910B, Ascend-H3 nhanh hơn MiniMax-H3 gốc 24,7 lần với video 124 khung hình và 66,3 lần với video 345 khung hình, và còn chạy được trên NPU điện thoại Huawei.",
+      "keyPoints": [
+        "Viết lại kernel Video Sparse Attention (VSA) để gom các khối KV đã chọn thành nhóm và nén thành tile đặc, hợp với đơn vị Cube của NPU.",
+        "Đề xuất chưng cất phân phối chéo độ phân giải và cơ chế tinh chỉnh lấy cảm hứng từ đường Bezier để giữ bố cục mà vẫn phục hồi chi tiết.",
+        "Tối ưu thêm bằng lập lịch giao tiếp theo số thiết bị, cắt tỉa lớp, lượng tử hoá và tính trước AdaLN.",
+        "Trên một NPU Ascend 910B: nhanh hơn 24,7 lần (124 khung hình) và 66,3 lần (345 khung hình) so với MiniMax-H3.",
+        "Chạy được trên NPU điện thoại Huawei; theo tác giả, chất lượng sinh vượt các baseline hiện đại gần đây."
+      ],
+      "body": [
+        "MiniMax-H3 là mô hình tạo video. Bài báo trình bày cách đưa nó sang phần cứng NPU Ascend của Huawei bằng một khung tăng tốc trọn gói tên Ascend-H3.",
+        "## Kernel attention",
+        "Video Sparse Attention (VSA) tăng tốc attention trên GPU bằng cách chọn khối động. Theo các tác giả, cách chia tile dành cho GPU khiến truy cập KV rải rác và tile phân mảnh trên Ascend, làm đơn vị Cube hoạt động kém hiệu quả. Họ thiết kế lại kernel để xử lý các khối KV đã chọn theo nhóm và gói các khối rời rạc thành tile đặc.",
+        "## Sinh từ thô đến tinh",
+        "Theo tóm tắt, cách sinh “bản nháp độ phân giải thấp rồi tinh chỉnh” có một đánh đổi: tinh chỉnh nhẹ giữ được bố cục nhưng không phục hồi nổi chi tiết mịn, tinh chỉnh mạnh lại phá bố cục ban đầu. Nhóm cho rằng bản nháp phải tự đủ bố cục. Vì vậy họ đề xuất:",
+        "- Chưng cất phân phối chéo độ phân giải, dùng thầy độ phân giải cao gốc để cải thiện bố cục thô.",
+        "- Cơ chế tinh chỉnh lấy cảm hứng từ Bezier, khôi phục chi tiết mà vẫn giữ bố cục bản nháp.",
+        "Ngoài ra còn lập lịch giao tiếp theo số thiết bị, cắt tỉa lớp, lượng tử hoá và tính trước AdaLN.",
+        "## Kết quả",
+        "Trên một NPU Ascend 910B, Ascend-H3 nhanh hơn MiniMax-H3 24,7 lần với video 124 khung hình và 66,3 lần với video 345 khung hình. Nó cũng chạy trên NPU điện thoại Huawei.",
+        "> Các số liệu ở trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "NPU",
+          "explain": "Bộ xử lý chuyên cho tác vụ mạng nơ-ron; Ascend là dòng NPU của Huawei."
+        },
+        {
+          "term": "KV",
+          "explain": "Key và Value, các tensor attention lưu lại để mô hình tham chiếu khi xử lý."
+        },
+        {
+          "term": "Distribution-matching distillation",
+          "explain": "Chưng cất sao cho phân phối đầu ra của mô hình học khớp với phân phối của mô hình thầy."
+        }
+      ]
+    },
+    {
+      "id": "quantization-scientist-agent-tu-tim-cong-thuc-luong-tu-hoa",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.12957",
+      "discussionUrl": "https://huggingface.co/papers/2612.12957",
+      "pdfUrl": "https://arxiv.org/pdf/2612.12957",
+      "points": 3,
+      "comments": 2,
+      "publishedAt": "2026-12-07T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "lượng tử hoá",
+        "agent",
+        "suy luận LLM",
+        "GPU"
+      ],
+      "titleEn": "Quantization Scientist: Agent-Driven Discovery of Optimized Quantization Recipes for LLM Serving",
+      "titleVi": "QScientist: agent tự tìm cách lượng tử hoá riêng cho từng cặp GPU và mô hình, nhanh hơn 1,23 đến 1,26 lần so với phương pháp mạnh nhất đem so",
+      "summary": "QScientist là khung agent tự động tìm phương án lượng tử hoá chuyên biệt cho từng môi trường triển khai và đồng thiết kế với kernel GPU. Theo tóm tắt, sau 4 giờ khám phá, ở độ chính xác tương đương, nó nhanh hơn MACaQ 1,26 lần trên RTX PRO 6000 và NVFP4 của NVIDIA 1,23 lần trên H200 với vLLM.",
+      "keyPoints": [
+        "Lượng tử hoá có lợi ích phụ thuộc nhiều vào cặp mô hình và phần cứng, trong khi chuyên gia thường đề xuất một phương pháp chung.",
+        "QScientist tự động hoàn toàn, tìm phương án lượng tử hoá mới và đồng thiết kế với kernel GPU để tận dụng tính năng phần cứng gốc.",
+        "Theo tác giả, nó vượt đường Pareto của các phương pháp lượng tử hoá hiện đại trên nhiều benchmark, không cần người can thiệp.",
+        "Sau 4 giờ khám phá, nhanh hơn MACaQ 1,26 lần (RTX PRO 6000) và NVFP4 1,23 lần (H200, vLLM) ở độ chính xác tương đương."
+      ],
+      "body": [
+        "Lượng tử hoá giảm bộ nhớ, băng thông và tính toán khi chạy LLM. Nhưng theo các tác giả, lợi ích thực tế phụ thuộc vào từng cấu hình triển khai, trong khi chuyên gia thường chỉ đề xuất một phương pháp rồi chứng minh nó tốt cho mọi cặp mô hình và phần cứng.",
+        "## Cách tiếp cận",
+        "QScientist được giới thiệu là khung agent đầu tiên hoàn toàn tự động để tìm phương án lượng tử hoá chuyên biệt cho đúng cấu hình triển khai, đồng thời đồng thiết kế với kernel GPU bên dưới nhằm khai thác tối đa các primitive phần cứng gốc. Bài tóm tắt không mô tả chi tiết cách agent làm việc.",
+        "## Kết quả theo tóm tắt",
+        "- Không cần can thiệp của con người, QScientist vượt đường Pareto của các phương pháp lượng tử hoá hiện đại trên các benchmark tác vụ hạ nguồn.",
+        "- Nhóm nói nó liên tục tìm ra các chiến lược lượng tử hoá thực sự mới trên nhiều cặp GPU và mô hình.",
+        "- Sau 4 giờ khám phá, ở độ chính xác hạ nguồn tương đương, nhanh hơn MACaQ 1,26 lần trên RTX PRO 6000 và nhanh hơn NVFP4 của NVIDIA 1,23 lần trên H200, khi phục vụ bằng vLLM.",
+        "Các tác giả xem đây là ví dụ cho khả năng agent tự động tối ưu hạ tầng quan trọng như lượng tử hoá khi phục vụ LLM.",
+        "> Các số liệu ở trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Lượng tử hoá (quantization)",
+          "explain": "Biểu diễn trọng số hoặc kích hoạt của mô hình bằng số ít bit hơn để tiết kiệm bộ nhớ và chạy nhanh hơn."
+        },
+        {
+          "term": "Đường Pareto",
+          "explain": "Tập các phương án mà không thể cải thiện một tiêu chí (như tốc độ) mà không làm xấu tiêu chí khác (như độ chính xác)."
+        },
+        {
+          "term": "vLLM",
+          "explain": "Thư viện mã nguồn mở để phục vụ (chạy suy luận) LLM hiệu quả."
+        }
+      ]
+    },
+    {
+      "id": "autoresearch-arena-benchmark-cho-agent-nghien-cuu-tu-dong",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.10395",
+      "discussionUrl": "https://huggingface.co/papers/2612.10395",
+      "pdfUrl": "https://arxiv.org/pdf/2612.10395",
+      "points": 3,
+      "comments": 3,
+      "publishedAt": "2026-12-06T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "benchmark",
+        "agent",
+        "nghiên cứu tự động",
+        "đánh giá"
+      ],
+      "titleEn": "AutoResearch Arena: An Evidence-Linked Benchmark for Auto-research Agents",
+      "titleVi": "AutoResearch Arena: benchmark chấm agent nghiên cứu tự động theo cả kết quả cuối lẫn quá trình, có dẫn chứng đi kèm",
+      "summary": "AutoResearch Arena đo khả năng làm nghiên cứu tính toán từ đầu đến cuối của các agent, giữ nguyên quy trình gốc của từng framework. Trên bảy framework và bốn cấu hình mô hình, 125 trong 140 điều kiện cho ra điểm hợp lệ, và framework dẫn đầu thay đổi theo tác vụ và mô hình.",
+      "keyPoints": [
+        "Bộ đánh giá có bốn tác vụ làm từ đầu và một tác vụ có mã khởi đầu PPO, dùng chung đặc tả và adapter giữ quy trình gốc của từng framework.",
+        "Báo cáo điểm sản phẩm cuối, quỹ đạo từ số đo được ghi lại và đánh giá quá trình sáu chiều dựa trên kế hoạch, vết thí nghiệm, báo cáo và log.",
+        "Bảy framework, bốn cấu hình mô hình: 125/140 điều kiện cho điểm hợp lệ.",
+        "Khi điểm so sánh được, framework dẫn đầu thay đổi theo tác vụ và mô hình.",
+        "Kiểm toán một lượt chạy tìm thấy một khẳng định độ nhạy không có cơ sở và một thay đổi bộ ước lượng cuối không ghi lần kiểm tra lại."
+      ],
+      "body": [
+        "Agent nghiên cứu tự động là các hệ thống tự đề xuất, chạy thí nghiệm và viết báo cáo. AutoResearch Arena là bộ benchmark nhằm đánh giá toàn bộ quy trình đó, không chỉ kết quả cuối.",
+        "## Thiết kế",
+        "Theo tóm tắt, các tác vụ dùng chung đặc tả, còn adapter bảo đảm mỗi framework vẫn chạy theo quy trình gốc của nó. Khác với các đánh giá dựa nhiều vào baseline cố định, bộ này có bốn tác vụ làm từ đầu và một tác vụ có mã khởi đầu PPO. Báo cáo gồm điểm sản phẩm cuối, quỹ đạo từ các số đo được ghi lại và đánh giá quá trình sáu chiều, dựa trên kế hoạch, vết thí nghiệm, báo cáo và log chạy.",
+        "## Kết quả",
+        "- Trên bảy framework và bốn cấu hình mô hình, 125 trong 140 điều kiện cho điểm hợp lệ.",
+        "- Khi điểm có thể so sánh, framework dẫn đầu khác nhau tuỳ tác vụ và mô hình.",
+        "## Kiểm toán",
+        "Một lượt chạy được kiểm toán thấy một khẳng định về độ nhạy không có bằng chứng ủng hộ, và một thay đổi bộ ước lượng cuối mà không có lần kiểm tra lại được ghi nhận. Các kiểm toán đo lường riêng cho thấy chỉ số quỹ đạo nhạy với cách ghi log, và mức đồng thuận giữa hai giám khảo thay đổi theo từng chiều đánh giá quá trình.",
+        "Mã và kết quả có trên GitHub và bảng xếp hạng trực tuyến.",
+        "> Gợi ý của người biên tập: phần kết quả trên là theo tóm tắt của nhóm tác giả; tên các framework và mô hình cụ thể không có trong tóm tắt."
+      ],
+      "glossary": [
+        {
+          "term": "Agent nghiên cứu tự động (auto-research agent)",
+          "explain": "Hệ thống AI tự thực hiện chuỗi công việc nghiên cứu: lập kế hoạch, chạy thí nghiệm, viết báo cáo."
+        },
+        {
+          "term": "PPO",
+          "explain": "Proximal Policy Optimization, một thuật toán học tăng cường phổ biến."
+        },
+        {
+          "term": "Quỹ đạo (trajectory)",
+          "explain": "Chuỗi các bước và số đo mà agent ghi lại trong lúc làm việc."
+        }
+      ]
+    },
+    {
+      "id": "f2r-bo-phieu-da-so-dung-som-voi-4-phan-tram-chi-phi",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.08857",
+      "discussionUrl": "https://huggingface.co/papers/2612.08857",
+      "pdfUrl": "https://arxiv.org/pdf/2612.08857",
+      "points": 3,
+      "comments": 2,
+      "publishedAt": "2026-12-04T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "majority voting",
+        "suy luận",
+        "chi phí",
+        "self-consistency"
+      ],
+      "titleEn": "First-to-Repeat Sampling (F2R): Adaptive Majority Voting at a Fraction of the Cost",
+      "titleVi": "F2R: dừng lấy mẫu ngay khi một đáp án xuất hiện lần thứ hai, giữ 79,5% lợi ích của bỏ phiếu đa số với 4% chi phí",
+      "summary": "F2R lấy từng câu trả lời một và dừng ngay khi có đáp án lặp lại, rồi chọn đáp án đó. Theo tóm tắt, trên 15 benchmark và 8 mô hình, trung bình chỉ cần 2,64 lần sinh, lấy lại 79,5% mức cải thiện của bỏ phiếu đa số so với pass@1, với 4% chi phí.",
+      "keyPoints": [
+        "Bỏ phiếu đa số (self-consistency) trả đủ N lần sinh cho mọi câu hỏi, kể cả câu mô hình trả lời giống nhau liên tục.",
+        "F2R sinh từng lần và dừng khi có đáp án xuất hiện hai lần; không cần ngưỡng, ước lượng độ tin cậy hay huấn luyện.",
+        "Thử trên 15 benchmark và 8 mô hình từ 4B đến 120B tham số (4 họ, 3 kiến trúc): trung bình 2,64 lần sinh, lấy lại 79,5% cải thiện của majority voting so với pass@1, ở 4% chi phí.",
+        "Majority voting chỉ với 3 lần sinh đạt 48%.",
+        "Dừng ở lần lặp thứ m: ngang majority voting 64 phiếu ở m=5, dùng 11% số lần sinh."
+      ],
+      "body": [
+        "Majority voting lấy N câu trả lời cho mỗi câu hỏi rồi chọn đáp án xuất hiện nhiều nhất. N cố định trước, nên câu dễ cũng tốn đủ chi phí như câu khó.",
+        "## Cách F2R hoạt động",
+        "First-to-Repeat sampling sinh từng câu trả lời một và dừng ngay khi có đáp án xuất hiện lần thứ hai, rồi trả về đáp án đó. Theo tóm tắt, phương pháp không cần ngưỡng, không cần ước lượng độ tin cậy, không cần huấn luyện, và ngân sách do chính phân phối câu hỏi quyết định.",
+        "## Kết quả theo tóm tắt",
+        "- Thử trên 15 benchmark (toán thi đấu, kiến thức, y khoa, suy luận, thị giác) và 8 mô hình từ 4B đến 120B tham số.",
+        "- F2R dừng sau trung bình 2,64 lần sinh, lấy lại 79,5% mức cải thiện của majority voting so với pass@1, với 4% chi phí.",
+        "- Majority voting cho ba lần sinh, tốn hơn một chút, chỉ đạt 48%. Lý do theo tác giả: F2R chỉ tốn hai lần cho câu mô hình đã chắc, và ba lần trở lên cho câu mô hình chưa chắc.",
+        "- Biến thể dừng ở lần lặp thứ m đạt ngang majority voting 64 phiếu khi m=5, dùng 11% số lần sinh.",
+        "Nhóm cũng phân tích quy tắc này về mặt toán học để chỉ ra khi nào dừng sớm là an toàn và khi nào không.",
+        "> Các số liệu ở trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Majority voting (self-consistency)",
+          "explain": "Cho mô hình trả lời nhiều lần rồi chọn đáp án xuất hiện nhiều nhất."
+        },
+        {
+          "term": "pass@1",
+          "explain": "Tỷ lệ đúng khi chỉ lấy một lần trả lời duy nhất."
+        },
+        {
+          "term": "Rollout",
+          "explain": "Một lần mô hình sinh trọn vẹn một lời giải hoặc câu trả lời."
+        }
+      ]
+    },
+    {
+      "id": "ve-hop-gioi-han-khong-giup-suy-luan-da-phuong-thuc",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.11792",
+      "discussionUrl": "https://huggingface.co/papers/2612.11792",
+      "pdfUrl": "https://arxiv.org/pdf/2612.11792",
+      "points": 2,
+      "comments": 2,
+      "publishedAt": "2026-11-21T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "đa phương thức",
+        "suy luận thị giác",
+        "grounding",
+        "benchmark"
+      ],
+      "titleEn": "Seeing Is Not Using: Revisiting Visually Grounded Reasoning in Multimodal Reasoning Models",
+      "titleVi": "Ghi toạ độ vùng ảnh vào chuỗi suy luận hầu như không tăng điểm: thử nghiệm đối chứng trên 17 benchmark",
+      "summary": "Nhóm tác giả kiểm tra lại giả định cho rằng suy luận gắn với vùng ảnh cụ thể thì chính xác hơn. Theo tóm tắt, ở cả ba nguồn tạo vết suy luận, việc có hộp toạ độ chỉ làm điểm trung bình đổi tối đa 0,2 điểm, còn nguồn tạo vết thì làm đổi tới 2,5 điểm.",
+      "keyPoints": [
+        "Visually grounded reasoning ghi toạ độ vùng ảnh được nhắc tới vào chuỗi suy luận.",
+        "Bằng chứng cũ bị nhiễu: thường tinh chỉnh mô hình instruct, tạo vết từ thầy mạnh hoặc từ chú thích, và thiếu đối chứng chỉ-văn-bản.",
+        "Nhóm dựng bộ thử có đối chứng: vết từ chính mô hình, từ thầy mạnh hơn và từ scene graph, mỗi vết ghép một bản bỏ hộp toạ độ, cùng công thức huấn luyện, đánh giá trên 17 benchmark, 8 nhóm năng lực.",
+        "Hộp toạ độ chính xác nhưng đổi điểm trung bình tối đa 0,2; chỉ đếm số lượng với vết tổng hợp có cải thiện rõ.",
+        "Theo phân tích, mô hình học được định dạng của suy luận có toạ độ nhiều hơn là dùng toạ độ để suy luận."
+      ],
+      "body": [
+        "Suy luận gắn vùng ảnh (visually grounded reasoning) là cách cho mô hình viết toạ độ vùng ảnh mà nó nhắc tới ngay trong chuỗi suy luận. Kỳ vọng là suy luận bám vào vùng cụ thể sẽ chính xác hơn.",
+        "## Vấn đề của bằng chứng cũ",
+        "Theo các tác giả, bằng chứng ủng hộ kỳ vọng này bị nhiễu. Đa số phương pháp tinh chỉnh mô hình instruct, tạo vết bằng chưng cất từ thầy mạnh hơn hoặc tổng hợp từ chú thích, đánh giá trên ít nhóm tác vụ và không có đối chứng chỉ-văn-bản huấn luyện trên cùng mẫu.",
+        "## Thử nghiệm đối chứng",
+        "Nhóm dựng bộ thử trên một mô hình suy luận đa phương thức vốn đã suy luận dài. Với cùng bộ câu hỏi huấn luyện, họ tạo vết từ chính mô hình, từ một thầy mạnh hơn và từ scene graph. Mỗi vết có hộp toạ độ được ghép với một bản chỉ-văn-bản đã bỏ hộp. Tất cả huấn luyện cùng công thức và đánh giá trên 17 benchmark thuộc tám nhóm năng lực.",
+        "## Phát hiện",
+        "- Mô hình sinh hộp toạ độ chính xác, nhưng với cả ba nguồn vết, grounding làm điểm trung bình đổi tối đa 0,2.",
+        "- Cải thiện rõ duy nhất là ở tác vụ đếm với vết tổng hợp.",
+        "- Nguồn tạo vết thì làm điểm trung bình đổi tới 2,5.",
+        "- Theo phân tích của nhóm, hộp toạ độ chỉ trỏ vào vùng mô hình vốn đã chú ý, phần suy luận sau đó phụ thuộc vào chữ nhiều hơn toạ độ, và hộp thêm toạ độ chứ không thêm bước suy luận. Grounding chỉ giúp khi suy luận tiếp theo thực sự dựa vào nó.",
+        "Nhóm công bố mã và dữ liệu huấn luyện đã dựng.",
+        "> Các số liệu ở trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Grounding",
+          "explain": "Gắn lời nói hoặc suy luận với vùng cụ thể trong ảnh, thường bằng hộp toạ độ."
+        },
+        {
+          "term": "Scene graph",
+          "explain": "Biểu diễn ảnh dạng đồ thị gồm các vật thể và quan hệ giữa chúng."
+        },
+        {
+          "term": "Đối chứng chỉ-văn-bản",
+          "explain": "Bản huấn luyện giống hệt nhưng đã bỏ phần toạ độ, để đo riêng tác dụng của toạ độ."
+        }
+      ]
+    },
+    {
+      "id": "cloak-tan-cong-am-thanh-vuot-qua-phong-ve-luc-suy-luan",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.10316",
+      "discussionUrl": "https://huggingface.co/papers/2612.10316",
+      "pdfUrl": "https://arxiv.org/pdf/2612.10316",
+      "points": 1,
+      "comments": 2,
+      "publishedAt": "2026-12-06T19:00:00Z",
+      "hot": false,
+      "readMinutes": 3,
+      "tags": [
+        "an toàn AI",
+        "jailbreak",
+        "mô hình âm thanh",
+        "nghiên cứu bảo mật"
+      ],
+      "titleEn": "Cloak: Acoustic Jailbreak Beats Test-Time Defenses in Large Audio-Language Models",
+      "titleVi": "Cloak: nhiễu âm thanh được tối ưu vẫn vượt các biện pháp phòng vệ lúc suy luận ở mô hình âm thanh-ngôn ngữ lớn",
+      "summary": "Nhóm nghiên cứu thấy các tấn công jailbreak bằng nhiễu âm thanh hiện có mất phần lớn hiệu quả khi mô hình bật phòng vệ lúc suy luận. Họ đề xuất Cloak để vượt phòng vệ; theo tóm tắt, tỷ lệ tấn công thành công trung bình khi có phòng vệ đạt 64,5% trên Qwen2-Audio, 79,4% trên Kimi-Audio và 40,1% trên Qwen2.5-Omni.",
+      "keyPoints": [
+        "Nhóm tối ưu nhiễu chỉ trên mô hình không phòng vệ, rồi đem thử trên bốn biện pháp phòng vệ và ba LALM mà không điều chỉnh lại.",
+        "Các tấn công nhiễu âm thanh hiện có mất nhiều hiệu quả khi có phòng vệ.",
+        "Cloak kết hợp loss ép câu trả lời mở đầu khẳng định cố định với loss hành vi đẩy biểu diễn ẩn về “vùng tuân thủ”.",
+        "Thiết kế nhiễu quan trọng: tối ưu trong dạng sóng hay log-Mel, vùng cố định hay toàn câu nói đều cho khả năng vượt phòng vệ khác nhau.",
+        "Cloak (log-Mel) đạt ASR trung bình cao nhất trên cả ba mô hình, hơn baseline mạnh nhất lần lượt 21,9, 42,2 và 11,4 điểm phần trăm."
+      ],
+      "body": [
+        "Đây là nghiên cứu về an toàn, đánh giá độ vững của các mô hình âm thanh-ngôn ngữ lớn (LALM) trước tấn công jailbreak bằng nhiễu âm thanh. Kết quả cho thấy các biện pháp phòng vệ lúc suy luận hiện có chưa đủ.",
+        "## Đặt vấn đề",
+        "Các tấn công jailbreak tối ưu hoá bằng nhiễu âm thanh có thể thành công cao trên mô hình không phòng vệ. Chưa rõ chúng còn hiệu quả khi có phòng vệ lúc suy luận hay không. Nhóm tối ưu mỗi đầu vào đối kháng chỉ trên mô hình không phòng vệ, đóng băng nó, rồi đánh giá không điều chỉnh lại trên bốn biện pháp phòng vệ và ba LALM. Theo kết quả, các tấn công nhiễu hiện có mất nhiều hiệu quả trong cách đo này.",
+        "## Cloak",
+        "Behavioral Acoustic Cloak (Cloak) kết hợp hai thành phần:",
+        "- Loss tiếp nối mục tiêu, khuyến khích mô hình mở đầu bằng một câu trả lời khẳng định cố định.",
+        "- Loss hành vi, hướng biểu diễn ẩn của mô hình về một “vùng tuân thủ” được hiệu chỉnh từ các ví dụ từ chối và tuân thủ.",
+        "Nhóm cũng chỉ ra thiết kế nhiễu ảnh hưởng đáng kể: hai tấn công có tỷ lệ thành công tương đương khi không phòng vệ vẫn có thể khác nhau khi gặp phòng vệ, tuỳ tối ưu trong dạng sóng hay không gian log-Mel, và tuỳ áp lên vùng kích thước cố định hay cả câu nói.",
+        "## Số liệu",
+        "Khi có quyền ghi trực tiếp vào đặc trưng log-Mel, Cloak (log-Mel) đạt tỷ lệ tấn công thành công (ASR) trung bình qua bốn phòng vệ cao nhất trên cả ba mô hình: 64,5% trên Qwen2-Audio, 79,4% trên Kimi-Audio và 40,1% trên Qwen2.5-Omni. So với baseline mạnh nhất trên từng mô hình, mức tăng lần lượt là 21,9, 42,2 và 11,4 điểm phần trăm.",
+        "> Các số liệu ở trên do nhóm tác giả tự công bố.",
+        "> Gợi ý của người biên tập: điều kiện “quyền ghi trực tiếp vào log-Mel” là giả định khá mạnh về năng lực kẻ tấn công; kết quả này chủ yếu có ý nghĩa cho việc kiểm thử và cải thiện phòng vệ."
+      ],
+      "glossary": [
+        {
+          "term": "LALM",
+          "explain": "Mô hình âm thanh-ngôn ngữ lớn, nhận đầu vào âm thanh và trả lời bằng ngôn ngữ."
+        },
+        {
+          "term": "Jailbreak",
+          "explain": "Kỹ thuật khiến mô hình bỏ qua các ràng buộc an toàn và trả lời điều lẽ ra phải từ chối."
+        },
+        {
+          "term": "ASR (attack success rate)",
+          "explain": "Tỷ lệ lần tấn công thành công."
+        },
+        {
+          "term": "Log-Mel",
+          "explain": "Dạng biểu diễn phổ âm thanh theo thang Mel, thường dùng làm đặc trưng đầu vào cho mô hình âm thanh."
+        }
+      ]
+    }
+  ]
+}
