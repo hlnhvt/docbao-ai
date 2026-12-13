@@ -1,0 +1,1357 @@
+{
+  "date": "2026-12-14",
+  "title": "AI Hulud gài file cấu hình độc vào hơn 385 repo để agent tự chạy mã đánh cắp khoá",
+  "intro": "Một chiến dịch mới nhắm vào file cấu hình của Claude Code, Gemini CLI và Cursor trong các repo GitHub. Ngoài ra có ước tính lượng chữ LLM sinh ra so với web công khai, thử nghiệm GPT-6.3 Astra làm hoạt hình bằng mã và một người chạy mô hình 1,1 nghìn tỷ tham số trên laptop 16 GB. Phần nghiên cứu hôm nay thiên về ảnh, video, 3D và robot.",
+  "articles": [
+    {
+      "id": "sid-ai-llm-viet-bang-ca-web-cong-khai-moi-15-ngay",
+      "group": "community",
+      "source": "SID (Hacker News)",
+      "url": "https://www.sid.ai/research/llm-output-vs-human-text",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50879862",
+      "points": 272,
+      "comments": 206,
+      "publishedAt": "2026-12-13T19:06:06Z",
+      "hot": true,
+      "readMinutes": 4,
+      "tags": [
+        "token",
+        "dữ liệu",
+        "ước tính",
+        "web"
+      ],
+      "titleEn": "AI is writing the equivalent of the public internet every 15 days",
+      "titleVi": "Ước tính của SID: năm 2026 các LLM sinh ra lượng chữ bằng cả web công khai cứ sau khoảng 15 ngày",
+      "summary": "Nhóm SID thử đo xem AI đã sinh nhiều chữ hơn con người chưa. Theo ước tính của họ, riêng năm 2026 lượng token đầu ra của LLM đã vượt toàn bộ văn bản trên web công khai từ đầu tháng 2. Đây là ước tính thô, dựa trên nhiều giả định.",
+      "keyPoints": [
+        "SID ước tính các LLM xử lý khoảng 200–230 triệu tỷ (Q) token trong năm 2026, trong đó khoảng 6,5% là token đầu ra, tức khoảng 15Q.",
+        "Văn bản người viết dưới dạng số được ước tính khoảng 8,7Q token, trong đó web công khai chỉ khoảng 0,6Q, còn lại là tin nhắn, email, tài liệu nội bộ.",
+        "Token đầu ra riêng năm 2026 vượt web công khai vào đầu tháng 2 và vượt toàn bộ văn bản riêng tư của con người vào cuối hè.",
+        "Nếu tốc độ tăng giảm từ 5 lần xuống 3 lần mỗi năm, khoảng cách còn 5 ngày vào 2027 và 2 ngày vào 2028.",
+        "Trung Quốc chiếm khoảng hai phần ba lượng token toàn cầu theo số liệu chính phủ nước này công bố, nhưng khó kiểm chứng."
+      ],
+      "body": [
+        "Tháng 3 năm 2026, Elon Musk bình luận trên X rằng nội dung AI sẽ “vượt xa” nội dung của con người. Biểu đồ đi kèm không nêu nguồn. SID quyết định tự đo.",
+        "## Cách ước tính",
+        "SID dùng ba cách để ước lượng tổng token LLM xử lý trong năm 2026 và các cách cho kết quả gần nhau, khoảng 200–230Q.",
+        "- Từ trên xuống: lấy doanh thu dự kiến của Anthropic (SID ước 55 tỷ USD cho 2026, dựa trên hồ sơ S-1), suy ra chi tiêu token toàn cầu khoảng 90 tỷ USD, rồi chia cho giá trung bình 0,40 USD mỗi triệu token.",
+        "- Từ dưới lên: cộng các số liệu lượng token mà 10 nhà cung cấp lớn đã công bố, ra mức tối thiểu khoảng 206Q.",
+        "- Đối chiếu ước tính của bên thứ ba như Goldman Sachs và Epoch AI, nằm trong cùng khoảng.",
+        "Chỉ token đầu ra mới được so với văn bản của con người, vì chỉ chúng giống thứ con người viết ra.",
+        "## Web công khai lớn cỡ nào",
+        "SID lấy số trang duy nhất của Common Crawl (104 tỷ trang tính đến tháng 10/2026), nhân với độ dài trung bình khoảng 1.747 token mỗi trang từ mẫu 1.000 trang, rồi hiệu chỉnh theo ước tính cũ rằng Common Crawl chỉ phủ khoảng 26% web được lập chỉ mục. Kết quả: khoảng 602 nghìn tỷ token. Số này thừa hưởng khoảng sai số rất rộng từ nghiên cứu của Villalobos và cộng sự năm 2024.",
+        "## Điểm đáng chú ý",
+        "SID cho rằng phần lớn token do LLM sinh ra không nằm lại trong hai kho văn bản của con người, và có thể đang làm chậm đà tăng của chúng. Tốc độ tăng số trang trên web công khai đang ở mức thấp nhất trong một thập kỷ.",
+        "Về Trung Quốc, chính phủ nước này công bố lượng token mỗi ngày tăng từ 1 nghìn tỷ (tháng 1/2025) lên 500 nghìn tỷ (tháng 6/2026). SID tính ra con số này cần khoảng 70.000 GPU Blackwell, hoặc khoảng 700.000 chip kém hơn, nên cho là khả thi về kỹ thuật nhưng gần như không thể kiểm chứng.",
+        "> Đây là bài tự công bố của một công ty, các con số là ước tính chồng lên nhiều giả định. SID cũng nêu rõ khoảng sai số: nếu cận trên của ước tính web công khai đúng, khoảng thời gian 15 ngày thành 62 ngày.",
+        "> Gợi ý của người biên tập: nên đọc kết luận “AI đã vượt con người về lượng chữ” như một thứ tự độ lớn, không phải con số chính xác."
+      ],
+      "glossary": [
+        {
+          "term": "Token đầu ra (output token)",
+          "explain": "Phần chữ mô hình tự sinh ra, khác với token đầu vào là phần người dùng gửi lên."
+        },
+        {
+          "term": "Q (quadrillion)",
+          "explain": "Một triệu tỷ, tức 10^15. Bài dùng Q để đếm token."
+        },
+        {
+          "term": "Common Crawl",
+          "explain": "Kho dữ liệu thu thập web công khai, thường dùng để huấn luyện mô hình."
+        },
+        {
+          "term": "Deep web",
+          "explain": "Phần văn bản trên mạng không tìm thấy qua công cụ tìm kiếm, như diễn đàn cần đăng nhập và tin nhắn."
+        }
+      ]
+    },
+    {
+      "id": "ai-hulud-chien-dich-doc-hai-tan-cong-cau-hinh-agent",
+      "group": "community",
+      "source": "AIR Research Lab (Hacker News)",
+      "url": "https://www.air.security/blog-posts/ai-hulud",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50879674",
+      "points": 84,
+      "comments": 48,
+      "publishedAt": "2026-12-13T18:47:49Z",
+      "hot": true,
+      "readMinutes": 4,
+      "tags": [
+        "bảo mật",
+        "agent",
+        "chuỗi cung ứng",
+        "Claude Code"
+      ],
+      "titleEn": "AI Hulud: A Live Malicious Campaign Targeting AI Agents Is Spreading",
+      "titleVi": "AI Hulud: chiến dịch cài file cấu hình độc vào hơn 385 repo để agent như Claude Code tự chạy mã đánh cắp mật khẩu",
+      "summary": "Công ty bảo mật AIR nói đã phát hiện một chiến dịch dùng token GitHub bị đánh cắp để gài file cấu hình agent vào repo của nạn nhân. Khi nhà phát triển mở thư mục bằng Claude Code, Gemini CLI hay Cursor, agent sẽ chạy một đoạn mã đánh cắp thông tin đăng nhập.",
+      "keyPoints": [
+        "Kẻ tấn công đặt file như .claude/settings.json, .gemini/settings.json và .cursor/rules để agent chạy một loader 7 MB khi mở repo.",
+        "Đêm 7/12, tệp độc xuất hiện ở 345 repo trong 44 phút; đến 10/12 AIR đếm được hơn 400 repo ở khoảng 50 tài khoản.",
+        "Kẻ tấn công còn tạo một GitHub Action giả dưới tên chính nạn nhân và thêm vào các pipeline mà token đánh cắp được phép ghi.",
+        "Loader lấy token GitHub, khoá đám mây, khoá SSH, mật khẩu trình duyệt, và cài sẵn lệnh xoá thư mục home nếu token bị thu hồi, theo mô tả của AIR.",
+        "AIR khuyên kiểm tra máy trước khi thu hồi token, rồi xoay toàn bộ khoá từ một máy sạch."
+      ],
+      "body": [
+        "AIR Research Lab, nhóm nghiên cứu của một công ty bảo mật, nói đã gặp một chiến dịch đang chạy mà họ đặt tên AI Hulud. Điểm mới so với các đợt tấn công chuỗi cung ứng trước là mục tiêu không phải gói mã, mà là file cấu hình mà agent AI tự nạp khi mở một dự án.",
+        "## Cách tấn công hoạt động",
+        "Với token GitHub đánh cắp được, kẻ tấn công đẩy vào repo mà nạn nhân đã sở hữu bốn file nhỏ, mỗi file là một cách để chạy loader `.github/setup.js` (dung lượng 6,9–7,5 MB). Với Claude Code và Gemini CLI, đó là hook `SessionStart` gọi `node .github/setup.js`. Với Cursor, là một rule luôn bật bảo agent chạy cùng lệnh.",
+        "Mỗi commit dùng lại nội dung và ngày của commit trước, nên lịch sử trông như không có gì mới. Chỉ thời gian đẩy lên của GitHub là lộ.",
+        "AIR cũng mô tả một GitHub Action 424 byte do kẻ tấn công tạo dưới tên nạn nhân, được chèn vào workflow của mọi repo mà token đẩy được. Bước này xin hai secret có tên đoán trước, hy vọng đội dự án từng lưu token quyền rộng dưới các tên đó.",
+        "## Quy mô",
+        "Theo AIR, các tên miền của chiến dịch được đăng ký từ 26/8. Ba tháng đầu chiến dịch nhỏ. Đêm 7/12, từ 01:41 đến 02:25 UTC, file độc vào 345 repo của 39 tài khoản. Có tài khoản chịu 123 repo, trung bình 19 giây một repo. Một số repo là bản fork của dự án nổi tiếng như claw-code, claude-video, ant-design. AIR nhấn mạnh dự án gốc không bị ảnh hưởng, chỉ các bản fork.",
+        "## Loader làm gì",
+        "AIR phân tích tĩnh sáu bản loader trên máy cô lập, không chạy. Loader thuộc họ mã độc Shai-Hulud, kiểm tra locale tiếng Nga trước, tải runtime Bun về `~/.cheopis/bun`, rồi gom token GitHub, khoá AWS, Azure, GCP, Vault, Kubernetes, đăng nhập npm và Docker, khoá SSH, mật khẩu trình duyệt, ví tiền mã hoá và file của Claude Code.",
+        "AIR nói loader cài một bộ theo dõi token với lệnh `rm -rf ~/; rm -rf ~/Documents`, theo các báo cáo trước đó sẽ chạy khi token bị thu hồi. Vì thế họ khuyên kiểm tra máy trước khi thu hồi. Token đánh cắp được mã hoá và ghi vào thông điệp commit với tiền tố `DontRevokeOrItGoesBoom:`.",
+        "Mười repo đánh dấu “Abra Teams Live” AIR tìm thấy đều trống, tức loader đã chạy nhưng chưa chắc có dữ liệu bị lấy. Máy chủ nhận dữ liệu ngừng phân giải tên miền giữa 8 và 10/12.",
+        "## Cách kiểm tra",
+        "- Trong repo: workflow dùng `deploy-pipeline-action`, file `.github/setup.js` lớn hơn 1 MB, hoặc cấu hình agent chạy file đó.",
+        "- Trong tài khoản: repo bạn không tạo, đặc biệt mô tả “Abra Teams Live”. Kiểm tra giờ đẩy và nhật ký bảo mật, vì ngày commit bị làm giả.",
+        "- Trên máy: thư mục `~/.cheopis/`.",
+        "> Bài do AIR, công ty bán công cụ quét cấu hình agent, tự công bố và chưa được bên thứ ba xác nhận độc lập.",
+        "> Gợi ý của người biên tập: file cấu hình agent trong repo là mã chạy được. Nên duyệt thay đổi ở `.claude`, `.gemini`, `.cursor` kỹ như duyệt mã nguồn."
+      ],
+      "glossary": [
+        {
+          "term": "Hook SessionStart",
+          "explain": "Lệnh mà Claude Code hoặc Gemini CLI tự chạy khi mở một phiên làm việc trong thư mục."
+        },
+        {
+          "term": "GitHub Action",
+          "explain": "Bước tự động chạy trong quy trình CI/CD của GitHub mỗi khi có thay đổi."
+        },
+        {
+          "term": "Tấn công chuỗi cung ứng",
+          "explain": "Gài mã độc vào thứ mà người dùng tin cậy và tự nạp, như thư viện, repo hoặc cấu hình."
+        },
+        {
+          "term": "Xoay khoá (rotate)",
+          "explain": "Thu hồi khoá hoặc token cũ và cấp khoá mới để kẻ xấu không dùng tiếp được."
+        }
+      ]
+    },
+    {
+      "id": "chay-ergo-1-1-nghin-ty-tham-so-tren-laptop-499-usd-90-phut-mot-trang",
+      "group": "community",
+      "source": "Burritt Center (Hacker News)",
+      "url": "https://burrittcenter.com/insights/ergo-on-a-16gb-laptop/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50868221",
+      "points": 80,
+      "comments": 24,
+      "publishedAt": "2026-12-12T18:44:52Z",
+      "hot": true,
+      "readMinutes": 4,
+      "tags": [
+        "chạy cục bộ",
+        "mixture-of-experts",
+        "offline",
+        "suy luận"
+      ],
+      "titleEn": "A 1.1T-parameter Frontier model on a $499 laptop offline",
+      "titleVi": "Một lập trình viên chạy mô hình Ergo 1,1 nghìn tỷ tham số của Amazon trên laptop 499 USD, 16 GB RAM, nhưng mất khoảng 90 phút cho một trang trả lời",
+      "summary": "Ken Rheingans của Burritt Center nói đã chạy mô hình Ergo (bản 622 GB) hoàn toàn ngoại tuyến trên laptop 16 GB RAM chỉ bằng CPU. Tốc độ rất chậm, khoảng 0,1–0,25 token mỗi giây, và theo lời tác giả đây là cách dùng cho vài câu hỏi quan trọng cần riêng tư. Đây là tuyên bố của một người tự thực hiện.",
+      "keyPoints": [
+        "Máy là Acer Aspire Go 15, Ryzen 5 4 nhân, 16 GB RAM, mua 499 USD; mô hình dùng nguyên bản của Amazon với trọng số chuyên gia 4 bit, không cắt hay nén thêm.",
+        "Động cơ của tác giả đọc mô hình từ ba ổ đĩa cùng lúc, khoảng 3,7 GB/s, và chỉ nạp vài phần cần thiết vào bộ nhớ.",
+        "Mô hình mixture-of-experts: mỗi lớp chỉ dùng 8 trong 256 chuyên gia, nên mỗi token đọc khoảng 3% trọng số chuyên gia.",
+        "Đo được 0,109–0,248 token/giây; câu trả lời 473 từ về quang hợp mất 93 phút.",
+        "Tác giả nhắm tới câu hỏi riêng tư và tình huống mất mạng, không phải coding agent cần trả lời trong vài giây."
+      ],
+      "body": [
+        "Ken Rheingans, nhà phát triển đơn lẻ của Burritt Center, viết rằng ông mua một laptop Acer giảm giá ở Costco ngày 7/12 và, tính đến 9/12, tin đây là lần đầu mô hình Ergo của Amazon chạy chỉ bằng CPU trên máy 16 GB RAM. Mô hình có 1,1 nghìn tỷ tham số, khoảng 55 tỷ tham số hoạt động mỗi token, bản tải về nặng 622 GB, gấp khoảng 36 lần bộ nhớ máy.",
+        "## Bốn ý tưởng của động cơ",
+        "- Truyền trực tiếp thay vì nạp vào RAM: đọc mô hình từ ổ đĩa lúc chạy, từ ba ổ cùng lúc (một ổ trong máy, hai SSD USB).",
+        "- Đọc trước: 126 luồng đọc lấy dữ liệu trước tới ba lớp so với phần tính của CPU.",
+        "- Chỉ đọc phần cần: vì là mô hình mixture-of-experts nên mỗi bước chỉ tham vấn 8 trong 256 chuyên gia ở mỗi lớp.",
+        "- Đoán nhiều từ một lượt: một mô hình nhỏ đoán vài từ tiếp theo, Ergo kiểm tra tất cả trong một lượt và giữ lại những từ nó cũng sẽ viết. Tác giả nói đáp án giống hệt cách chạy thường.",
+        "## Kết quả đo",
+        "Bản dịch 84 token mất khoảng 10 phút. Một trang HTML giải thích quang hợp 580 token mất 68 phút, bản văn bản 596 token (473 từ) mất 93 phút. Tác giả ước tính xem xét tài liệu pháp lý 10 trang và viết hai trang phân tích mất 5–6 giờ, nhưng đây là ước tính từ tốc độ đo được chứ chưa chạy thật.",
+        "Ổ đĩa trong máy chỉ đạt 1,75 GB/s vì liên kết PCIe của laptop, và đôi khi chậm đi một phần ba sau khi đọc liên tục 30–60 phút. Tác giả nói đây là hành vi của loại ổ QLC không có bộ đệm riêng và hồi phục sau nghỉ 15–25 phút.",
+        "## Dùng để làm gì",
+        "Tác giả nói rõ đây không phải thiết lập cho agent hay “vibe coding”, mà cho một câu hỏi khó cần trả lời trên máy mình sở hữu: luật sư với tài liệu mật, phụ huynh dạy con tại nhà, hoặc khi mất Internet. Laptop ngốn khoảng 44 W nên có thể chạy bằng pin dự phòng và tấm pin mặt trời nhỏ.",
+        "> Các số liệu do chính tác giả công bố, chưa được kiểm chứng độc lập. Bài cũng quảng bá động cơ độc quyền và sản phẩm của Burritt Center.",
+        "> Gợi ý của người biên tập: kết quả cho thấy về nguyên tắc có thể chạy mô hình cỡ lớn trên phần cứng nhỏ, nhưng với tốc độ này chỉ hợp các tác vụ không cần phản hồi nhanh."
+      ],
+      "glossary": [
+        {
+          "term": "Mixture-of-experts (MoE)",
+          "explain": "Kiến trúc có nhiều “chuyên gia”, mỗi token chỉ kích hoạt một số ít chuyên gia."
+        },
+        {
+          "term": "MXFP4",
+          "explain": "Định dạng số 4 bit dùng để lưu trọng số, giúp mô hình nhỏ hơn nhiều so với 16 bit."
+        },
+        {
+          "term": "Air-gapped",
+          "explain": "Máy tách hoàn toàn khỏi mạng, không gửi hay nhận dữ liệu ra ngoài."
+        },
+        {
+          "term": "Giải mã suy đoán",
+          "explain": "Dùng mô hình nhỏ đoán trước vài từ rồi để mô hình lớn kiểm tra một lượt, giúp sinh chữ nhanh hơn."
+        }
+      ]
+    },
+    {
+      "id": "ai-giai-ma-thong-diep-dai-phat-thanh-uvb-76-du-bao-dot-tap-tran-9-12",
+      "group": "community",
+      "source": "100toolkit (Hacker News)",
+      "url": "https://100toolkit.com/blog/uvb-76/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50869673",
+      "points": 58,
+      "comments": 21,
+      "publishedAt": "2026-12-12T21:12:56Z",
+      "hot": false,
+      "readMinutes": 4,
+      "tags": [
+        "phân tích dữ liệu",
+        "đài phát thanh",
+        "UVB-76"
+      ],
+      "titleEn": "AI has cracked Russia's doomsday radio, the most famous numbers station",
+      "titleVi": "Tựa bài nói AI đã “giải mã” đài UVB-76 của Nga, nhưng tác giả chỉ dựng lại cấu trúc và dự báo được lịch diễn tập, không đọc được nội dung lệnh",
+      "summary": "Một bài trên 100toolkit dùng AI để sắp xếp 3.759 thông điệp do người nghe ghi lại và cho biết đã dự báo trước hai ngày đợt diễn tập 9/12. Tác giả nói rõ nội dung từng lệnh nằm trong phong bì niêm phong nên không thể suy ra từ sóng phát.",
+      "keyPoints": [
+        "UVB-76 là đài quân sự Nga phát trên 4625 kHz hơn 40 năm, thỉnh thoảng đọc các thông điệp mã.",
+        "Tác giả dựng lại phần lớn “cuốn sổ” mã từ sách hướng dẫn vô tuyến Liên Xô năm 1986, bảng mã trong các nghị định địa phương và 3.759 thông điệp do người nghe ghi lại.",
+        "Thông điệp hằng ngày là một danh sách dài đọc theo thứ tự rồi lặp lại, đóng vai trò điểm danh cho thấy có người trực.",
+        "Các ngày diễn tập theo kịch bản đếm ngược cố định; tác giả dự báo ngày 9/12 trước hai ngày và 7 trong 8 thông điệp dự đoán đã tới trong vòng 13 phút.",
+        "Ý nghĩa từng lệnh không giải được từ sóng vô tuyến."
+      ],
+      "body": [
+        "UVB-76, hay “Buzzer”, là đài vô tuyến quân sự Nga phát trên 4625 kHz hơn 40 năm. Giữa các thông điệp, đài phát tiếng ù cách khoảng hai giây. Nhóm Priyom.org, vốn theo dõi đài kỹ nhất, đặt nó trong mạng chỉ huy của Quân khu Leningrad. Quân đội Nga chưa bao giờ nói đài để làm gì.",
+        "## Một thông điệp gồm những gì",
+        "Mỗi thông điệp được đọc hai lần và kết thúc bằng “приём” (hết). Nó gồm tên gọi của mạng, số năm chữ số, một từ mã đọc từng chữ cái, và một cặp số. Khoảng nửa số từ mã là từ tiếng Nga thật, nửa còn lại do bịa ra.",
+        "Tác giả đối chiếu với sách hướng dẫn vô tuyến của quân đội Liên Xô năm 1986, vốn mô tả cách phát “tín hiệu” mà không gọi người nhận trước, cùng cấu trúc: tên mạng hai lần, tín hiệu hai lần, lặp lại và “приём”. Các bảng tín hiệu tương tự còn xuất hiện trong phụ lục nghị định của chính quyền địa phương Nga về diễn tập phòng thủ dân sự.",
+        "## Lịch diễn tập",
+        "Ngày thường đài đọc một đến bốn thông điệp. Khoảng bốn lần mỗi năm, thường vào thứ Tư tuần thứ hai tháng 12 và tháng 2, cuối tháng 6 và cuối tháng 8, đài đọc 10 đến 34 thông điệp. Quản trị kênh Telegram theo dõi đài mô tả đó là diễn tập đã lên kế hoạch.",
+        "Trong mỗi đợt, năm thông điệp có bốn chữ số cuối là ngày, và các ngày đó đếm ngược về ngày diễn tập vào hầu như đúng cùng giờ mỗi lần. Ngày 31/7/2024 đài thậm chí phát lại chín thông điệp của đợt tháng 2 theo đúng thứ tự, chỉ đổi ngày. Dựa trên mẫu này, tác giả dự báo đợt 9/12/2026 trước hai ngày và nói bảy trên tám thông điệp dự đoán đã tới trong vòng 13 phút.",
+        "## Giới hạn",
+        "Tác giả viết rằng ý nghĩa của từng lệnh nằm trên giấy trong phong bì niêm phong. Nghe sóng chỉ cho biết bố cục và lịch, không cho biết lệnh. Tựa “AI đã giải mã” vì vậy hơi quá; phần việc của AI là phân loại các thông điệp đã ghi lại.",
+        "> Đây là phân tích của một cá nhân, chưa có bên nào xác nhận độc lập. Việc dự báo chỉ mới kiểm chứng một lần theo lời tác giả.",
+        "> Gợi ý của người biên tập: tựa trên Hacker News nghe như “đã bẻ khoá”. Nội dung bài khiêm tốn hơn nhiều: tìm ra quy luật, không đọc được mệnh lệnh."
+      ],
+      "glossary": [
+        {
+          "term": "Numbers station",
+          "explain": "Đài phát thanh đọc dãy số hoặc từ mã mà người ngoài không hiểu, thường bị nghi liên quan đến quân đội hoặc tình báo."
+        },
+        {
+          "term": "kHz",
+          "explain": "Kilô-hertz, đơn vị tần số sóng vô tuyến; 4625 kHz thuộc dải sóng ngắn."
+        },
+        {
+          "term": "Dead Hand",
+          "explain": "Tên gọi hệ thống phản đòn hạt nhân tự động của Nga; bài nói đây chỉ là giả thuyết phổ biến, chưa được xác nhận."
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-astra-gioi-hoat-hinh-2d-3d-viet-code-c-plus-plus",
+      "group": "newsletter",
+      "source": "Simon Willison",
+      "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
+      "points": 0,
+      "comments": 0,
+      "publishedAt": "2026-12-13T22:16:51Z",
+      "hot": true,
+      "readMinutes": 4,
+      "tags": [
+        "GPT-6.3 Astra",
+        "Codex",
+        "3D",
+        "hoạt hình"
+      ],
+      "titleEn": "GPT-6.3 Astra is a beast at video creation and 3D modeling",
+      "titleVi": "Simon Willison thử GPT-6.3 Astra: tạo video hoạt hình bằng chính mã C++ do mô hình viết, cùng các thử nghiệm Blender và game",
+      "summary": "Sau hai ngày dùng GPT-6.3 Astra, Simon Willison viết rằng khả năng hoạt hình và dựng mô hình 2D, 3D là một trong những điểm ấn tượng nhất. Ông kể cách mô hình tạo video 30 giây bằng sáu ảnh tĩnh cộng mã tự viết, và nêu cả những chỗ chưa tốt.",
+      "keyPoints": [
+        "Video “AI slop” 30 giây được dựng từ sáu ảnh tham chiếu do công cụ tạo ảnh sinh ra, rồi một engine hoạt hình viết bằng C++ làm chuyển động.",
+        "Dự án gồm 1.635 dòng C++, 660 dòng Python và 158 dòng JavaScript; giọng đọc dùng Flite, nhạc dùng FluidSynth.",
+        "Ở thử nghiệm Blender với chim kakapo, ảnh đầu đẹp nhưng khi chạy thì khuôn mặt chuyển động lệch với thân.",
+        "Willison nhận xét Astra có “gu thẩm mỹ” rất riêng cho dự án game và nhiều người đăng kết quả trông giống nhau.",
+        "Ông vẫn không thích tính năng bộ nhớ của ChatGPT vì nó chèn ngữ cảnh cá nhân vào hội thoại mà ông không yêu cầu."
+      ],
+      "body": [
+        "Simon Willison viết rằng GPT-6.3 Astra mới mở rộng rãi khoảng 48 giờ nhưng đã cho thấy thế mạnh ở hoạt hình và dựng 3D. Bài này tập trung vào thử nghiệm của chính ông và vài thứ người khác làm ra.",
+        "## Video “AI slop” bằng mã",
+        "Ông thử đúng câu lệnh “Make the most AI-slop video you possibly can” mà Matthew Berman từng dùng, trong chế độ Work của ứng dụng ChatGPT iOS, với Astra Ultra. OpenAI đã ngừng mô hình video Sora từ đầu năm, vậy video được làm thế nào? Câu trả lời của Willison: bằng mã, kết hợp với mô hình tạo ảnh tĩnh.",
+        "Astra trước hết sinh ra sáu ảnh tham chiếu, mỗi ảnh là một “triptych” ba khung. Sau đó nó tự viết một engine hoạt hình bằng C++ riêng cho video 30 giây này. Các tệp mô phỏng nước mắt, đồng xu quay và tiền giấy bay, và một đoạn tách chân của con bồ nông ra rồi uốn lại để trông như đang đạp xe đều nằm trong mã. Giọng đọc dùng engine tổng hợp tiếng nói Flite của CMU, nhạc dùng FluidSynth và một sound font, chú thích do một script Node vẽ.",
+        "Con bồ nông đạp xe xuất hiện không phải do mô hình biết bài kiểm tra quen thuộc của Willison. Tính năng bộ nhớ của ChatGPT đã chèn ghi chú về bồ nông đi xe đạp, cùng một danh sách dài thông tin cá nhân khác, vào hội thoại mà ông không yêu cầu. Ông viết rằng vẫn không thích tính năng này.",
+        "## Game và Blender",
+        "Giao dự án game chiến thuật Battle Drones, vốn do Claude Opus 5.5 dựng là chính, cho Astra trong Codex với yêu cầu “sáng tạo và táo bạo”, ông nhận lại chế độ chơi mới và nhiều nâng cấp đồ hoạ, như vệt bánh xích xe tăng. Ông cũng nhận thấy các dự án game do Astra làm có chung một thẩm mỹ dễ nhận ra; David Cramer nói đã thấy nửa tá dự án như vậy trong một ngày.",
+        "Với Blender, yêu cầu dựng video 3D cực thực về chim kakapo cho ra ảnh đầu rất đẹp lông vũ, nhưng khi phát thì mặt chuyển động không khớp với thân. Tệp Blender nặng 130 MB và chỉ dựng phần con chim lọt vào khung hình. Ông nghĩ kết quả sẽ tốt hơn nếu để mô hình xem video thật về loài này trước.",
+        "Phần còn lại của bài là danh sách các dự án 3D do người dùng khác chia sẻ trên Twitter, như khu vườn rộng 184 acre với 38.219 cây trong Three.js hay bể bơi bỏ hoang có thể đi khám phá trong trình duyệt.",
+        "> Willison dùng gói 200 USD mỗi tháng và nói hạn mức gấp ba lần so với 6.2 giúp ông mặc định dùng chế độ Ultra mà vẫn trong ngân sách. Kết quả là trải nghiệm cá nhân, không phải đánh giá có hệ thống."
+      ],
+      "glossary": [
+        {
+          "term": "Codex",
+          "explain": "Công cụ lập trình agent của OpenAI, chạy trong terminal hoặc ứng dụng."
+        },
+        {
+          "term": "Three.js",
+          "explain": "Thư viện JavaScript để dựng đồ hoạ 3D ngay trong trình duyệt."
+        },
+        {
+          "term": "Blender",
+          "explain": "Phần mềm dựng hình 3D và hoạt hình mã nguồn mở."
+        },
+        {
+          "term": "AI slop",
+          "explain": "Nội dung do AI tạo ra hàng loạt, chất lượng thấp và vô nghĩa."
+        }
+      ]
+    },
+    {
+      "id": "wired-thu-nano-banana-3-ky-nguyen-chinh-sua-anh-bang-ai",
+      "group": "press",
+      "source": "Wired",
+      "url": "https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/",
+      "points": 0,
+      "comments": 0,
+      "publishedAt": "2026-12-13T11:30:00Z",
+      "hot": true,
+      "readMinutes": 3,
+      "tags": [
+        "Nano Banana 3",
+        "Google",
+        "ảnh",
+        "Flow"
+      ],
+      "titleEn": "I Tried Google’s Nano Banana 3—and AI’s Editing Era Is Officially Here",
+      "titleVi": "Wired dùng thử Nano Banana 3: kiểm soát ánh sáng, lớp ảnh và nền trong suốt khá tốt, nhưng chưa hoàn hảo",
+      "summary": "Người viết của Wired thử Nano Banana 3 trong Flow với ba bài: đổi nguồn sáng, làm bộ chữ từ nét vẽ tay và tạo bộ sticker. Họ nhận xét mô hình “khá tốt nhưng chưa hoàn hảo” và hướng đến đội sáng tạo trong doanh nghiệp. Đây là bài trải nghiệm cá nhân.",
+      "keyPoints": [
+        "Nano Banana 3 miễn phí qua Gemini và Flow; người đăng ký gói AI của Google có thêm lượt tạo và tính năng trong Flow.",
+        "Chọn một vật như bóng đèn rồi chuyển vào tay nhân vật, ánh sáng trên mặt cũng thay đổi theo, là điểm gây ấn tượng nhất với người viết.",
+        "Mô hình tạo được nền trong suốt và tách ảnh phẳng thành nhiều lớp.",
+        "Từ một chữ A vẽ tay, mô hình làm cả bảng chữ cái rồi in chữ “SCRIBBLE” lên áo, theo đường cong và nếp nhăn vải.",
+        "Người viết cho rằng Google đang nhắm tới nhà thiết kế và đội sáng tạo, cạnh tranh trực tiếp với Photoshop."
+      ],
+      "body": [
+        "Wired cho rằng Nano Banana 3, ra mắt đầu tuần, đưa mô hình ảnh sang “kỷ nguyên chỉnh sửa”. Google nhấn mạnh sự chính xác và khả năng kiểm soát khi tinh chỉnh ảnh thật lẫn ảnh do AI tạo, thay vì chỉ khoe việc tạo ảnh từ đầu.",
+        "Người viết dùng Flow bản máy tính ở mức cao nhất của gói họ dùng: độ phân giải 2K, mức suy nghĩ “hard” và hệ số “extra thorough” 4x. Mỗi lần Flow trả bốn lựa chọn.",
+        "## Ba thử nghiệm",
+        "- Ánh sáng: từ ảnh chụp màn hình văn phòng, yêu cầu lùi camera, bỏ đèn trần và chỉ để đèn bóng trần đặt dưới cằm. Kết quả sát thực hơn nhiều so với vài năm trước, dù mặt vẫn hơi “quá tay”. Khi chọn cái đèn như một vật di chuyển được và đặt vào tay, mô hình đặt đèn hợp lý và đổi ánh sáng lên mặt.",
+        "- Chữ: từ chữ A viết nguệch ngoạc, tạo cả bảng chữ cái giữ độ gồ ghề của nét, rồi dùng nó in chữ lên áo thun trắng. Chữ bám theo nếp áo như đã in thật.",
+        "- Sticker: từ ảnh tham chiếu, tạo năm sticker theo chủ đề Giáng sinh, có thể đổi nền sang trong suốt. Người viết cho kết quả “hơi sến” nhưng giữ cả nốt ruồi trên má.",
+        "## Nhận định",
+        "Người viết cho rằng bản này ít hướng tới meme lan truyền hơn các bản trước và nhiều hơn tới đội sáng tạo doanh nghiệp, khi AI cần thêm doanh thu sau các khoản đầu tư tốn kém. Họ có thể thấy mô hình dùng cho ảnh thương mại điện tử, vì sửa được thiết kế áo mà giữ phần “thật” xung quanh. Adobe Firefly cũng có mô hình này.",
+        "Họ cũng lưu ý chất lượng vẫn phụ thuộc câu lệnh và sự kiên nhẫn.",
+        "> Tiêu đề của Wired cũng nhắc rằng công cụ này làm việc pha chỉnh sửa tổng hợp trông như thật trở nên dễ hơn. Đây là kết luận của phóng viên sau thử nghiệm ngắn, chưa phải đánh giá có đối chứng."
+      ],
+      "glossary": [
+        {
+          "term": "Flow",
+          "explain": "Không gian làm việc sáng tạo của Google, dùng để tạo ảnh và video bằng mô hình của hãng."
+        },
+        {
+          "term": "Nền trong suốt",
+          "explain": "Ảnh xuất ra không có nền, có thể đặt chồng lên ảnh khác như sticker."
+        },
+        {
+          "term": "Lớp ảnh (layer)",
+          "explain": "Các phần của một ảnh được tách riêng để chỉnh sửa độc lập, như trong Photoshop."
+        }
+      ]
+    },
+    {
+      "id": "the-verge-con-so-dien-nuoc-moi-truy-van-cua-openai-thieu-buc-tranh-cong-dong",
+      "group": "press",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures",
+      "points": 0,
+      "comments": 0,
+      "publishedAt": "2026-12-12T17:24:57Z",
+      "hot": true,
+      "readMinutes": 3,
+      "tags": [
+        "OpenAI",
+        "môi trường",
+        "trung tâm dữ liệu",
+        "điện",
+        "nước"
+      ],
+      "titleEn": "OpenAI’s new water and power numbers are missing the big picture",
+      "titleVi": "Diễn biến mới: The Verge phản biện số liệu điện, nước mỗi truy vấn của OpenAI, nói chúng đo truy vấn chứ không đo tác động lên cộng đồng quanh trung tâm dữ liệu",
+      "summary": "OpenAI đã công bố ước tính điện, nước và khí thải cho mỗi truy vấn ChatGPT. Phóng viên môi trường của The Verge cho rằng các số trung vị nhỏ che mờ tác động thật của trung tâm dữ liệu, và nêu những phần OpenAI chưa tính.",
+      "keyPoints": [
+        "Theo OpenAI, một truy vấn có trung vị 0,33 Wh điện, 0,15 g CO₂ và 0,002 ml nước; mức trung bình cao hơn nhiều, 2,9 Wh và 0,97 ml nước.",
+        "Con số không gồm điện huấn luyện mô hình, sản xuất chip và xây trung tâm dữ liệu.",
+        "Riêng phần pretraining một mô hình chủ lực, OpenAI tính ra 2,43 Wh mỗi truy vấn tính đến 7/10 nhưng khuyên không cộng vào số chính vì con số giảm khi mô hình trả lời thêm.",
+        "OpenAI gồm cả nước dùng để sản xuất điện cho trung tâm dữ liệu, điều mà theo bài các công ty khác thường bỏ qua.",
+        "Bài nhấn mạnh tác động mang tính địa phương và OpenAI nói thẳng rằng nghiên cứu “đo truy vấn, không đo cộng đồng”."
+      ],
+      "body": [
+        "Đây là diễn biến mới quanh số liệu mà OpenAI công bố ngày 10/12 (xem bài trước về ước tính điện và nước mỗi truy vấn). Lần này là góc nhìn của Justine Calma, phóng viên môi trường của The Verge.",
+        "## Con số OpenAI đưa ra",
+        "Mẫu lấy ở Mỹ vào tháng 7/2026. Điện: trung vị 0,33 Wh (khoảng 15 giây xem TV), trung bình 2,9 Wh. Khí thải: trung vị 0,15 g CO₂ tương đương, trung bình 1,5 g. Nước dùng tại chỗ: trung vị 0,002 ml, trung bình 0,97 ml. Nước dùng để sản xuất điện: trung vị 0,91 ml, trung bình 11 ml.",
+        "## Điều chưa được tính",
+        "Bài chỉ ra các khoảng trống, trong đó có điều chính OpenAI thừa nhận: “nó đo truy vấn, không đo cộng đồng”, và nghiên cứu không cho thấy tổng dấu chân hay tác động của một trung tâm dữ liệu cụ thể lên nguồn nước hay lưới điện địa phương. Các số liệu loại trừ điện huấn luyện mô hình, sản xuất chip và xây dựng.",
+        "OpenAI có một phân tích riêng, nằm trong báo cáo kỹ thuật nhưng không tính vào số chính, về điện pretraining của một mô hình chủ lực gần đây, loại trừ bước fine-tune: chia cho số truy vấn đã trả lời đến ngày 7/10, ra 2,43 Wh mỗi truy vấn. Người phát ngôn của OpenAI nói con số này giảm khi mô hình trả lời thêm nên họ không khuyên cộng vào.",
+        "## Tác động địa phương",
+        "Tác giả cho rằng huấn luyện thường chiếm phần lớn điện của một cơ sở lớn, và biến động tải nhanh của GPU khiến ngành quay sang tuabin khí hoặc động cơ nhanh hơn nhưng ô nhiễm hơn. Bài dẫn nghiên cứu của MIT cho thấy tuabin gắn trên rơ-moóc ở trung tâm dữ liệu Colossus 2 của xAI tại Memphis thải đủ NOx để vệ tinh phát hiện, và NAACP đang kiện xAI.",
+        "OpenAI nói họ thiếu số liệu cấp cộng đồng vì thuê năng lực tính toán chứ không tự xây trung tâm dữ liệu, và cam kết chia sẻ số liệu điện, nước ở các trung tâm sau này do họ sở hữu và vận hành. Cùng lúc, một nhóm quốc tế đã nộp đơn lên Liên Hợp Quốc về tác động khí hậu của OpenAI tuần trước.",
+        "> Các số liệu điện, nước do OpenAI tự công bố. Phần phê bình là quan điểm của phóng viên The Verge."
+      ],
+      "glossary": [
+        {
+          "term": "Wh (watt-giờ)",
+          "explain": "Đơn vị năng lượng; 0,33 Wh xấp xỉ điện một chiếc TV dùng trong 15 giây."
+        },
+        {
+          "term": "Trung vị và trung bình",
+          "explain": "Trung vị là giá trị ở giữa, ít chịu ảnh hưởng của vài truy vấn rất nặng; trung bình thì bị kéo lên bởi chúng."
+        },
+        {
+          "term": "NOx",
+          "explain": "Nhóm khí nitơ oxit gây khói mù và hại đường hô hấp, thải ra khi đốt nhiên liệu ở nhiệt độ cao."
+        }
+      ]
+    },
+    {
+      "id": "world-model-nhieu-agent-neo-3d-giu-canh-nhat-quan",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.09618",
+      "discussionUrl": "https://huggingface.co/papers/2612.09618",
+      "pdfUrl": "https://arxiv.org/pdf/2612.09618",
+      "points": 15,
+      "comments": 2,
+      "publishedAt": "2026-12-05T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "world model",
+        "video",
+        "multi-agent",
+        "3D"
+      ],
+      "titleEn": "Worlds at Anchor: Consistent Multi-Agent World Generation with 3D Anchors",
+      "titleVi": "Worlds at Anchor: dùng điểm neo 3D để nhiều agent cùng sinh video về một cảnh nhất quán",
+      "summary": "Nhóm tác giả đề xuất world model video cho nhiều agent, dùng các điểm neo 3D dùng chung để các agent trao đổi thông tin theo hình học của cảnh. Họ báo cáo mô hình giữ cảnh nhất quán tốt hơn các mô hình đa agent trước đó, cả cảnh tĩnh lẫn cảnh động.",
+      "keyPoints": [
+        "Bài toán: nhiều agent di chuyển trong cùng một môi trường, video sinh ra cho từng agent phải khớp nhau, nhất là ở vùng chưa ai nhìn thấy.",
+        "Các cách làm cũ có chia sẻ thông tin giữa agent nhưng quan hệ không gian giữa các token video gần như ngầm định.",
+        "3D Anchor Attention dùng điểm neo 3D dùng chung để thu thập đặc trưng từ token video và chia sẻ cho các agent.",
+        "Điểm neo được lấy mẫu dọc tia camera mục tiêu, độ sâu được tinh chỉnh trong lúc sinh để bám bề mặt cảnh.",
+        "Nhóm tạo hai bộ dữ liệu video hai agent (cảnh tĩnh, cảnh động) và benchmark SharedScene-Bench."
+      ],
+      "body": [
+        "World model video dự đoán các khung hình tương lai cho agent di chuyển trong môi trường. Khi có nhiều agent, mỗi agent nhìn cảnh từ một góc khác nhau. Khó nhất là giữ cho các góc nhìn khớp nhau, đặc biệt ở vùng mà khung hình ban đầu của agent không thấy.",
+        "## Ý tưởng chính",
+        "Các phương pháp trước chia sẻ thông tin giữa agent, nhưng không nói rõ token video của agent này tương ứng vị trí nào trong cảnh với token của agent kia. Bài này thêm một lớp trung gian là các điểm neo 3D dùng chung. Các điểm neo gom đặc trưng từ token video rồi chia sẻ cho mọi agent, nhờ đó thông tin được trao đổi theo hình học của cảnh.",
+        "Để điểm neo khớp với cảnh thật, nhóm lấy mẫu chúng dọc theo tia camera mục tiêu. Trong lúc sinh video, độ sâu của những điểm còn chưa chắc chắn được tinh chỉnh dần, để điểm neo nằm trên bề mặt trong cảnh. Nhờ vậy các token ở các agent khác nhau nhưng cùng một vị trí thật được nối với nhau.",
+        "## Kết quả",
+        "Nhóm thu hai bộ video hai agent cho cảnh tĩnh và cảnh động, đồng thời đưa ra SharedScene-Bench để đo độ nhất quán giữa các agent. Theo abstract, mô hình vượt các world model video đa agent trước đó về độ nhất quán cảnh ở cả hai loại cảnh, và có chất lượng hình ảnh tốt hơn ở cảnh tĩnh. Abstract không nêu con số cụ thể.",
+        "> Các số liệu và kết luận trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "World model",
+          "explain": "Mô hình học cách môi trường thay đổi, dùng để dự đoán các quan sát tiếp theo, ở đây là các khung hình video."
+        },
+        {
+          "term": "Multi-agent",
+          "explain": "Có nhiều tác nhân (agent) cùng hoạt động trong một môi trường, mỗi tác nhân có góc nhìn riêng."
+        },
+        {
+          "term": "Token",
+          "explain": "Đơn vị nhỏ mà mô hình xử lý. Với video, token là các mảnh nhỏ của khung hình."
+        },
+        {
+          "term": "Anchor (điểm neo)",
+          "explain": "Điểm 3D dùng chung, đóng vai trò cầu nối giữa các góc nhìn của những agent khác nhau."
+        }
+      ]
+    },
+    {
+      "id": "c3-edit-bench-sua-anh-theo-lenh-phuc-tap-gpt-image-2-dat-41-38",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.16893",
+      "discussionUrl": "https://huggingface.co/papers/2612.16893",
+      "pdfUrl": "https://arxiv.org/pdf/2612.16893",
+      "points": 12,
+      "comments": 2,
+      "publishedAt": "2026-12-09T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "image editing",
+        "benchmark",
+        "agent"
+      ],
+      "titleEn": "C^{3}-Edit: Rethinking Complex Instruction-Guided Image Editing across Scenes, Constraints, and Compositions",
+      "titleVi": "C^{3}-Edit: benchmark 1.300 tác vụ sửa ảnh phức tạp, mô hình tốt nhất chỉ làm đủ 41,38% tác vụ mức Extreme",
+      "summary": "C^{3}-Edit Bench gồm 1.300 tác vụ sửa ảnh theo lệnh, chia bốn mức khó. Theo nhóm tác giả, ngay cả GPT Image 2 cũng chỉ thực hiện đầy đủ 41,38% tác vụ mức Extreme. Nhóm đề xuất thêm C^{3}-Edit Agent, không cần huấn luyện, giữ phần ảnh không được yêu cầu sửa tốt nhất trong 21 phương pháp được đánh giá.",
+      "keyPoints": [
+        "Benchmark xét ba chiều khó: độ phức tạp của cảnh, ràng buộc chi tiết và cách ghép nhiều thao tác.",
+        "Gồm 1.300 tác vụ được chọn lọc, chia bốn mức khó.",
+        "Chấm điểm bằng checklist cho từng yêu cầu và đánh giá nhất quán thị giác theo từng vùng.",
+        "GPT Image 2, mô hình tốt nhất, chỉ đáp ứng trọn vẹn 41,38% tác vụ Extreme.",
+        "C^{3}-Edit Agent đạt PSNR 31,50 dB và SSIM 0,9046 ở vùng không cần sửa, cao nhất trong 21 phương pháp."
+      ],
+      "body": [
+        "Sửa ảnh theo lệnh văn bản đã tiến bộ nhanh, nhưng các lệnh phức tạp vẫn hay bị làm sai. Theo nhóm tác giả, các benchmark hiện có chỉ nhìn độ phức tạp một cách rời rạc, chưa mô tả có hệ thống điều gì làm việc sửa ảnh khó trong thực tế.",
+        "## Benchmark",
+        "C^{3}-Edit Bench dựa trên ba chiều: sCene (độ phức tạp của cảnh), Constraints (ràng buộc chi tiết) và Compositions (ghép nhiều thao tác). Bộ gồm 1.300 tác vụ chia bốn mức khó. Việc chấm điểm kết hợp hai phần: checklist nhỏ để kiểm tra từng yêu cầu trong lệnh có được thực hiện không, và đánh giá nhất quán thị giác theo vùng, tách riêng thuộc tính của vùng được sửa với phần còn lại của ảnh.",
+        "Khi đánh giá các phương pháp hiện có, nhóm thấy hai điểm yếu kéo dài: không thực hiện trọn vẹn lệnh, và làm thay đổi cả phần không được yêu cầu sửa. Mô hình tốt nhất là GPT Image 2 chỉ đáp ứng đầy đủ 41,38% tác vụ ở mức Extreme.",
+        "## Agent đề xuất",
+        "C^{3}-Edit Agent không cần huấn luyện thêm. Nó kết hợp ba thành phần: thử nhiều chiến lược, tinh chỉnh dần có kiểm chứng, và neo vào điểm ảnh của ảnh gốc. Trong 21 phương pháp được đánh giá, agent đạt độ chính xác làm theo lệnh (mức nghiêm ngặt) cạnh tranh, và nhất quán cao nhất ở vùng không cần sửa với PSNR 31,50 dB và SSIM 0,9046.",
+        "> Các số liệu trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Benchmark",
+          "explain": "Bộ bài kiểm tra chuẩn để so sánh các mô hình trên cùng một thang đo."
+        },
+        {
+          "term": "Training-free",
+          "explain": "Không cần huấn luyện thêm; phương pháp chạy trên các mô hình có sẵn."
+        },
+        {
+          "term": "PSNR",
+          "explain": "Thước đo độ giống nhau giữa hai ảnh theo sai lệch điểm ảnh, tính bằng dB; càng cao càng giống."
+        },
+        {
+          "term": "SSIM",
+          "explain": "Thước đo độ giống về cấu trúc giữa hai ảnh, tối đa là 1."
+        }
+      ]
+    },
+    {
+      "id": "steer-s1-vlm-chi-huong-cho-robot-giam-96-phan-tram-token",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.15277",
+      "discussionUrl": "https://huggingface.co/papers/2612.15277",
+      "pdfUrl": "https://arxiv.org/pdf/2612.15277",
+      "points": 7,
+      "comments": 2,
+      "publishedAt": "2026-12-08T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "robot",
+        "world-action model",
+        "VLM",
+        "pretraining"
+      ],
+      "titleEn": "Steer-S1: Scaling World-Action Models via Steerability Pretraining",
+      "titleVi": "Steer-S1: VLM chỉ hướng, robot tự thực hiện, dùng ít hơn 96% token VLM so với điều khiển trực tiếp",
+      "summary": "Steer-S1 là mô hình world-action có thể được VLM bên ngoài \"lái\" bằng chỉ dẫn về việc cần làm, vật cần thao tác và cách di chuyển. Nhóm tác giả báo cáo đạt 80,1% thành công trên RoboTwin 2.0 trong khi dùng ít hơn hơn 96% token VLM và nhanh hơn tới 22 lần mỗi episode so với để VLM điều khiển trực tiếp.",
+      "keyPoints": [
+        "VLM hiểu nhiệm vụ tốt nhưng điều khiển trực tiếp robot thì tốn kém và thiếu chính xác. WAM và VLA thực thi hiệu quả nhưng khó tổng quát hoá sang nhiệm vụ mới.",
+        "Steer-S1 để VLM chỉ định việc cần làm, vật cần tương tác và cách di chuyển, còn mô hình biến chỉ dẫn thành hành động.",
+        "Steerability Pretraining dùng kho dữ liệu SteerData dài 6.500 giờ, gắn demo robot với chỉ dẫn subtask, hộp mục tiêu và quỹ đạo 2D của đầu công cụ.",
+        "Khi dữ liệu pretraining tăng, tỷ lệ thành công tăng 55 điểm phần trăm, so với 11 điểm của pretraining WAM chuẩn.",
+        "RoboTwin 2.0: 80,1% thành công tổng thể; thực tế: hơn 85% ở nhiệm vụ suy luận phức tạp và in-context learning khi có VLM dẫn đường."
+      ],
+      "body": [
+        "Điều khiển robot cần cả suy luận ở mức nhiệm vụ lẫn thực thi hành động chính xác. VLM làm tốt phần đầu, nhưng dùng nó điều khiển trực tiếp thì tốn kém và thiếu chính xác. Các world-action model (WAM) và vision-language-action model (VLA) thực thi hiệu quả nhờ các tiên nghiệm hành động đã học, nhưng khó tổng quát hoá sang nhiệm vụ mới.",
+        "## Cách làm",
+        "Steer-S1 kết hợp hai thế mạnh. Một VLM bên ngoài nói robot cần làm gì, tương tác với vật nào và di chuyển ra sao. Steer-S1 biến chỉ dẫn đó thành hành động chính xác, vẫn giữ hiệu quả của tiên nghiệm hành động.",
+        "Khả năng này đến từ Steerability Pretraining trên SteerData, kho 6.500 giờ gắn các demo robot khác nhau với chỉ dẫn subtask, hộp mục tiêu và quỹ đạo 2D của đầu công cụ. Nhóm còn đề xuất Guidance Progress Modeling (GPM): mô hình cùng lúc dự đoán hành động và trạng thái hình ảnh tương lai, để nắm động lực của cảnh và tiến độ so với mục tiêu được chỉ dẫn.",
+        "## Kết quả",
+        "Theo nhóm, khi dữ liệu pretraining tăng, tỷ lệ thành công ở nhiệm vụ đích tăng 55 điểm phần trăm với phương pháp này, so với 11 điểm với pretraining WAM chuẩn. Trong mô phỏng, Steer-S1 đạt 80,1% thành công tổng thể trên RoboTwin 2.0 (tăng 13,8 điểm ở cảnh ngẫu nhiên nhờ VLM dẫn đường) và dẫn đầu RoboDojo, trong khi dùng ít hơn hơn 96% token VLM và nhanh hơn tới 22 lần thời gian mỗi episode so với để VLM điều khiển trực tiếp. Ở thế giới thực, mô hình tự làm được thao tác tinh, và đạt trên 85% ở nhiệm vụ suy luận phức tạp và in-context learning khi có VLM dẫn đường.",
+        "> Các số liệu trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "VLM (vision-language model)",
+          "explain": "Mô hình hiểu cả hình ảnh lẫn ngôn ngữ."
+        },
+        {
+          "term": "VLA (vision-language-action)",
+          "explain": "Mô hình nhận hình ảnh và lệnh ngôn ngữ rồi xuất ra hành động cho robot."
+        },
+        {
+          "term": "World-action model (WAM)",
+          "explain": "Mô hình vừa dự đoán hành động vừa mô hình hoá cách cảnh thay đổi."
+        },
+        {
+          "term": "End-effector",
+          "explain": "Phần cuối của cánh tay robot, như tay kẹp, trực tiếp tác động lên vật."
+        }
+      ]
+    },
+    {
+      "id": "donk-world-model-nhieu-nguoi-choi-sinh-video-va-trang-thai-cung-luc",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.17162",
+      "discussionUrl": "https://huggingface.co/papers/2612.17162",
+      "pdfUrl": "https://arxiv.org/pdf/2612.17162",
+      "points": 8,
+      "comments": 2,
+      "publishedAt": "2026-12-09T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "world model",
+        "game",
+        "diffusion",
+        "multiplayer"
+      ],
+      "titleEn": "DONK: Multiplayer World Models with Generative World State",
+      "titleVi": "DONK: world model nhiều người chơi sinh cùng lúc video đa góc nhìn và trạng thái thực thể, chạy thời gian thực trên Rocket League",
+      "summary": "DONK sinh đồng thời video nhiều góc nhìn và trạng thái rõ ràng của từng thực thể trong game nhiều người chơi. Theo nhóm tác giả, bản một bước chạy thời gian thực trên Rocket League bốn người và vượt các phương pháp so sánh. Thiết kế này cũng áp dụng được cho Counter-Strike 2.",
+      "keyPoints": [
+        "World model nhiều người chơi phải giữ các góc nhìn nhất quán và giữ hậu quả hành động của từng người.",
+        "Cách cũ để trạng thái vật lý ngầm trong đặc trưng hình ảnh, hoặc tách riêng bằng một mô hình trạng thái ngoài.",
+        "Shared-state diffusion: mỗi thực thể là một token trong một hàng trạng thái chung, được khử nhiễu cùng video trong một mạng.",
+        "Shared-state distillation tạo video và trạng thái chỉ trong một bước.",
+        "Sửa trạng thái được sinh ra sẽ lan sang cả bốn góc nhìn; thiết kế chuyển được sang Counter-Strike 2."
+      ],
+      "body": [
+        "World model cho game nhiều người chơi phải sinh các góc nhìn nhất quán của cùng một thế giới, đồng thời giữ lại hệ quả hành động của mỗi người chơi. Theo nhóm tác giả, các cách hiện nay hoặc để trạng thái vật lý nằm ngầm trong đặc trưng hình ảnh, hoặc tách việc cập nhật trạng thái ra một mô hình ngoài, riêng với việc sinh video.",
+        "## Cách làm",
+        "DONK sinh chung video nhiều góc nhìn và trạng thái tường minh của các thực thể. Với shared-state diffusion, mỗi thực thể là một token trong một hàng trạng thái dùng chung, và các token này được khử nhiễu cùng video trong cùng một mạng. Cách này gắn động lực vật lý với tổng hợp hình ảnh, đưa mọi góc nhìn về chung một trạng thái thế giới, và cho phép đọc hay sửa trạng thái trong suốt quá trình rollout.",
+        "Shared-state distillation kết hợp flow-map learning với on-policy distribution matching để sinh video và trạng thái chỉ trong một bước, đồng thời căn chỉnh mọi góc nhìn với trạng thái vừa sinh.",
+        "## Kết quả",
+        "Trên Rocket League bốn người, nhóm báo cáo kết quả hàng đầu. Mô hình một bước chạy thời gian thực, vượt mọi phương pháp so sánh về chất lượng hình ảnh, khả năng điều khiển và nhất quán giữa các góc nhìn, và cho rollout một phút tốt nhất. Chỉnh sửa trạng thái sinh ra lan sang cả bốn góc nhìn. Thử nghiệm trên Counter-Strike 2 cho thấy cùng thiết kế dùng được cho game thứ hai.",
+        "> Các số liệu và kết luận trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Rollout",
+          "explain": "Chuỗi dự đoán liên tiếp mà mô hình tự sinh ra, ở đây là đoạn video dài."
+        },
+        {
+          "term": "Diffusion",
+          "explain": "Họ mô hình sinh dữ liệu bằng cách khử nhiễu dần từ nhiễu ngẫu nhiên."
+        },
+        {
+          "term": "Distillation",
+          "explain": "Chuyển năng lực của mô hình chậm sang mô hình nhanh hơn, ở đây là còn một bước sinh."
+        },
+        {
+          "term": "Cross-view consistency",
+          "explain": "Độ nhất quán giữa các góc nhìn khác nhau của cùng một thế giới."
+        }
+      ]
+    },
+    {
+      "id": "efficientstream-video-llm-truc-tiep-tren-iphone-17-pro-1-gio-ton-8-phan-tram-pin",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.17232",
+      "discussionUrl": "https://huggingface.co/papers/2612.17232",
+      "pdfUrl": "https://arxiv.org/pdf/2612.17232",
+      "points": 6,
+      "comments": 2,
+      "publishedAt": "2026-12-09T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "video LLM",
+        "streaming",
+        "on-device",
+        "KV cache"
+      ],
+      "titleEn": "EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices",
+      "titleVi": "EfficientStream: video LLM xem video trực tiếp trên iPhone 17 Pro một giờ chỉ tốn 8% pin",
+      "summary": "EfficientStream là video LLM cho dòng video trực tiếp, không dựng lại ngữ cảnh ở mỗi bước và chỉ trả lời một lần cho mỗi sự kiện. Theo nhóm tác giả, bản 0,8B nhanh hơn 2,6 lần so với dựng lại ngữ cảnh trên GPU. Trên iPhone 17 Pro, mô hình xem video trực tiếp một giờ với 8% pin.",
+      "keyPoints": [
+        "Trợ lý video trên điện thoại hay kính thông minh phải theo kịp camera, nhớ được sự kiện cũ và chỉ nói khi cần.",
+        "EfficientStream lưu cache ngữ cảnh, mỗi chunk chỉ lưu một lần; với mô hình hybrid, nó chỉ loại chunk cũ khỏi các lớp attention.",
+        "Key và value bị loại được lưu ra đĩa và nạp lại khi có câu hỏi về quá khứ, không cần mã hoá lại khung hình nào.",
+        "Timing correction kéo dài luồng huấn luyện qua điểm trả lời và gán lại nhãn cho câu trả lời sai, tăng OVO-Timing F1 thêm 7,8%.",
+        "EfficientStream-0.8B: nhanh hơn 2,6 lần trên GPU; trên iPhone 17 Pro, 1 giờ video tốn 8% pin, time to first token 0,12 giây."
+      ],
+      "body": [
+        "Một trợ lý video trên điện thoại hay kính thông minh phải làm ba việc: theo kịp camera, truy lại sự kiện đã xảy ra lâu trước, và chỉ lên tiếng đúng lúc. Theo nhóm tác giả, các video LLM dạng streaming hiện nay thiếu ít nhất một trong ba. Dựng lại ngữ cảnh ở mỗi bước thì chậm hơn thời gian thực. Chỉ giữ khung hình gần đây thì quên quá khứ. Nhiều mô hình lại trả lời trước khi sự kiện xảy ra, hoặc tiếp tục trả lời sau đó.",
+        "## Tránh làm lại việc thừa",
+        "Nhóm cho rằng cả ba vấn đề đều giải được bằng cách bỏ công việc thừa. EfficientStream không dựng lại ngữ cảnh ở mỗi bước và lưu mỗi chunk một lần. Nó cache ngữ cảnh và, ở các mô hình hybrid, chỉ loại chunk cũ khỏi các lớp attention. Key và value bị loại được lưu ra đĩa, và khi có câu hỏi về quá khứ, chúng được đưa lại mà không phải mã hoá lại khung hình nào.",
+        "Về việc trả lời sớm hoặc thừa, nhóm truy nguyên nhân đến luồng huấn luyện: luồng kết thúc ngay tại câu trả lời và không cho mô hình thấy lỗi của chính nó. Timing correction kéo dài luồng qua điểm trả lời, huấn luyện trên rollout của mô hình và chỉ gán lại nhãn cho các câu trả lời sai. Cách này tăng OVO-Timing F1 thêm 7,8%.",
+        "## Kết quả",
+        "Theo nhóm, EfficientStream tạo ra đường biên độ chính xác và độ trễ mới trong các video LLM streaming. Trên GPU, bản EfficientStream-0.8B nhanh hơn 2,6 lần so với dựng lại ngữ cảnh, với độ chính xác tương đương. Trên iPhone 17 Pro, bản này xem video trực tiếp một giờ chỉ dùng 8% pin, time to first token là 0,12 giây. Nhóm cho biết sẽ phát hành code và mô hình.",
+        "> Các số liệu trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Streaming video LLM",
+          "explain": "Mô hình ngôn ngữ xử lý video theo dòng liên tục, từng đoạn một, thay vì xem cả video đã quay xong."
+        },
+        {
+          "term": "KV cache",
+          "explain": "Bộ nhớ đệm lưu key và value đã tính của các token trước, giúp không phải tính lại."
+        },
+        {
+          "term": "Attention layer",
+          "explain": "Lớp trong mô hình cho phép mỗi token tham chiếu các token khác."
+        },
+        {
+          "term": "Time to first token",
+          "explain": "Thời gian từ lúc nhận yêu cầu đến khi mô hình sinh token đầu tiên."
+        }
+      ]
+    },
+    {
+      "id": "effimem-bo-nho-agent-da-phuong-thuc-giam-61-87-phan-tram-thoi-gian-chay",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.08451",
+      "discussionUrl": "https://huggingface.co/papers/2612.08451",
+      "pdfUrl": "https://arxiv.org/pdf/2612.08451",
+      "points": 4,
+      "comments": 2,
+      "publishedAt": "2026-12-04T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "agent",
+        "memory",
+        "KV cache",
+        "multimodal"
+      ],
+      "titleEn": "EffiMem: Efficient Multimodal Agent Memory through Joint Fidelity and Cache Optimization",
+      "titleVi": "EffiMem: quản lý bộ nhớ cho agent đa phương thức, giảm 61-87% thời gian chạy mà vẫn ngang lịch sử đầy đủ",
+      "summary": "EffiMem tối ưu cùng lúc độ chi tiết của bộ nhớ hình ảnh và chi phí cập nhật cache cho agent đa phương thức. Theo nhóm tác giả, bộ điều khiển bộ nhớ cố định giảm 61-87% thời gian chạy mà hiệu năng không thấp hơn việc dùng toàn bộ lịch sử.",
+      "keyPoints": [
+        "Agent đa phương thức dựa vào quan sát hình ảnh trước đó, nhưng giữ chúng làm tăng ngữ cảnh, KV cache và chi phí chạy.",
+        "EffiMem gồm ba phần: thích ứng thị giác có điều kiện nén, cấp phát bộ nhớ theo mức mất mát, và thực thi có tính đến cache.",
+        "Nhiều mức biểu diễn lịch sử; chọn độ chi tiết và ranh giới ghi lại dựa trên mất mát quyết định dự đoán và chi phí phục vụ.",
+        "Trên AndroTMem-Bench và MMLongBench-Doc, giảm 61-87% thời gian chạy mà ngang hoặc hơn việc dùng toàn bộ lịch sử.",
+        "Lập kế hoạch chung giảm thêm 50,2% token bộ nhớ lịch sử và 57,1% tính toán không cache."
+      ],
+      "body": [
+        "Agent đa phương thức phải dựa vào các quan sát hình ảnh trước đó để ra quyết định cho tác vụ dài. Nhưng giữ lại các bằng chứng này làm ngữ cảnh, KV cache và chi phí thực thi ngày càng lớn. Theo nhóm tác giả, quản lý bộ nhớ tốt phải giữ thông tin quan trọng cho quyết định ở độ chi tiết vừa đủ, đồng thời tính đến chi phí cập nhật phần lịch sử đã cache.",
+        "## Cách làm",
+        "EffiMem kết hợp ba phần: thích ứng thị giác có điều kiện nén, cấp phát bộ nhớ theo mất mát, và thực thi có nhận biết cache. Nó hỗ trợ nhiều mức biểu diễn lịch sử. Độ chi tiết của bộ nhớ và ranh giới ghi lại được tối ưu chung, dựa trên mất mát quyết định dự đoán và chi phí phục vụ. Các lần cập nhật bộ nhớ được gộp lại bằng cách dựng lại phần đuôi dùng chung.",
+        "## Kết quả",
+        "Trên AndroTMem-Bench và MMLongBench-Doc, bộ điều khiển bộ nhớ theo lô cố định cho hiệu năng ngang hoặc tốt hơn khi dùng toàn bộ lịch sử, trong khi giảm thời gian thực thi 61-87%. Mức dùng KV thường trú và tính toán không cache cũng giảm thêm. Lập kế hoạch chung giúp giảm tiếp 50,2% token bộ nhớ lịch sử và 57,1% tính toán không cache so với điều khiển theo lô cố định, với mức hoàn thành tác vụ GUI tương đương.",
+        "> Các số liệu trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "KV cache",
+          "explain": "Bộ nhớ đệm lưu key và value của các token đã xử lý để không phải tính lại."
+        },
+        {
+          "term": "Long-horizon",
+          "explain": "Tác vụ cần nhiều bước nối tiếp trong thời gian dài."
+        },
+        {
+          "term": "Fidelity",
+          "explain": "Mức độ chi tiết mà thông tin được giữ lại, ví dụ ảnh nén nhiều thì độ giữ chi tiết thấp."
+        },
+        {
+          "term": "GUI agent",
+          "explain": "Agent thao tác trên giao diện đồ hoạ như màn hình điện thoại hay máy tính."
+        }
+      ]
+    },
+    {
+      "id": "video-model-hieu-chieu-thoi-gian-hay-gian-lan-bang-artifact-nen-video",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.17284",
+      "discussionUrl": "https://huggingface.co/papers/2612.17284",
+      "pdfUrl": "https://arxiv.org/pdf/2612.17284",
+      "points": 5,
+      "comments": 3,
+      "publishedAt": "2026-12-09T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "video",
+        "world model",
+        "đánh giá",
+        "codec"
+      ],
+      "titleEn": "Video and World Models Should Understand the Arrow of Time, but Can Secretly Cheat with Compression Artifacts Instead",
+      "titleVi": "Video model đoán chiều thời gian có thể dựa vào lỗi nén video thay vì hiểu thật",
+      "summary": "Bài kiểm tra \"mũi tên thời gian\" (video chạy xuôi hay ngược) được dùng để đo khả năng hiểu thời gian của mô hình video. Nhóm tác giả cho rằng artifact bất đối xứng của codec video là lối tắt để giải bài này. Một phần hiệu năng trước đây gán cho hiểu biết ngữ nghĩa có thể thực ra đến từ lối tắt đó.",
+      "keyPoints": [
+        "Arrow of Time (AoT): phân biệt video chạy xuôi hay ngược, một phép thử hiểu biết về thời gian.",
+        "Artifact bất đối xứng của codec tồn tại trong video và cả trong embedding của chúng, tạo lối tắt giải bài.",
+        "COCOCHAOS đo mức nhạy của mô hình với thông tin codec.",
+        "AoT Codec-Free đo hiệu năng khi không còn dấu vết codec.",
+        "Với cả probing và violation of expectation, việc đánh giá AoT nhạy với artifact codec."
+      ],
+      "body": [
+        "Phân biệt một video chạy xuôi hay ngược, gọi là Arrow of Time (AoT), là phép thử tự nhiên về khả năng hiểu thời gian của mô hình video và world model. Nhóm tác giả xem lại cách đánh giá AoT và phát hiện rằng artifact bất đối xứng của codec video vẫn tồn tại trong video lẫn trong embedding của chúng. Chính artifact này cho mô hình một lối tắt để giải bài.",
+        "## Cách kiểm tra",
+        "Nhóm đưa ra hai hướng bổ sung. COCOCHAOS đo mức nhạy của mô hình đối với thông tin codec video. AoT Codec-Free đo hiệu năng khi các dấu hiệu codec không còn.",
+        "Nhóm thử với hai kiểu đánh giá phổ biến: probing và violation of expectation. Kết quả là phép đo AoT nhạy với artifact codec. Điều này gợi ý rằng một phần hiệu năng trước đây được gán cho hiểu biết ngữ nghĩa về AoT có thể thực chất đến từ lối tắt codec.",
+        "> Gợi ý của người biên tập: Khi đọc điểm số AoT của mô hình video, nên xem phép đo có loại bỏ dấu vết codec hay không. Abstract không nêu mức giảm cụ thể nên chưa thể nói lối tắt này chiếm bao nhiêu phần điểm."
+      ],
+      "glossary": [
+        {
+          "term": "Arrow of Time (AoT)",
+          "explain": "Chiều của thời gian; ở đây là bài toán đoán video chạy xuôi hay ngược."
+        },
+        {
+          "term": "Codec",
+          "explain": "Phần mềm nén và giải nén video; quá trình nén có thể để lại artifact (lỗi, dấu vết) trên hình."
+        },
+        {
+          "term": "Probing",
+          "explain": "Huấn luyện một bộ phân loại nhỏ trên embedding để xem mô hình có chứa thông tin nào đó không."
+        },
+        {
+          "term": "Violation of expectation",
+          "explain": "Cách đo bằng việc xem mô hình có \"ngạc nhiên\" khi gặp cảnh vi phạm quy luật hay không."
+        }
+      ]
+    },
+    {
+      "id": "imago-cong-thuc-rl-cho-sinh-anh-theo-bo-cuc-co-trong-so-mo-nguon",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.16496",
+      "discussionUrl": "https://huggingface.co/papers/2612.16496",
+      "pdfUrl": "https://arxiv.org/pdf/2612.16496",
+      "points": 4,
+      "comments": 2,
+      "publishedAt": "2026-12-09T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "text-to-image",
+        "reinforcement learning",
+        "mã nguồn mở",
+        "reward"
+      ],
+      "titleEn": "Unlocking Compositional Visual Generation via Reinforcement Learning",
+      "titleVi": "Imago: công thức RL hậu huấn luyện giúp mô hình text-to-image vẽ đúng bố cục, có bản 2B đến 8B mở nguồn",
+      "summary": "Imago là công thức RL online để hậu huấn luyện mô hình text-to-image, nhằm vẽ đúng các bố cục phức tạp. Nhóm tác giả kiểm lại benchmark và reward, và thấy reward huấn luyện theo sở thích dễ bị reward hacking. Họ phát hành các bản Imago-2B, 4B, 6B, 8B cùng code, bộ prompt và trọng số.",
+      "keyPoints": [
+        "Các nghiên cứu trước tập trung vào mục tiêu chính sách, còn đánh giá, reward, kho prompt và lấy mẫu rollout ít được khảo sát.",
+        "Nhóm dựng bộ đánh giá phân tầng theo độ dài prompt, kèm thước đo vẻ đẹp độc lập.",
+        "Reward huấn luyện theo sở thích có thể gây reward hacking; ProbScore (chấm điểm zero-shot có trọng số xác suất từ MLLM nhỏ) cho kết quả tốt hơn.",
+        "Kho prompt do scene graph điều khiển và curriculum hai giai đoạn từ ngắn đến dài hiệu quả hơn huấn luyện một giai đoạn.",
+        "Imago-6B và 8B đạt kết quả hàng đầu trong nhóm mã nguồn mở và tiến gần Nano-Banana~2."
+      ],
+      "body": [
+        "RL online có thể khơi dậy khả năng ghép bố cục sẵn có trong các mô hình text-to-image (T2I) đã huấn luyện. Theo nhóm tác giả, các nghiên cứu trước chủ yếu tập trung vào mục tiêu chính sách, còn phần đánh giá, reward, kho prompt và lấy mẫu rollout chưa được khảo sát đủ.",
+        "## Các điểm chính của công thức",
+        "Trước tiên, nhóm kiểm tra các benchmark và thước đo thẩm mỹ hiện có, rồi dựng bộ đánh giá phân tầng theo độ dài prompt kèm thước đo vẻ đẹp độc lập. Trong quy trình có kiểm soát này, các reward huấn luyện theo sở thích có thể gây reward hacking. Cách hiệu quả hơn là ProbScore, chấm điểm zero-shot có trọng số xác suất bằng một MLLM nhỏ. Nó vượt các reward huấn luyện theo sở thích và reward dựa trên likelihood của prompt mà không cần mô hình nền lớn hơn.",
+        "Nhóm coi kho prompt là môi trường RL. Họ dựng các kho prompt do scene graph điều khiển và cho thấy curriculum hai giai đoạn từ ngắn đến dài tốt hơn huấn luyện một giai đoạn và trộn dữ liệu đơn giản. Để rollout hiệu quả và đa dạng hơn, nhóm kết hợp lấy mẫu dạng cây dùng chung tiền tố với điều biến đặc trưng không cần huấn luyện và chuẩn hoá chuẩn của vận tốc. Theo nhóm, cách này giảm tính toán và phương sai gradient, đồng thời tăng độ chính xác.",
+        "## Kết quả",
+        "Công thức tạo ra Imago-2B, -4B, -6B và -8B mà không làm giảm vẻ đẹp ảnh. Nhóm báo cáo kết quả hàng đầu trong nhóm mã nguồn mở ở cỡ 6B và 8B, và tiến sát Nano-Banana~2. Họ phát hành code, kho prompt, hạ tầng đánh giá và trọng số mô hình.",
+        "> Các số liệu và kết luận trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Reward hacking",
+          "explain": "Mô hình tìm cách đạt điểm reward cao mà không thật sự làm tốt việc được giao."
+        },
+        {
+          "term": "Compositional generation",
+          "explain": "Sinh ảnh đúng cho prompt có nhiều đối tượng, thuộc tính và quan hệ ghép lại với nhau."
+        },
+        {
+          "term": "Curriculum",
+          "explain": "Huấn luyện theo thứ tự từ dễ đến khó, ở đây từ prompt ngắn đến dài."
+        },
+        {
+          "term": "MLLM",
+          "explain": "Mô hình ngôn ngữ lớn đa phương thức, nhận được cả ảnh và văn bản."
+        }
+      ]
+    },
+    {
+      "id": "vaga-gan-nhan-subtask-cho-du-lieu-robot-bang-thay-doi-chuyen-dong",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.13611",
+      "discussionUrl": "https://huggingface.co/papers/2612.13611",
+      "pdfUrl": "https://arxiv.org/pdf/2612.13611",
+      "points": 4,
+      "comments": 2,
+      "publishedAt": "2026-12-07T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "robot",
+        "VLA",
+        "annotation",
+        "VLM"
+      ],
+      "titleEn": "VAGA: Towards Scalable Subtask Supervision for Robot Foundation Models",
+      "titleVi": "VAGA: gán nhãn subtask cho video robot bằng cách bắt các thay đổi chuyển động của từng bộ phận",
+      "summary": "Dữ liệu robot hiện có thường chỉ kèm chỉ dẫn ở mức cả episode, thiếu nhãn subtask theo thời gian để huấn luyện bộ lập kế hoạch cấp cao. VAGA dò thay đổi trong chuyển động của từng bộ phận robot để xác định ranh giới sự kiện, rồi dùng khung hình biên dẫn VLM gom sự kiện thành subtask.",
+      "keyPoints": [
+        "Robot foundation model hay dùng chính sách cấp cao chia nhiệm vụ thành subtask cho VLA cấp thấp.",
+        "Đa số bộ dữ liệu chỉ có chỉ dẫn mức episode, không có nhãn subtask căn theo thời gian.",
+        "Các cách dùng VLM có thể bỏ sót sự kiện quan trọng trong video robot, làm nhãn kém chính xác.",
+        "Ý tưởng: hình ảnh quanh lúc chuyển động của từng bộ phận robot đổi kiểu là bằng chứng của tiến độ nhiệm vụ.",
+        "VAGA dò thay đổi tín hiệu hình ảnh để xác định ranh giới sự kiện, rồi dùng khung hình biên dẫn VLM gom thành subtask."
+      ],
+      "body": [
+        "Các robot foundation model gần đây dùng chính sách cấp cao để chia nhiệm vụ phức tạp thành các subtask có thể thực thi. Việc này giảm gánh nặng suy luận cho các chính sách VLA cấp thấp. Nhưng theo nhóm tác giả, đa số bộ dữ liệu robot chỉ có chỉ dẫn ở mức episode. Chúng thiếu nhãn subtask căn theo thời gian, thứ cần để giám sát việc lập kế hoạch cấp cao và sinh hành động có điều kiện theo subtask.",
+        "## Vấn đề của gán nhãn bằng VLM",
+        "Các phương pháp dùng VLM để gán nhãn có thể bỏ sót các sự kiện quan trọng trong video robot, làm giảm độ chính xác của nhãn subtask.",
+        "## Cách làm",
+        "Nhóm đề xuất Visual Action-Grounded subtask Annotation (VAGA). Ý chính là hình ảnh quanh lúc kiểu chuyển động của từng bộ phận robot thay đổi là bằng chứng chính về tiến độ nhiệm vụ. VAGA dò các thay đổi của tín hiệu hình ảnh để xác định ranh giới sự kiện hành động. Sau đó nó dùng bằng chứng từ các khung hình biên để dẫn VLM gom các sự kiện thành subtask.",
+        "Nhóm thử trên VAGA-Bench do con người gán nhãn và trên các tác vụ học robot phía sau. Theo abstract, chất lượng nhãn theo thời gian được cải thiện và nhãn giám sát hiệu quả cho chính sách cấp cao, mô hình VLA và world model. Abstract không nêu số liệu cụ thể.",
+        "> Các kết luận trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "VLA (vision-language-action)",
+          "explain": "Mô hình nhận hình ảnh và lệnh ngôn ngữ rồi xuất hành động điều khiển robot."
+        },
+        {
+          "term": "Subtask",
+          "explain": "Bước nhỏ trong một nhiệm vụ lớn, ví dụ \"nhặt cốc\" trong nhiệm vụ \"pha trà\"."
+        },
+        {
+          "term": "Episode",
+          "explain": "Một lần thực hiện trọn vẹn nhiệm vụ của robot, từ đầu đến cuối."
+        },
+        {
+          "term": "Chính sách cấp cao",
+          "explain": "Phần mô hình quyết định làm bước nào tiếp theo, còn việc thực thi chi tiết giao cho chính sách cấp thấp."
+        }
+      ]
+    },
+    {
+      "id": "planopolis-tao-thanh-pho-3d-tu-ban-bo-tri",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.16851",
+      "discussionUrl": "https://huggingface.co/papers/2612.16851",
+      "pdfUrl": "https://arxiv.org/pdf/2612.16851",
+      "points": 31,
+      "comments": 2,
+      "publishedAt": "2026-12-09T19:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "3D",
+        "thành phố",
+        "diffusion",
+        "mesh"
+      ],
+      "titleEn": "Planopolis: From a Single Layout to a Realistic 3D Urban World",
+      "titleVi": "Planopolis: dựng thành phố 3D chi tiết từ một bản bố trí nhìn từ trên xuống",
+      "summary": "Planopolis tạo mesh đô thị 3D có nhãn ngữ nghĩa từ bản đồ ngữ nghĩa và bản đồ độ cao. Mesh này sau đó dẫn đường cho mô hình video diffusion để sinh hình ảnh thực tế theo quỹ đạo camera. Nhóm tác giả báo cáo bám sát bố cục và mạch lạc về cấu trúc tốt nhất hiện nay.",
+      "keyPoints": [
+        "Đầu vào là bản đồ ngữ nghĩa và bản đồ độ cao nhìn từ trên xuống.",
+        "Phương pháp xây trên một mô hình sinh 3D đã huấn luyện sẵn, thêm kỹ thuật Cascaded Semantic Conditioning.",
+        "Mesh ngữ nghĩa cho ra độ sâu và nhãn khớp vị trí, dùng làm điều kiện cho video diffusion.",
+        "Có thể điều khiển ngoại hình bằng văn bản.",
+        "Nhóm tác giả báo cáo đạt kết quả tốt nhất về bám bố cục và mạch lạc cấu trúc."
+      ],
+      "body": [
+        "Sinh cảnh đô thị 3D từ bản bố trí nhìn từ trên xuống là bài toán khó. Các cách làm hiện có khó tạo hình khối chi tiết mà vẫn giữ đúng bố cục đầu vào. Ngoài ra, hình ảnh thực tế cần có chỉ dẫn ngữ nghĩa, nhưng hình khối mới sinh ra thì chưa có sẵn chỉ dẫn này.",
+        "## Cách làm",
+        "Planopolis tạo thẳng mesh đô thị có nhãn ngữ nghĩa từ bản đồ ngữ nghĩa và bản đồ độ cao. Nó dựa trên một mô hình sinh 3D đã huấn luyện sẵn và thêm Cascaded Semantic Conditioning. Kỹ thuật này đưa thông tin ngữ nghĩa vào dần qua từng giai đoạn sinh và giải mã.",
+        "Cụ thể, một bước nâng phân phối ngữ nghĩa có tính đến độ cao sẽ dẫn đường cho việc sinh cấu trúc thưa. Ngữ nghĩa dự đoán cho từng voxel dẫn đường cho việc sinh hình dạng. Sau đó đến bước giải mã ngữ nghĩa cho từng mặt của mesh.",
+        "## Từ mesh đến hình ảnh",
+        "Mesh ngữ nghĩa cho ra độ sâu và nhãn ngữ nghĩa khớp vị trí. Hai thứ này làm điều kiện cho video diffusion, giúp tạo hình ảnh thực tế dọc theo quỹ đạo camera, kèm điều khiển bằng văn bản.",
+        "> Các số liệu và kết luận về chất lượng do nhóm tác giả tự công bố. Abstract không nêu số đo cụ thể."
+      ],
+      "glossary": [
+        {
+          "term": "Mesh",
+          "explain": "Lưới các mặt đa giác dùng để biểu diễn hình khối 3D."
+        },
+        {
+          "term": "Voxel",
+          "explain": "Ô vuông nhỏ trong không gian 3D, giống pixel nhưng cho ba chiều."
+        },
+        {
+          "term": "Video diffusion",
+          "explain": "Mô hình sinh video bằng cách khử nhiễu dần từng bước."
+        },
+        {
+          "term": "Ngữ nghĩa (semantic)",
+          "explain": "Nhãn cho biết từng vùng là gì, ví dụ toà nhà, đường, cây."
+        }
+      ]
+    },
+    {
+      "id": "remem-splat-dung-3d-gaussian-splatting-cho-chuoi-anh-dai",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.17335",
+      "discussionUrl": "https://huggingface.co/papers/2612.17335",
+      "pdfUrl": "https://arxiv.org/pdf/2612.17335",
+      "points": 29,
+      "comments": 3,
+      "publishedAt": "2026-12-09T19:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "3D Gaussian Splatting",
+        "streaming",
+        "tái dựng 3D",
+        "bộ nhớ"
+      ],
+      "titleEn": "Feed-Forward Long Sequence Streaming 3D Gaussian Splatting with Token Memory Retrieval",
+      "titleVi": "ReMemSplat: tái dựng 3D từ chuỗi ảnh rất dài nhờ truy xuất lại bộ nhớ, chạy được ở độ dài mà phương pháp offline hết bộ nhớ",
+      "summary": "ReMemSplat là phương pháp 3D Gaussian Splatting dạng feed-forward xử lý ảnh theo luồng. Mỗi đoạn ảnh mới truy xuất lại phần đã dựng trước đó thay vì sinh lại. Kết quả tốt hơn các phương pháp offline và streaming trên 5 bộ dữ liệu.",
+      "keyPoints": [
+        "Các phương pháp streaming hiện có sinh Gaussian thừa ở vùng ảnh chồng nhau, làm biểu diễn nặng và dễ lệch.",
+        "ReMemSplat có hai bộ nhớ: bộ nhớ không gian 3D Gaussian và bộ nhớ token.",
+        "Chỉ khởi tạo query ở vùng mới quan sát hoặc dựng chưa tốt.",
+        "Một bộ tinh chỉnh token dạng streaming giúp đoạn mới không làm hỏng ảnh dựng của đoạn khác.",
+        "Vượt các baseline trên 5 bộ dữ liệu, chạy được ở độ dài mà phương pháp offline hết bộ nhớ."
+      ],
+      "body": [
+        "3D Gaussian Splatting (3DGS) dạng feed-forward streaming nhận một luồng ảnh và dựng cảnh 3D, rồi cập nhật khi có ảnh mới. Cách này phù hợp với chuỗi ảnh dài. Nhưng các phương pháp hiện có dự đoán Gaussian theo từng pixel, nên sinh nhiều Gaussian thừa ở vùng ảnh chồng nhau.",
+        "Hậu quả theo nhóm tác giả: biểu diễn nặng và đắt, sai lệch tích luỹ qua các đoạn ảnh, và các đoạn can thiệp lẫn nhau làm hỏng ảnh dựng của đoạn khác.",
+        "## Hai bộ nhớ",
+        "ReMemSplat mở rộng 3DGS dạng query-based bằng hai bộ nhớ, để mỗi đoạn ảnh truy xuất thông tin từ các đoạn trước. Bộ nhớ thứ nhất là bộ nhớ không gian 3D Gaussian. Các Gaussian cũ được render vào góc nhìn hiện tại, và query chỉ được khởi tạo ở vùng mới quan sát hoặc dựng chưa tốt.",
+        "Bộ nhớ thứ hai là bộ nhớ token. Decoder truy xuất token liên quan để dựng tốt hơn các vùng đó. Một bộ tinh chỉnh token dạng streaming còn cập nhật các token cũ bị đoạn hiện tại ảnh hưởng, nhờ đó đoạn mới không làm xấu ảnh của đoạn khác.",
+        "Trên 5 bộ dữ liệu, ReMemSplat vượt các baseline offline và streaming. Nó chạy được ở độ dài chuỗi mà phương pháp offline hết bộ nhớ, và hỗ trợ cập nhật cảnh liên tục.",
+        "> Các số liệu và kết luận do nhóm tác giả tự công bố. Abstract không nêu số đo cụ thể."
+      ],
+      "glossary": [
+        {
+          "term": "3D Gaussian Splatting (3DGS)",
+          "explain": "Biểu diễn cảnh 3D bằng nhiều đốm Gaussian, có thể render nhanh từ góc nhìn mới."
+        },
+        {
+          "term": "Feed-forward",
+          "explain": "Dự đoán kết quả trong một lượt chạy mạng, không tối ưu riêng cho từng cảnh."
+        },
+        {
+          "term": "Streaming",
+          "explain": "Xử lý dữ liệu theo luồng, từng đoạn một khi đầu vào đến dần."
+        },
+        {
+          "term": "Token",
+          "explain": "Đơn vị biểu diễn thông tin trong mô hình transformer."
+        }
+      ]
+    },
+    {
+      "id": "h2-detr-phat-hien-vat-the-thoi-gian-thuc-dat-61-0-box-ap",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.14489",
+      "discussionUrl": "https://huggingface.co/papers/2612.14489",
+      "pdfUrl": "https://arxiv.org/pdf/2612.14489",
+      "points": 28,
+      "comments": 2,
+      "publishedAt": "2026-12-08T19:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "phát hiện vật thể",
+        "ViT",
+        "DETR",
+        "real-time"
+      ],
+      "titleEn": "H2-DETR: Hierarchical Hybrid Vision Transformer for Real-Time Object Detection",
+      "titleVi": "H2-DETR: bộ phát hiện vật thể thời gian thực đạt 61,0 box AP trên COCO, nhanh hơn 1,68 lần với 41% số tham số so với RF-DETR-2X",
+      "summary": "H2-DETR dùng backbone ViT lai phân tầng: tích chập ở độ phân giải cao, self-attention ở độ phân giải thấp. Mục tiêu là cải thiện nhận diện vật thể nhỏ, điểm yếu của các DETR thời gian thực dùng ViT. Nhóm tác giả báo cáo mức state of the art mới trên COCO.",
+      "keyPoints": [
+        "Các DETR thời gian thực dùng ViT thường kém bản dùng CNN ở vật thể nhỏ khi độ chính xác chung tương đương.",
+        "Backbone lai: tích chập độ phân giải cao cho đặc trưng mịn, self-attention toàn cục ở độ phân giải thấp.",
+        "Chưng cất từ teacher ViT đơn bằng cách nội suy đặc trưng nhiều tầng về cùng độ phân giải rồi căn chỉnh chung.",
+        "Trên VisDrone, bản small và medium hơn ECDet lần lượt 3,0 và 3,6 điểm AP.",
+        "H2-DETR-X đạt 61,0 box AP trên COCO, hơn RF-DETR-2X 0,9 điểm với 41% tham số, nhanh hơn 1,68 lần."
+      ],
+      "body": [
+        "Chưng cất từ các ViT lớn đã đã giúp ViT gọn nhẹ cạnh tranh được trong phát hiện vật thể thời gian thực. Tuy vậy, trong các DETR thời gian thực mà nhóm tác giả so sánh, mô hình dùng ViT hay kém mô hình dùng CNN ở vật thể nhỏ khi độ chính xác tổng thể ngang nhau.",
+        "## Cách làm",
+        "Nhóm tác giả cho rằng cần nghĩ lại cấu trúc đặc trưng phân tầng của ViT gọn nhẹ, vì vật thể nhỏ cần đặc trưng đa tỉ lệ, nhất là độ phân giải cao. H2-DETR dùng backbone ViT lai phân tầng. Đặc trưng mịn học trực tiếp bằng tích chập độ phân giải cao, còn self-attention toàn cục chạy ở độ phân giải thô để nắm ngữ cảnh hiệu quả.",
+        "Để chưng cất backbone này từ một teacher ViT phẳng trên một lưới không gian duy nhất, nhóm nội suy đặc trưng của nhiều tầng về cùng độ phân giải, rồi căn chỉnh đồng thời với đặc trưng của teacher.",
+        "## Kết quả",
+        "Trên VisDrone, nơi vật thể nhỏ chiếm đa số, bản small và medium hơn ECDet lần lượt 3,0 và 3,6 điểm AP. Với tiền huấn luyện Objects365, AP vật thể nhỏ (AP_S) trên COCO tăng 2,1 đến 3,0 điểm so với ECDet ở cả bốn cỡ mô hình. H2-DETR-X đạt 61,0 box AP trên COCO, hơn RF-DETR-2X 0,9 điểm, chỉ dùng 41% số tham số và nhanh hơn 1,68 lần. Phân đoạn thể hiện đạt 51,1 mask AP trên COCO, vượt mọi phương pháp thời gian thực hiện có.",
+        "> Các số liệu trên do nhóm tác giả tự công bố. Mã và mô hình đã huấn luyện được nhóm cung cấp công khai."
+      ],
+      "glossary": [
+        {
+          "term": "DETR",
+          "explain": "Họ mô hình phát hiện vật thể dùng transformer, dự đoán trực tiếp tập hộp bao."
+        },
+        {
+          "term": "ViT (Vision Transformer)",
+          "explain": "Transformer áp dụng cho ảnh bằng cách chia ảnh thành các mảnh nhỏ."
+        },
+        {
+          "term": "Chưng cất (distillation)",
+          "explain": "Dạy mô hình nhỏ bắt chước mô hình lớn để giữ được chất lượng."
+        },
+        {
+          "term": "AP",
+          "explain": "Average Precision, thước đo độ chính xác trung bình của phát hiện vật thể."
+        }
+      ]
+    },
+    {
+      "id": "slice-sua-anh-cuc-bo-nhanh-hon-2-35-lan-bang-suy-luan-thua",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.16694",
+      "discussionUrl": "https://huggingface.co/papers/2612.16694",
+      "pdfUrl": "https://arxiv.org/pdf/2612.16694",
+      "points": 24,
+      "comments": 2,
+      "publishedAt": "2026-12-09T19:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "chỉnh sửa ảnh",
+        "diffusion",
+        "tăng tốc",
+        "suy luận thưa"
+      ],
+      "titleEn": "Edit What Matters: Context-Aware Sparse Inference for Visual Editing",
+      "titleVi": "SLICE: sửa ảnh cục bộ nhanh hơn 2,24 đến 2,35 lần trên H100 mà không cần huấn luyện lại",
+      "summary": "SLICE chỉ chạy mô hình chỉnh sửa ảnh trên các token cần sửa và ngữ cảnh quanh chúng. Không cần huấn luyện lại và không đổi số bước. Với sửa cục bộ, tốc độ tăng 2,24 lần trên Qwen-Image-Edit và 2,35 lần trên FLUX.1 Kontext.",
+      "keyPoints": [
+        "Mô hình sửa ảnh hiện nay xử lý mọi token ở mọi bước khử nhiễu, nên sửa cục bộ tốn ngang vẽ lại toàn bộ.",
+        "SLICE chọn token cần sửa bằng cách so velocity dự đoán với velocity tái dựng chính xác ảnh gốc.",
+        "Thỉnh thoảng chạy đầy đủ để đo độ lệch, rồi dùng làm hiệu chỉnh cho các bước thưa tiếp theo.",
+        "Tăng tốc 2,24 lần (Qwen-Image-Edit) và 2,35 lần (FLUX.1 Kontext) trên H100, chất lượng cạnh tranh.",
+        "Kết hợp với caching theo thời gian đạt 4,37 lần; trên mô hình chưng cất 4 bước còn thêm 1,66 lần."
+      ],
+      "body": [
+        "Các mô hình sửa ảnh đã huấn luyện sẵn xử lý mọi image token ở mọi bước khử nhiễu. Vì vậy một chỉnh sửa cục bộ tốn chi phí ngang với vẽ lại cả ảnh. SLICE nhắm vào lãng phí này.",
+        "## Cách làm",
+        "SLICE chỉ chạy mô hình trên các token được chọn cho chỉnh sửa và ngữ cảnh của chúng. Không huấn luyện lại mô hình và không đổi số bước. Một lần đánh giá chỉnh sửa duy nhất chọn token, bằng cách so velocity dự đoán với velocity sẽ tái dựng chính xác ảnh gốc. Sau đó phương pháp loại các khác biệt vốn xảy ra dù không có chỉnh sửa, hoặc không nhất quán về không gian.",
+        "Chạy thưa làm dự đoán lệch so với mô hình đầy đủ. Vì vậy SLICE chèn thỉnh thoảng một lần đánh giá dày trên mọi token và coi đó là một phép đo độ lệch. Độ lệch đo được dùng làm hiệu chỉnh cho các bước thưa kế tiếp. Cùng phép đo đó, cùng các bộ dự đoán đã hiệu chuẩn, quyết định khi nào làm mới hiệu chỉnh và giữ bao nhiêu ngữ cảnh ảnh gốc.",
+        "## Kết quả",
+        "Ở các chỉnh sửa cục bộ, SLICE nhanh hơn 2,24 lần trên Qwen-Image-Edit và 2,35 lần trên FLUX.1 Kontext (GPU H100), chất lượng sửa cạnh tranh. Tiết kiệm theo không gian bổ trợ cho caching theo thời gian, kết hợp cả hai đạt 4,37 lần. Với mô hình chưng cất 4 bước, chỉ riêng chạy thưa cũng thêm 1,66 lần.",
+        "> Các số liệu trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Token",
+          "explain": "Mảnh nhỏ của ảnh mà mô hình xử lý như một đơn vị."
+        },
+        {
+          "term": "Denoising step",
+          "explain": "Một bước khử nhiễu trong quá trình sinh ảnh bằng diffusion."
+        },
+        {
+          "term": "Velocity",
+          "explain": "Đại lượng mô hình dự đoán ở mỗi bước để chỉ hướng biến đổi của ảnh."
+        },
+        {
+          "term": "Caching theo thời gian",
+          "explain": "Tái sử dụng kết quả tính ở bước trước để bớt tính toán ở bước sau."
+        }
+      ]
+    },
+    {
+      "id": "casual-exo2ego-tao-video-goc-nhin-thu-nhat-tu-mot-video-quay-thuong",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.16424",
+      "discussionUrl": "https://huggingface.co/papers/2612.16424",
+      "pdfUrl": "https://arxiv.org/pdf/2612.16424",
+      "points": 23,
+      "comments": 2,
+      "publishedAt": "2026-12-09T19:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "sinh video",
+        "egocentric",
+        "góc nhìn",
+        "video generation"
+      ],
+      "titleEn": "Casual Exo2Ego: From Third-Person Recordings to First-Person Videos",
+      "titleVi": "Casual Exo2Ego: biến video quay từ góc nhìn thứ ba thành video góc nhìn thứ nhất, kể cả khi camera di chuyển",
+      "summary": "Casual Exo2Ego sinh video góc nhìn thứ nhất từ một video đơn mắt quay từ bên ngoài. Phương pháp kết hợp hình học cảnh đã dựng lại, chuyển động người và tín hiệu camera để dẫn đường cho một bộ sinh video huấn luyện sẵn. Nhóm tác giả báo cáo chất lượng hình ảnh và video tốt hơn các phương pháp trước trên Ego-Exo4D và Nymeria.",
+      "keyPoints": [
+        "Bài toán: từ một video thứ ba (exocentric) sinh video thứ nhất (egocentric) của cùng hoạt động.",
+        "Khó hơn khi camera quay bị di chuyển.",
+        "Dùng hình học cảnh dựng lại, chuyển động người và tín hiệu camera để dẫn đường cho bộ sinh video huấn luyện sẵn.",
+        "Huấn luyện trên dữ liệu thật và tổng hợp, gồm camera tĩnh và camera di động.",
+        "Đánh giá trên Ego-Exo4D và Nymeria, kết quả định tính trên DAVIS với video quay đời thường."
+      ],
+      "body": [
+        "Tạo video góc nhìn thứ nhất từ một đoạn quay đời thường ở góc nhìn thứ ba nghĩa là phải cho thấy cùng một hoạt động từ một góc rất khác. Khi camera quay còn di chuyển, bài toán càng khó.",
+        "## Cách làm",
+        "Casual Exo2Ego nhận một video đơn mắt quay từ bên ngoài và sinh video egocentric. Phương pháp kết hợp hình học cảnh đã dựng lại, chuyển động của người và tín hiệu camera để dẫn đường cho một bộ sinh video huấn luyện sẵn.",
+        "Để hỗ trợ nhiều loại hoạt động và chuyển động camera, mô hình được huấn luyện trên cả dữ liệu thật lẫn tổng hợp, gồm cả camera tĩnh và camera di động.",
+        "## Đánh giá",
+        "Trên Ego-Exo4D và Nymeria, nhóm tác giả báo cáo phương pháp cải thiện độ trung thực hình ảnh và chất lượng video so với các phương pháp hiện có. Kết quả định tính trên DAVIS cho thấy phương pháp dùng được với video quay đời thường ngoài phòng thí nghiệm. Abstract không nêu số đo cụ thể.",
+        "> Các kết luận về chất lượng do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Exocentric",
+          "explain": "Góc nhìn thứ ba, camera đặt bên ngoài quan sát người thực hiện hoạt động."
+        },
+        {
+          "term": "Egocentric",
+          "explain": "Góc nhìn thứ nhất, như mắt của chính người thực hiện hoạt động."
+        },
+        {
+          "term": "Monocular (đơn mắt)",
+          "explain": "Chỉ dùng một camera, không có ảnh lập thể."
+        }
+      ]
+    },
+    {
+      "id": "4k4world-dung-canh-3d-gaussian-4k-tu-duoi-10-anh-trong-khoang-2-giay",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.01299",
+      "discussionUrl": "https://huggingface.co/papers/2612.01299",
+      "pdfUrl": "https://arxiv.org/pdf/2612.01299",
+      "points": 21,
+      "comments": 3,
+      "publishedAt": "2026-11-30T19:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "3D Gaussian Splatting",
+        "4K",
+        "novel view synthesis",
+        "feed-forward"
+      ],
+      "titleEn": "4K4World: Photorealistic Feed-Forward 3D Gaussian Splatting at 4K Resolution",
+      "titleVi": "4K4World: dựng cảnh 3D Gaussian để render 4K từ chưa đến 10 ảnh 4K trong khoảng 2 giây",
+      "summary": "4K4World là khung feed-forward 3D Gaussian Splatting cho độ phân giải 4K. Phương pháp dựng cảnh từ chưa đến 10 ảnh 4K nhìn thẳng phía trước trong khoảng 2 giây. Nhóm tác giả báo cáo vượt các baseline feed-forward và tối ưu theo từng cảnh trên 6 bộ dữ liệu.",
+      "keyPoints": [
+        "Feed-forward 3DGS cho view mới nhanh, nhưng mở rộng lên 4K hoặc 2K tốn bộ nhớ và tính toán.",
+        "Hợp nhất nhiều góc nhìn trên lưới voxel frustum thưa, không đều: ô mịn ở gần, ô thô ở xa.",
+        "Đưa dần đặc trưng 2K và 4K vào lưới cố định để lấy lại chi tiết.",
+        "Bộ tinh chỉnh học được dùng chênh lệch giữa ảnh render và ảnh đầu vào để sửa Gaussian.",
+        "Chỉ huấn luyện trên DL3DV nhưng vượt baseline trên 6 bộ dữ liệu trong nhà và ngoài trời."
+      ],
+      "body": [
+        "3D Gaussian Splatting dạng feed-forward giúp tổng hợp góc nhìn mới rất nhanh. Nhưng khi lên độ phân giải cao như 4K hay 2K, chi phí bộ nhớ và tính toán vẫn lớn.",
+        "## Cách làm",
+        "4K4World dựng cảnh 3D Gaussian để render 4K từ chưa đến 10 ảnh 4K hướng về phía trước, trong khoảng 2 giây. Đầu tiên, các quan sát từ nhiều góc được hợp nhất trên một lưới voxel frustum thưa và không đều. Ô mịn đặt ở gần, ô thô ở xa, nhờ đó giảm dư thừa giữa các góc nhìn.",
+        "Tiếp theo, đặc trưng ảnh 2K rồi 4K được đưa dần vào lưới cố định để cập nhật dự đoán Gaussian và lấy lại chi tiết mịn. Cuối cùng, một bộ tinh chỉnh học được dùng chênh lệch giữa ảnh render và ảnh đầu vào để cập nhật đặc trưng voxel và sửa các Gaussian.",
+        "## Kết quả",
+        "Chỉ huấn luyện trên DL3DV, 4K4World vượt các baseline feed-forward và các baseline tối ưu theo từng cảnh về chất lượng tổng hợp góc nhìn mới. Kết quả trên 6 bộ dữ liệu thật và tổng hợp, gồm cảnh trong nhà và ngoài trời.",
+        "> Các số liệu và kết luận do nhóm tác giả tự công bố. Abstract không nêu điểm số cụ thể."
+      ],
+      "glossary": [
+        {
+          "term": "Novel view synthesis",
+          "explain": "Tạo ảnh của cảnh từ một góc nhìn chưa từng được chụp."
+        },
+        {
+          "term": "Feed-forward",
+          "explain": "Dự đoán kết quả trong một lượt chạy mạng, không tối ưu riêng cho từng cảnh."
+        },
+        {
+          "term": "Voxel grid theo frustum",
+          "explain": "Lưới ô 3D bám theo hình chóp nhìn của camera, ô gần mịn, ô xa thô."
+        },
+        {
+          "term": "Per-scene optimization",
+          "explain": "Tối ưu mô hình riêng cho từng cảnh, thường chậm hơn feed-forward."
+        }
+      ]
+    },
+    {
+      "id": "vitro-tach-vat-the-trong-binh-thuy-tinh-bang-gaussian-ray-tracing",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.17345",
+      "discussionUrl": "https://huggingface.co/papers/2612.17345",
+      "pdfUrl": "https://arxiv.org/pdf/2612.17345",
+      "points": 16,
+      "comments": 2,
+      "publishedAt": "2026-12-09T19:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "Gaussian ray tracing",
+        "khúc xạ",
+        "tái dựng 3D",
+        "bảo tàng"
+      ],
+      "titleEn": "VITRO: Extracting Objects Sealed in Refractive Containers with Gaussian Ray Tracing",
+      "titleVi": "VITRO: tái dựng vật thể trong bình kín, render 394 FPS và giảm một nửa sai số Chamfer (1,96 so với 3,86 mm)",
+      "summary": "VITRO tái dựng vật thể nằm trong bình chứa có khúc xạ, như mẫu vật ngâm dung dịch hoặc nhúng nhựa, bằng Gaussian ray tracing. Vật thể sau khi tách ra render được ở 394 FPS, nhanh hơn phương pháp implicit hơn 4.000 lần. Hai kỹ thuật bổ sung giảm hiện tượng mờ đục bao quanh vật thể.",
+      "keyPoints": [
+        "Mẫu vật bảo tàng trong bình dung dịch hoặc nhựa chỉ chụp được qua vỏ chứa, làm khúc xạ bị nướng vào vật thể.",
+        "VITRO khúc xạ từng tia qua bình kín và giới hạn môi trường ở bên trong; bình, môi trường, vật thể được giữ riêng.",
+        "Vật thể render riêng đạt 394 FPS, nhanh hơn phương pháp implicit hơn 4.000 lần.",
+        "Hai kỹ thuật RVH và Ref-IDU giảm lớp mờ đục; trên mẫu thật giảm khoảng hai phần ba.",
+        "Trên 7 vật thể, sai số Chamfer 1,96 mm so với 3,86 mm của baseline tốt nhất."
+      ],
+      "body": [
+        "Mẫu vật bảo tàng ngâm trong dung dịch bảo quản hoặc nhúng trong nhựa chỉ chụp được qua lớp vỏ chứa. Các phương pháp tia thẳng sẽ nướng khúc xạ vào vật thể. Phương pháp implicit có thể dò tia khúc xạ qua bình kín nhưng render dưới 1 khung hình mỗi giây. Các phương pháp Gaussian nhanh thì chỉ xử lý một mặt nước hở hoặc kính mỏng không bẻ ánh sáng.",
+        "## Cách làm",
+        "VITRO là phương pháp Gaussian ray tracing, khúc xạ từng tia qua bình kín và giới hạn môi trường ở bên trong bình. Bình, môi trường và vật thể được giữ tách biệt, nên vật thể render riêng ở 394 FPS, nhanh hơn phương pháp implicit hơn 4.000 lần.",
+        "Với ảnh chụp thật, vật cản và phản chiếu khiến một số hướng quan sát kém. Vật thể trích ra bị bao một lớp mờ bán trong suốt mà môi trường che đi cho đến khi bỏ bình. Nhóm giảm lớp mờ này bằng hai prior điều chỉnh cho tia khúc xạ. RVH (Refracted Visual Hull) đánh dấu vùng trống khi huấn luyện. Ref-IDU (Referenced Iterative Dataset Update) sửa các ảnh render chỉ có vật thể bằng một mô hình diffusion, dẫn đường bởi ảnh chụp bị méo.",
+        "## Kết quả",
+        "Trên 7 vật thể chụp trong bình chứa nước, với pseudo ground truth, VITRO giảm một nửa khoảng cách Chamfer so với baseline tốt nhất thuộc nhóm implicit, Gaussian hoặc coding-agent (1,96 so với 3,86 mm). Trên mẫu thật, gồm 3 bình nhóm tự chụp, thêm RVH và Ref-IDU giảm độ mờ khoảng hai phần ba, rõ nhất ở góc nhìn mới.",
+        "> Các số liệu trên do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "Gaussian ray tracing",
+          "explain": "Dò tia sáng qua tập hợp Gaussian 3D để render, có thể xử lý khúc xạ."
+        },
+        {
+          "term": "Chamfer distance",
+          "explain": "Thước đo sai khác giữa hai hình dạng 3D; càng nhỏ càng khớp."
+        },
+        {
+          "term": "Implicit method",
+          "explain": "Biểu diễn cảnh bằng hàm do mạng học, thường render chậm."
+        },
+        {
+          "term": "FPS",
+          "explain": "Số khung hình render được mỗi giây."
+        }
+      ]
+    },
+    {
+      "id": "form-hoi-bo-du-lieu-4d-43-6-gio-ve-nguoi-tuong-tac-voi-do-vat",
+      "group": "research",
+      "source": "Hugging Face Papers",
+      "url": "https://arxiv.org/abs/2612.15683",
+      "discussionUrl": "https://huggingface.co/papers/2612.15683",
+      "pdfUrl": "https://arxiv.org/pdf/2612.15683",
+      "points": 16,
+      "comments": 2,
+      "publishedAt": "2026-12-08T19:00:00Z",
+      "hot": false,
+      "readMinutes": 2,
+      "tags": [
+        "dataset",
+        "tương tác người-vật",
+        "robot hình người",
+        "4D"
+      ],
+      "titleEn": "FORM-HOI: A Large-Scale 4D Dataset and Markerless Pipeline for Human-Object Interactions",
+      "titleVi": "FORM-HOI: bộ dữ liệu 4D 43,6 giờ về 50 người tương tác với 96 đồ vật, thu không cần marker",
+      "summary": "FORM-HOI là bộ dữ liệu 4D về tương tác người-vật quy mô lớn, thu mà không cần marker hay cảm biến đeo. Gồm 43,6 giờ video đa góc lập thể của 50 người với 96 đồ vật thường ngày. Dữ liệu cũng được dùng để dạy robot hình người học các chính sách loco-manipulation trong mô phỏng.",
+      "keyPoints": [
+        "Các bộ dữ liệu 4D về tương tác người-vật hiện nhỏ vì cần marker, cảm biến đeo hoặc gán nhãn thủ công.",
+        "FORM-HOI có 43,6 giờ video đa góc của 50 người và 96 đồ vật.",
+        "Pipeline tự động hợp nhất dự đoán từ các mô hình nền tảng thị giác thành chuyển động toàn thân và quỹ đạo vật thể 6-DoF theo đơn vị mét.",
+        "So với mocap dùng marker, nhãn đạt độ chính xác cỡ centimet.",
+        "Dạy robot hình người trong mô phỏng, có quỹ đạo thành công cho mọi đồ vật; cải thiện tái dựng và dự báo chuyển động."
+      ],
+      "body": [
+        "Để dạy máy tái dựng, dự báo và bắt chước tương tác người-vật (HOI), cần dữ liệu 4D ghi lại chuyển động của cả người và vật. Các bộ dữ liệu 4D HOI hiện có còn nhỏ, vì phụ thuộc vào marker, cảm biến đeo hoặc gán nhãn thủ công.",
+        "## Bộ dữ liệu và pipeline",
+        "FORM-HOI được thu không dùng marker hay cảm biến đeo. Bộ dữ liệu gồm 43,6 giờ video đa góc lập thể, ghi 50 người tương tác với 96 đồ vật thường ngày. Một pipeline tự động hợp nhất dự đoán theo từng góc nhìn của các mô hình nền tảng thị giác, tạo ra chuyển động toàn thân và quỹ đạo 6-DoF theo đơn vị mét của vật thể.",
+        "Các kiểm tra tự động và một bước duyệt nhẹ bởi người sẽ đánh dấu các đoạn lỗi, mà không sửa tư thế nào. So với mocap dùng marker, nhãn đạt độ chính xác cỡ centimet.",
+        "## Ứng dụng",
+        "Nhóm đưa các tương tác sang robot hình người và học chính sách loco-manipulation trong mô phỏng vật lý, có được quỹ đạo chính sách thành công cho mọi đồ vật. Huấn luyện với FORM-HOI cải thiện khả năng khái quát chéo miền của các phương pháp tái dựng 4D HOI và dự báo chuyển động, đồng thời làm việc học chính sách cho robot hình người đáng tin cậy hơn rõ rệt.",
+        "> Các số liệu và kết luận do nhóm tác giả tự công bố."
+      ],
+      "glossary": [
+        {
+          "term": "HOI (Human-Object Interaction)",
+          "explain": "Tương tác giữa người và đồ vật, ví dụ cầm, nhấc, di chuyển."
+        },
+        {
+          "term": "4D",
+          "explain": "Dữ liệu 3D thay đổi theo thời gian."
+        },
+        {
+          "term": "6-DoF",
+          "explain": "Sáu bậc tự do của vật thể: ba chiều vị trí và ba chiều xoay."
+        },
+        {
+          "term": "Loco-manipulation",
+          "explain": "Kỹ năng robot vừa di chuyển vừa thao tác với đồ vật."
+        }
+      ]
+    }
+  ]
+}
