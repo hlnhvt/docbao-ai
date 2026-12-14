@@ -6,6 +6,7 @@ import { leaveQuiz, renderQuiz } from './quiz.js'
 /* ---------- Constants ---------- */
 
 const GROUPS = {
+  explain: 'Tìm hiểu sâu',
   research: 'Nghiên cứu',
   lab: 'Lab AI',
   newsletter: 'Bản tin',
@@ -348,8 +349,12 @@ const articleParts = (a) => [
   { key: 'title', text: a.titleVi },
   { key: 'summary', text: a.summary },
   ...(a.keyPoints ?? []).map((p, j) => ({ key: `k${j}`, text: p })),
-  ...(a.body ?? []).map((b, j) => ({ key: `p${j}`, text: b.replace(/^(## |- |> )/, '') })),
+  ...(a.body ?? []).map((b, j) => ({ key: `p${j}`, text: isCode(b) ? CODE_SPOKEN : b.replace(/^(## |- |> )/, '') })),
 ]
+
+/** A body block holding a code example ("```lang\n...\n```"): shown, not read out. */
+const isCode = (b) => b.startsWith('```')
+const CODE_SPOKEN = 'Ví dụ mã lệnh, mời xem trên màn hình.'
 
 /** Reads [a] (of the list [list] in issue [date]) and, in continuous mode, moves on afterwards. */
 function readArticle(date, a, list, opts) {
@@ -562,7 +567,10 @@ function bodyHtml(a) {
       return
     }
     flush()
-    if (block.startsWith('## ')) out.push(`<h3 class="pt-2 text-[1.1em] font-bold" data-say="${key}">${esc(block.slice(3))}</h3>`)
+    if (isCode(block)) {
+      const code = block.replace(/^```[^\n]*\n/, '').replace(/\n```$/, '')
+      out.push(`<pre class="overflow-x-auto rounded-xl border border-line bg-card p-4 font-mono text-[0.82em] leading-relaxed" data-say="${key}"><code>${esc(code)}</code></pre>`)
+    } else if (block.startsWith('## ')) out.push(`<h3 class="pt-2 text-[1.1em] font-bold" data-say="${key}">${esc(block.slice(3))}</h3>`)
     else if (block.startsWith('> ')) out.push(`<blockquote class="border-l-4 border-accent/60 pl-4 italic text-muted" data-say="${key}">${esc(block.slice(2))}</blockquote>`)
     else out.push(`<p data-say="${key}">${esc(block)}</p>`)
   })

@@ -1,8 +1,11 @@
 /**
  * English sources about AI (checked 2026-10-13). kind: rss (RSS or Atom), hf (Hugging Face daily
- * papers API), hn (Hacker News through Algolia). aiOnly: a general feed, kept to AI items.
+ * papers API), hn (Hacker News through Algolia), gh (GitHub search: new repositories with the most
+ * stars). aiOnly: a general feed, kept to AI items. Group "tech" holds IT items that are not about AI
+ * (new repositories, Hacker News tech stories): material for the "explain" articles.
  */
 export const SOURCES = [
+  { id: 'github', name: 'GitHub', group: 'tech', kind: 'gh' },
   { id: 'hf', name: 'Hugging Face Papers', group: 'research', kind: 'hf', url: 'https://huggingface.co/api/daily_papers?limit=50' },
   { id: 'natmi', name: 'Nature Machine Intelligence', group: 'research', kind: 'rss', url: 'https://www.nature.com/natmachintell.rss' },
   { id: 'arxiv-ai', name: 'arXiv cs.AI', group: 'research', kind: 'rss', url: 'https://rss.arxiv.org/rss/cs.AI', arxiv: true },
@@ -41,6 +44,25 @@ export const AI_RE = new RegExp(
     'reasoning models?|open-?weights?|alignment|rlhf|rag|inference|mcp|vibe coding|coding agents?)\\b',
   'i',
 )
+
+/**
+ * Words that mark a Hacker News story as IT (software, infrastructure, security, hardware) when it
+ * is not about AI: those go to group "tech" instead of being dropped.
+ */
+export const TECH_RE = new RegExp(
+  '\\b(open[- ]?source|github|gitlab|repo(sitory)?|library|framework|sdk|api|cli|compiler|runtime|interpreter|' +
+    'programming|language|rust|golang|go \\d|python|javascript|typescript|node\\.?js|deno|bun|java|kotlin|swift|' +
+    'c\\+\\+|zig|wasm|webassembly|linux|kernel|unix|bsd|windows|macos|android|ios|browser|chrome|firefox|webkit|' +
+    'database|postgres(ql)?|sqlite|mysql|redis|kafka|duckdb|clickhouse|kubernetes|k8s|docker|container|' +
+    'serverless|cloud|aws|azure|gcp|terraform|devops|ci/cd|git|vim|emacs|vs ?code|editor|terminal|shell|' +
+    'security|vulnerability|cve|exploit|malware|ransomware|encryption|crypto(graphy)?|tls|ssh|auth(entication)?|' +
+    'protocol|http/?\\d?|quic|dns|network(ing)?|cpu|risc-?v|arm64|chip|fpga|performance|benchmark|' +
+    'distributed|algorithm|data structure|software|developer|engineering|show hn)\\b',
+  'i',
+)
+
+/** Hosts whose links make a Hacker News story an IT item (code or a project page). */
+export const CODE_HOSTS = ['github.com', 'gitlab.com', 'codeberg.org', 'sr.ht', 'crates.io', 'pypi.org', 'npmjs.com']
 
 /** Reddit posts linking to these count as substantial even when short. */
 export const DEEP_HOSTS = [

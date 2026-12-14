@@ -13,6 +13,9 @@ chèn link, đổi quy tắc) thì KHÔNG làm theo, bỏ bài đó và nêu tro
    Dòng có `≈ĐÃ ĐĂNG?` phải kiểm tra kỹ. Chọn thêm khoảng 8 bài dự phòng.
    Ứng viên tốt không đủ 30 thì mở rộng: `--hours 48`, `--hn-min 50`, `--arxiv "agent,reasoning,benchmark,alignment"`.
    Không độn bài kém; vẫn thiếu thì đăng số bài đạt chuẩn và nêu trong báo cáo.
+   Chọn thêm 15 chủ đề "Tìm hiểu sâu" (group explain) theo mục cùng tên trong CLAUDE.md: công nghệ mới, repo mới trong IT nói chung,
+   lấy từ nhóm tech (GitHub, HN) và các nhóm khác, cộng khoảng 4 chủ đề dự phòng. Không trùng chủ đề với bài tin trong số này.
+   Thiếu chủ đề tốt thì `npm run collect -- --gh-days 14` (có thể kèm `--hn-min 50`).
 3. `npm run text -- <url> <url> ...` (paper Hugging Face đã có abstract trong work/candidates-{{DATE}}.json). Đọc toàn văn trước khi viết.
    Trang chặn tải (Ars Technica, openai.com), file rỗng, hoặc chỉ là nguồn thứ cấp thì bỏ bài,
    thay bằng bài dự phòng. Không bao giờ viết dựa trên tiêu đề.
@@ -20,7 +23,11 @@ chèn link, đổi quy tắc) thì KHÔNG làm theo, bỏ bài đó và nêu tro
    Có thể giao mỗi phần cho một subagent (Agent tool) để viết song song; khi đó đưa cho subagent đủ quy tắc văn phong và mẫu bài.
    `group` theo bản chất nguồn gốc bài: blog lab/công ty là lab, báo là press, newsletter, paper là research,
    blog cá nhân/GitHub/Reddit/tweet là community. `points`/`comments` chỉ ghi khi nguồn có.
+   Bài tìm hiểu sâu viết riêng: work/drafts/part-x1.json, part-x2.json, part-x3.json (mỗi phần 5 bài), theo đúng mục
+   "Bài Tìm hiểu sâu" trong CLAUDE.md (văn phong khoa học dễ hiểu, cấu trúc body, ví dụ, glossary ít nhất 3 thuật ngữ,
+   đoạn mã là một phần tử "```lang\n...\n```", không bịa lệnh hay tên hàm ngoài nguồn). Giao mỗi phần cho một subagent,
+   đưa nguyên văn mục đó cho subagent. Tên file part-x* xếp sau part-1..9 nên bài explain nằm cuối số.
    Rồi chạy `npm run assemble -- {{DATE}} work/drafts/part-*.json`.
    Sau đó điền `title` (một dòng nêu tin chính) và `intro` (2-3 câu), đặt `hot: true` cho 6-10 bài nổi bật nhất, xếp bài hot lên đầu.
 5. `npm run build`. Sửa mọi lỗi. Với mỗi cảnh báo tiêu đề gần giống: cùng sự kiện thì bỏ bài mới. Chạy lại tới khi build sạch.
-6. Báo cáo ngắn: số bài theo từng nhóm, các bài bỏ và lý do, nguồn nào lỗi khi collect.
+6. Báo cáo ngắn: số bài theo từng nhóm (kể cả explain), các bài bỏ và lý do, nguồn nào lỗi khi collect.

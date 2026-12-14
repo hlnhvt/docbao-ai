@@ -1,14 +1,17 @@
 /**
  * Collects today's candidates from every source, keeps the substantial AI items, scores them and
- * writes work/candidates-<date>.json for the editor (Claude) to pick from.
+ * writes work/candidates-<date>.json for the editor (Claude) to pick from. Also keeps IT items that
+ * are not about AI (new GitHub repositories, Hacker News tech stories) in group "tech", as material
+ * for the "explain" articles.
  *
  *   npm run collect                     # last 36 hours
  *   npm run collect -- --hours 48
  *   npm run collect -- --arxiv "agent,reasoning,speech"   # also scan arXiv for these words
+ *   npm run collect -- --gh-days 3      # GitHub: repositories created in the last 3 days (default 7)
  */
 import { XMLParser } from 'fast-xml-parser'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { SOURCES, AI_RE, DEEP_HOSTS, MEDIA_HOSTS } from './sources.mjs'
+import { SOURCES, AI_RE, TECH_RE, CODE_HOSTS, DEEP_HOSTS, MEDIA_HOSTS } from './sources.mjs'
 import { canonical, publishedList, titleSimilarity, todayVn, daysBefore } from './dedup.mjs'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36'
@@ -24,6 +27,8 @@ const SINCE = Date.now() - HOURS * 3600e3
 const ARXIV_WORDS = String(arg('--arxiv', '')).split(',').map((w) => w.trim().toLowerCase()).filter(Boolean)
 const REDDIT_MIN_CHARS = Number(arg('--reddit-min', 1200))
 const HN_MIN_POINTS = Number(arg('--hn-min', 80))
+const GH_DAYS = Number(arg('--gh-days', 7))
+const GH_MIN_STARS = Number(arg('--gh-min', 100))
 const today = todayVn()
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -143,11 +148,42 @@ async function fetchHn() {
   }))
 }
 
+/**
+ * New repositories with the most stars (GitHub search API, no token: 10 searches a minute, one is
+ * used). A repository is dated by its creation; the window is --gh-days, not --hours, since a
+ * repository usually takes a few days to gather stars.
+ */
+async function fetchGithub() {
+  const since = new Date(Date.now() - GH_DAYS * 86400e3).toISOString().slice(0, 10)
+  const q = encodeURIComponent(`created:>=${since} stars:>=${GH_MIN_STARS} fork:false archived:false`)
+  const r = await fetch(`https://api.github.com/search/repositories?q=${q}&sort=stars&order=desc&per_page=50`, {
+    headers: { 'User-Agent': 'docbao-ai-collector', Accept: 'application/vnd.github+json' },
+    signal: AbortSignal.timeout(25000),
+  })
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  return (JSON.parse(await r.text()).items ?? []).map((g, rank) => ({
+    source: 'GitHub', sourceId: 'github', group: 'tech',
+    title: `${g.full_name}${g.description ? `: ${g.description}` : ''}`,
+    url: g.html_url, publishedAt: g.created_at, points: g.stargazers_count ?? 0, comments: 0, rank,
+    text: [g.description, g.language && `Ngôn ngữ: ${g.language}`, g.topics?.length && `Chủ đề: ${g.topics.join(', ')}`,
+      g.homepage && `Trang chủ: ${g.homepage}`, g.license?.spdx_id && `Giấy phép: ${g.license.spdx_id}`]
+      .filter(Boolean).join('\n'),
+    discussionUrl: null, arxivId: null,
+  }))
+}
+
 /* ---------- filters ---------- */
 
 function keep(c, src) {
   if (!c.title || !c.url) return false
+  if (src.kind === 'gh') return true
   if (src.kind !== 'hf' && Date.parse(c.publishedAt) < SINCE) return false
+  if (src.kind === 'hn' && !AI_RE.test(`${c.title} ${c.url}`)) {
+    // Not about AI: kept as an IT item when it links to code or talks about software
+    if (!(matchesHost(host(c.url), CODE_HOSTS) || TECH_RE.test(c.title))) return false
+    c.group = 'tech'
+    return true
+  }
   if (src.aiOnly && !AI_RE.test(`${c.title} ${src.kind === 'hn' ? c.url : ''}`)) return false
   if (src.arxiv) {
     if (!ARXIV_WORDS.length) return false
@@ -177,6 +213,7 @@ for (const src of SOURCES) {
     let items
     if (src.kind === 'hf') items = parseHf(await get(src.url))
     else if (src.kind === 'hn') items = await fetchHn()
+    else if (src.kind === 'gh') items = await fetchGithub()
     else {
       if (src.reddit) {
         const wait = 3000 - (Date.now() - lastReddit)
@@ -228,7 +265,8 @@ const fresh = [...byKey.values()].filter((c) => {
 const now = Date.now()
 const candidates = fresh.map((c) => {
   const ageH = (now - Date.parse(c.publishedAt)) / 3600e3
-  const pts = c.sourceId === 'hn' ? Math.min(c.points / 100, 4) : c.sourceId === 'hf' ? Math.min(c.points / 15, 4) : 0
+  const pts = c.sourceId === 'hn' ? Math.min(c.points / 100, 4) : c.sourceId === 'hf' ? Math.min(c.points / 15, 4)
+    : c.sourceId === 'github' ? Math.min(c.points / 500, 4) : 0
   const reddit = c.group === 'community' && c.rank != null ? Math.max(0, 2 - c.rank / 5) : 0
   const score = 1 + 2.5 * c.alsoIn.length + pts + reddit + 2 * Math.max(0, 1 - ageH / 48)
   return { ...c, score: Math.round(score * 10) / 10, text: c.text.slice(0, 4000) }

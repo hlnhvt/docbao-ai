@@ -61,9 +61,14 @@ for (const url of urls) {
       body = [...frag.querySelectorAll(BLOCKS)]
         .filter((el) => !el.querySelector(BLOCKS))
         .map((el) => {
+          const tag = el.tagName.toLowerCase()
+          // Code keeps its lines, so examples can be quoted (READMEs, docs)
+          if (tag === 'pre') {
+            const code = el.textContent.replace(/\s+$/gm, '').replace(/^\n+|\n+$/g, '')
+            return code ? '```\n' + code + '\n```' : ''
+          }
           const t = el.textContent.replace(/\s+/g, ' ').trim()
           if (!t) return ''
-          const tag = el.tagName.toLowerCase()
           if (/^h\d$/.test(tag)) return `## ${t}`
           if (tag === 'li') return `- ${t}`
           return t

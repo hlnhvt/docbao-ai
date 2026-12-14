@@ -16,7 +16,13 @@ import {
   ISSUES_DIR, KEEP_DAYS, SEEN_DAYS, articleKeys, daysBefore, loadIssues, loadSeen, saveSeen, titleSimilarity, todayVn,
 } from './dedup.mjs'
 
-const GROUPS = new Set(['research', 'lab', 'newsletter', 'press', 'community'])
+const GROUPS = new Set(['explain', 'research', 'lab', 'newsletter', 'press', 'community'])
+/** "explain": in-depth articles on a new technology or repository of the day (see CLAUDE.md). */
+const EXPLAIN_PER_ISSUE = 15
+const EXPLAIN_MIN_BODY = 8
+const EXPLAIN_MIN_TERMS = 3
+/** A body block that is a code example: "```lang\n...\n```" in one string. */
+const CODE_BLOCK = /^```[\w+#.-]*\n[\s\S]*\n```$/
 const SERIES_DIR = 'public/data/series'
 const QUIZ_DIR = 'public/data/quiz'
 const QUIZ_TYPES = new Set(['single', 'multi', 'truefalse', 'match', 'order'])
@@ -81,6 +87,14 @@ for (const { file, date } of await loadIssues()) {
     if (!Array.isArray(a.body) || !a.body.length) err(`${at}: body must be a non-empty list of paragraphs`)
     if (a.keyPoints && !Array.isArray(a.keyPoints)) err(`${at}: keyPoints must be a list`)
     if (a.glossary && !a.glossary.every((g) => g.term && g.explain)) err(`${at}: glossary items need term and explain`)
+    if (Array.isArray(a.body)) {
+      for (const b of a.body) if (typeof b === 'string' && b.startsWith('```') && !CODE_BLOCK.test(b))
+        err(`${at}: code block must be one string "\`\`\`lang\\n...\\n\`\`\`"`)
+    }
+    if (a.group === 'explain') {
+      if (!Array.isArray(a.body) || a.body.length < EXPLAIN_MIN_BODY) err(`${at}: explain article needs at least ${EXPLAIN_MIN_BODY} body blocks`)
+      if (!Array.isArray(a.glossary) || a.glossary.length < EXPLAIN_MIN_TERMS) err(`${at}: explain article needs at least ${EXPLAIN_MIN_TERMS} glossary terms`)
+    }
 
     for (const k of articleKeys(a)) {
       if (byKey.has(k)) err(`${at}: trùng bài ${byKey.get(k)} (${k})`)
@@ -92,6 +106,8 @@ for (const { file, date } of await loadIssues()) {
     }
     titles.push({ ref, titleEn: a.titleEn })
   }
+  const explained = (issue.articles ?? []).filter((a) => a.group === 'explain').length
+  if (date === today && explained < EXPLAIN_PER_ISSUE) warnings.push(`${file}: ${explained}/${EXPLAIN_PER_ISSUE} bài tìm hiểu sâu (explain)`)
   issues.push({ date, title: issue.title, intro: issue.intro ?? '', count: issue.articles?.length ?? 0 })
 }
 

@@ -2,9 +2,12 @@
 
 Web app tĩnh (Vite + Tailwind + JS thuần, localStorage) đọc điểm tin AI mỗi ngày bằng tiếng Việt.
 Nội dung là các file JSON trong `public/data/issues/`, do Claude biên tập.
-Tác vụ "DocBaoAI daily" của Windows Task Scheduler chạy `scripts/daily.ps1` lúc 6:00 sáng mỗi ngày: xoá số cũ, gọi
-`claude -p` (Sonnet) làm số mới theo `scripts/daily-prompt.md` (CLI quá cũ thì tự `claude update` rồi thử lại một lần),
-rồi nếu kiểm tra đạt thì commit riêng `public/data` và `data` và push `main`. Log ở `work/logs/`.
+Tác vụ "DocBaoAI daily" của Windows Task Scheduler chạy `scripts/daily.ps1` lúc 6:00 sáng mỗi ngày (chạy lại lúc 9:00,
+13:00, 19:00 nếu chưa có số): xoá số cũ, gọi `claude -p` (Sonnet) làm số mới theo `scripts/daily-prompt.md`
+(claude.exe hỏng, thiếu hoặc quá cũ thì tự cài lại bằng npm, kiểm tra `--version`, rồi thử lại một lần),
+rồi nếu kiểm tra đạt thì commit riêng `public/data` và `data` và push `main`. Không làm được số thì hiện thông báo Windows.
+Log ở `work/logs/`. Quyền của Claude chạy nền ở `scripts/daily-settings.json` (luật đường dẫn phải viết `Edit(...)`, không `Write(...)`).
+`daily.ps1` phải lưu UTF-8 có BOM (PowerShell 5.1).
 Vercel tự build và triển khai. Cũng có thể làm số bằng tay khi người dùng yêu cầu.
 
 ## Quy trình mỗi ngày ("làm số hôm nay", "cập nhật tin")
@@ -19,6 +22,7 @@ Vercel tự build và triển khai. Cũng có thể làm số bằng tay khi ng�
    **Không trùng nội dung**: mỗi sự kiện chỉ một bài, kể cả khi nhiều nguồn cùng đưa (chọn nguồn đầy đủ nhất,
    nguồn khác chỉ nhắc trong thân bài). Đối chiếu với `work/published-recent.txt`: sự kiện đã đăng thì bỏ,
    trừ khi có diễn biến mới thật sự (khi đó tiêu đề và tóm tắt phải nói rõ diễn biến mới).
+   Rồi chọn thêm **15 chủ đề "Tìm hiểu sâu"** (mục dưới), ngoài 30-40 bài tin.
 3. `npm run text -- <url> <url> ...` để lấy toàn văn vào `work/text/`. Đọc từng file trước khi viết.
    Paper Hugging Face: abstract đã có trong file candidates. Trang chặn tải (Ars Technica) thì thử WebFetch;
    không đọc được nguồn thì **bỏ bài**, không viết dựa trên tiêu đề.
@@ -40,12 +44,43 @@ Vercel tự build và triển khai. Cũng có thể làm số bằng tay khi ng�
   Tin cáo buộc hình sự: ghi rõ là cáo buộc. Bài Reddit/HN: ghi là chia sẻ của người dùng, chưa kiểm chứng.
 - Nhận định riêng của người biên tập phải mở đầu bằng “Gợi ý của người biên tập:”.
 
+## Bài "Tìm hiểu sâu" (`group: "explain"`)
+
+Mỗi số có **15 bài** giới thiệu chi tiết một công nghệ mới, một repo mới, hoặc một kỹ thuật vừa xuất hiện trong ngày,
+thuộc lĩnh vực IT nói chung (không chỉ AI). Tab "Tìm hiểu sâu" trên web. App Android (D:\DocBao, từ 3.4) đọc tiêu đề
+và tóm tắt của chúng trong "Nghe tin nổi bật", sau các tin `hot`, và hiện khối mã ở màn hình đọc (`DocBaoAi.kt`).
+
+- **Chọn chủ đề**: nhóm `tech` của collect (repo GitHub mới nhiều sao, tin công nghệ HN), repo đi kèm paper HF (`github`),
+  công cụ, thư viện, giao thức, mô hình mới trong các nhóm khác. Ưu tiên thứ người làm IT dùng được hoặc cần hiểu.
+  Bỏ: repo chỉ là danh sách link (awesome-*), repo mẫu, repo quảng cáo, repo chưa có README rõ ràng, repo có dấu hiệu
+  thổi sao (nhiều sao nhưng không có mã thật, tài khoản mới), bot kiếm tiền/trading/crypto, công cụ gỡ kiểm duyệt,
+  vượt bản quyền, tấn công hoặc phần mềm độc hại.
+  Không lặp chủ đề đã có trong `work/published-recent.txt`. Một chủ đề đã có bài tin trong số này thì chỉ viết một
+  trong hai: bài tìm hiểu sâu thay cho bài tin (cùng `url` sẽ bị chặn trùng).
+- **Nguồn**: `npm run text -- <url>` với trang repo GitHub (lấy README), trang tài liệu, blog giới thiệu, paper.
+  Chỉ viết điều nguồn nói. Không bịa lệnh cài đặt, tên hàm, cờ dòng lệnh, số liệu hiệu năng: chỉ dùng khi có trong nguồn.
+- **Văn phong khoa học, dễ hiểu**: viết cho kỹ sư IT chưa biết công nghệ này. Đi từ vấn đề tới giải pháp.
+  Mỗi khái niệm mới giải thích ngay lần đầu xuất hiện, kèm phép so sánh đời thường khi khó hình dung.
+  Phân biệt rõ điều tác giả tuyên bố và điều đã được kiểm chứng.
+- **Cấu trúc `body`** (ít nhất 8 khối, thường 12-20; khoảng 5-8 phút đọc, `readMinutes` ghi đúng):
+  `## Vấn đề cần giải quyết`, `## Cách hoạt động`, `## Ví dụ`, `## So với cách làm cũ / công cụ tương tự`,
+  `## Khi nào nên dùng, hạn chế`, `## Bắt đầu thử` (nếu nguồn có hướng dẫn). Có thể đổi tên mục cho hợp chủ đề.
+- **Ví dụ**: khi giúp hiểu nhanh hơn thì thêm ví dụ: tình huống cụ thể, hoặc đoạn mã ngắn lấy hoặc rút gọn từ nguồn.
+  Đoạn mã là **một phần tử** của `body`: `"```python\nimport x\nx.run()\n```"` (mở bằng ```` ```ngôn-ngữ ````, đóng bằng ```` ``` ````,
+  xuống dòng bằng `\n`). Tối đa khoảng 15 dòng. Mã được hiển thị, không được đọc to: đoạn văn ngay trước phải nói đoạn mã làm gì.
+- **`glossary` bắt buộc, ít nhất 3 thuật ngữ** (thường 4-8): thuật ngữ chuyên môn trong bài, giải thích 1-2 câu dễ hiểu.
+- `source` là nơi công bố (GitHub, blog dự án...), `url` là trang gốc (trang repo). `hot: false`.
+  `points` là số sao GitHub hoặc điểm HN nếu có. `tags` gồm lĩnh vực (ví dụ `database`, `security`, `rust`).
+- Đặt 15 bài explain **sau các bài tin** trong file. `npm run build` cảnh báo khi số hôm nay có ít hơn 15 bài,
+  báo lỗi khi bài explain thiếu thuật ngữ hoặc quá ngắn. Thiếu chủ đề tốt thì mở rộng `--gh-days 14`, `--hn-min 50`;
+  vẫn thiếu thì đăng số bài đạt chuẩn, không độn.
+
 ## Mẫu một bài
 
 ```json
 {
   "id": "chu-thuong-va-gach-noi",
-  "group": "research | lab | newsletter | press | community",
+  "group": "research | lab | newsletter | press | community | explain",
   "source": "Tên nguồn",
   "url": "https://bai-goc",
   "discussionUrl": "https://news.ycombinator.com/item?id=... (tuỳ chọn)",
