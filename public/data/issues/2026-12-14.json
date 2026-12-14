@@ -1352,6 +1352,1520 @@
           "explain": "Kỹ năng robot vừa di chuyển vừa thao tác với đồ vật."
         }
       ]
+    },
+    {
+      "id": "tear-kiem-thu-mo-phong-tat-dinh",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/tear",
+      "points": 1758,
+      "publishedAt": "2026-12-10T17:27:35Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "testing",
+        "concurrency",
+        "typescript",
+        "rust",
+        "swift"
+      ],
+      "titleEn": "tear: Deterministic simulation and model-based testing. Verify your code.",
+      "titleVi": "tear: bộ công cụ kiểm thử mô phỏng tất định và kiểm thử theo mô hình, chuyên bắt lỗi tranh chấp và lỗi trạng thái",
+      "summary": "tear là bộ công cụ kiểm thử mã nguồn mở dùng để tìm lỗi tranh chấp, lỗi trạng thái và lỗi giao thức trong phần mềm thật. Nó chạy các thao tác của người dùng theo hàng nghìn thứ tự khác nhau trên mã thật, tự rút gọn lỗi về chuỗi bước ngắn nhất và cấp một mã phát lại để tái hiện đúng lỗi đó trên bất kỳ máy nào. Công cụ hỗ trợ TypeScript, Rust, Swift, Kotlin, cả ứng dụng di động, và có sẵn skill cho coding agent.",
+      "keyPoints": [
+        "tear chạy các thao tác người dùng theo hàng nghìn thứ tự trên mã thật và kiểm tra các quy tắc bất biến sau mỗi bước.",
+        "Nhờ đóng vai mạng, đồng hồ và bộ lập lịch, tear làm cho cả một hệ thống nhiều thành phần chạy tất định, nên lỗi tái hiện được.",
+        "Mỗi lỗi được rút gọn về đầu vào hoặc chuỗi bước ngắn nhất và đi kèm một replay token để phát lại chính xác.",
+        "Kiểm thử dựa trên thuộc tính chạy trong test runner sẵn có của TypeScript, Rust và Swift, dùng chung một engine.",
+        "Dự án có agent skill để coding agent tự viết test đầu tiên, chứng minh test bắt được lỗi cài sẵn và đưa lệnh phát lại."
+      ],
+      "body": [
+        "tear là một bộ công cụ kiểm thử mã nguồn mở (giấy phép MIT) trên GitHub, thuộc tài khoản anomalyco. Mục tiêu của nó là ba loại lỗi khó bắt nhất: lỗi tranh chấp khi nhiều việc chạy cùng lúc, lỗi trạng thái và lỗi giao thức giữa các thành phần. tear làm việc với ứng dụng thật: một tiến trình, cả hệ thống nhiều ứng dụng, một thành phần trong trình duyệt, hoặc ứng dụng trên điện thoại và máy ảo.",
+        "## Vấn đề cần giải quyết",
+        "Hãy hình dung hai người cùng đặt chiếc ghế cuối cùng của một chuyến bay. Cả hai cùng thấy ghế còn trống, rồi cả hai cùng bấm đặt. Kết quả là một ghế bán cho hai người. Đây là lỗi “kiểm tra rồi mới làm” (check-then-act): giữa lúc kiểm tra và lúc hành động, trạng thái đã bị người khác thay đổi.",
+        "Lỗi kiểu này chỉ xuất hiện khi các thao tác xen nhau theo một thứ tự rất cụ thể. Unit test thông thường chạy một thứ tự cố định nên hiếm khi gặp. Khi lỗi lộ ra trên môi trường thật thì lại khó tái hiện, vì chạy lại thì thứ tự đã khác. README của tear nêu ba ví dụ điển hình: check-then-act, cập nhật bị mất (lost update) và một thứ bị nhận hai lần (double claim).",
+        "## Cách hoạt động",
+        "Ý tưởng chính là kiểm thử theo mô hình (model-based testing). Thay vì viết từng ca kiểm thử, bạn mô tả các thao tác mà người dùng hoặc client có thể làm, cùng các quy tắc luôn phải đúng (invariant), ví dụ “số ghế đã bán không vượt quá số ghế có”. tear tự sinh hàng nghìn thứ tự thao tác, chạy chúng trên mã thật và kiểm tra invariant sau mỗi bước.",
+        "- Không dùng mock, trừ các dịch vụ bên ngoài như mô hình ngôn ngữ (LLM) hay cổng thanh toán. Với các dịch vụ đó, tear tự đóng vai thay thế.",
+        "- Chủ động tạo đồng thời: tear có thể chạy nhiều thao tác cùng lúc và tự chọn thứ tự các tác vụ bất đồng bộ (async), để lỗi tranh chấp lộ ra trong lúc kiểm thử thay vì trên production.",
+        "- Mô phỏng cả hệ thống: client với server, trình duyệt với backend, hay Workers với Durable Objects chạy chung, trong đó tear đóng vai mạng, đồng hồ và bộ lập lịch. tear còn có thể chọn thứ tự các câu lệnh gửi tới một máy chủ MySQL thật.",
+        "Điểm then chốt là tính tất định (deterministic). Vì tear nắm mạng, đồng hồ và bộ lập lịch, cùng một đầu vào luôn cho cùng một diễn biến. Giống như có băng ghi hình một trận đấu: muốn xem lại pha phạm lỗi bao nhiêu lần cũng được, và lần nào cũng giống hệt.",
+        "Ngoài ra, tear có kiểm thử dựa trên thuộc tính (property-based testing) cho TypeScript, Rust và Swift: sinh đầu vào ngẫu nhiên, kiểm tra một quy tắc, và chạy ngay trong test runner bạn đang dùng như Bun, Vitest, Jest, node:test, cargo test, Swift Testing hay XCTest. Theo README, cả ba ngôn ngữ dùng chung một engine.",
+        "## Khi tìm ra lỗi",
+        "- Rút gọn (shrinking): tear cắt ca lỗi xuống đầu vào nhỏ nhất hoặc chuỗi bước ngắn nhất vẫn còn lỗi, để bạn bắt đầu gỡ lỗi từ thứ đọc được.",
+        "- Phát lại chính xác: mỗi lỗi có một replay token (dạng tpbt2_… cho property test, tpbt1_… cho model test) gắn với đúng bài test đó. Dán token vào là có lại đúng lỗi, trên máy nào cũng vậy, cho tới khi sửa xong.",
+        "- Trình xem lại: ghi một lần chạy rồi xem từng bước bằng tear view, gồm từng thao tác, phản hồi và ảnh chụp trạng thái. Lệnh tear view --explore cho thấy nhánh nào đã thử, nhánh nào chưa.",
+        "- Dễ đưa vào script: mọi lệnh nhận cờ --json (và --out <FILE>). Mã thoát thống nhất: 0 là đạt, 1 là lỗi hoặc có phản ví dụ, 2 là chưa kết luận được, 3 là lỗi cách dùng hoặc hạ tầng.",
+        "## Ví dụ",
+        "README có sẵn một bài test mẫu về cửa hàng (shop) được cài sẵn một lỗi. Các lệnh dưới đây lần lượt: tạo bài test mẫu, chạy để tìm lỗi đã cài, phát lại lỗi bằng token, chạy 200 lần với bản đã sửa, rồi ghi lại một lần chạy và mở trình xem.",
+        "```bash\nnpx tear init shop && (cd shop && npm install)\nnpx tear test shop/shop.tear.ts --plant-bug\nnpx tear test shop/shop.tear.ts --replay <token>\nnpx tear test shop/shop.tear.ts --fixed --runs 200\nnpx tear test shop/shop.tear.ts --record rec && npx tear view rec\n```",
+        "Ở lệnh thứ hai, tear in ra ca lỗi đã rút gọn kèm lệnh phát lại. Bài test theo mô hình là file *.tear.ts, nhập các hàm test, choice, expect, assert từ gói @anomaly/tear/mbt.",
+        "## Ứng dụng di động",
+        "tear không tự khởi động được ứng dụng trong máy ảo hay điện thoại. Vì vậy cách làm đảo lại: tear lắng nghe trên cổng loopback (ví dụ --listen 127.0.0.1:9000), ứng dụng tự kết nối vào và chào hỏi, sau đó phiên kiểm thử chạy như bình thường. Android dùng adb reverse để chuyển cổng. iOS chạy được trên Simulator; với iPhone thật, README nói repo chưa có lệnh đã kiểm thử để tạo đường hầm ngược.",
+        "## So với cách làm cũ",
+        "- Unit test với mock: kiểm tra từng hàm theo một kịch bản cố định. tear chạy mã thật theo hàng nghìn thứ tự, chỉ thay thế các dịch vụ bên ngoài.",
+        "- Test chập chờn (flaky): lỗi lúc có lúc không, khó tái hiện. Với tear, mỗi lỗi có token để phát lại đúng như lần đầu.",
+        "- Thư viện property-based riêng cho từng ngôn ngữ: tear gom TypeScript, Rust và Swift về một engine, có thêm host cho Kotlin và Android.",
+        "> README không đưa số liệu so sánh hiệu quả với công cụ khác. Khả năng bắt lỗi nêu trong bài là mô tả của nhóm phát triển, chưa có đánh giá độc lập.",
+        "## Khi nào nên dùng, hạn chế",
+        "tear hợp với hệ thống có nhiều thao tác đồng thời, trạng thái dùng chung hoặc nhiều thành phần trao đổi với nhau, như đặt chỗ, giỏ hàng, hàng đợi, đồng bộ client-server. Một số giới hạn README nêu rõ:",
+        "- Lệnh tear test chạy file *.tear.ts trong Bun, nên cần Bun trên PATH, kể cả với dự án Node. Property test thì chạy trong test runner của bạn, không cần Bun.",
+        "- Host Kotlin chưa được phát hành, phải có bản mã nguồn tear để includeBuild.",
+        "- Chưa có lệnh đã kiểm thử cho iPhone thật. Tài liệu chính (“tear book”) chưa có trang riêng, hiện đọc trên GitHub.",
+        "Gợi ý của người biên tập: kiểm thử theo mô hình chỉ mạnh khi bạn viết được invariant đúng cho hệ thống. Đây vẫn là phần việc cần người hiểu nghiệp vụ.",
+        "## Bắt đầu thử",
+        "Với TypeScript, cài gói @anomaly/tear bằng npm install --save-dev @anomaly/tear. Gói này chứa CLI tear và tự chọn bản nhị phân hợp với hệ điều hành, CPU. Với Rust, cài CLI bằng cargo install --locked --git https://github.com/anomalyco/tear tear-cli và dùng crate tear-host. Với Swift, thêm package tear và dùng sản phẩm TearHost (TearPBT cho property test).",
+        "tear có agent skill (thư mục skills/tear) dạy các coding agent như OpenCode, Claude Code, Codex, Cursor cách viết, chạy, đọc và phát lại test. Cài bằng npx skills add anomalyco/tear --skill tear -g, hoặc in skill ra file bằng npx -y @anomaly/tear skill.",
+        "> Gợi ý của người biên tập: README đề nghị dán cho agent một câu lệnh “đọc file SKILL.md trên mạng và làm theo”. Nên tự đọc nội dung skill trước khi để agent làm theo, như với mọi chỉ dẫn lấy từ internet."
+      ],
+      "glossary": [
+        {
+          "term": "Kiểm thử theo mô hình (model-based testing)",
+          "explain": "Cách kiểm thử trong đó bạn mô tả các thao tác có thể xảy ra và quy tắc phải đúng, còn công cụ tự sinh rất nhiều chuỗi thao tác để thử."
+        },
+        {
+          "term": "Kiểm thử dựa trên thuộc tính (property-based testing)",
+          "explain": "Thay vì tự chọn vài đầu vào, bạn nêu một tính chất luôn đúng, công cụ sinh hàng loạt đầu vào ngẫu nhiên để tìm trường hợp vi phạm."
+        },
+        {
+          "term": "Tất định (deterministic)",
+          "explain": "Cùng đầu vào thì luôn cho cùng diễn biến và kết quả. Nhờ vậy một lỗi đã gặp có thể tái hiện y hệt."
+        },
+        {
+          "term": "Invariant",
+          "explain": "Quy tắc phải luôn đúng ở mọi thời điểm, ví dụ số dư tài khoản không âm. tear kiểm tra invariant sau mỗi bước."
+        },
+        {
+          "term": "Race condition (lỗi tranh chấp)",
+          "explain": "Lỗi xảy ra khi kết quả phụ thuộc vào thứ tự ngẫu nhiên của các việc chạy song song, như hai người cùng đặt một ghế."
+        },
+        {
+          "term": "Shrinking",
+          "explain": "Bước tự động thu nhỏ ca lỗi về dạng ngắn gọn nhất vẫn còn lỗi, giúp người gỡ lỗi dễ đọc."
+        },
+        {
+          "term": "Replay token",
+          "explain": "Chuỗi mã tear cấp cho mỗi lỗi. Đưa lại token này cho tear là chạy lại đúng lỗi đó."
+        },
+        {
+          "term": "Agent skill",
+          "explain": "Tập hướng dẫn (thường là file SKILL.md) để coding agent biết cách dùng một công cụ cụ thể."
+        }
+      ]
+    },
+    {
+      "id": "open-factory-spec-dac-ta-nha-may-phan-mem",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/warpdotdev/open-factory-spec",
+      "points": 1276,
+      "publishedAt": "2026-12-09T22:12:08Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "agents",
+        "devops",
+        "specification",
+        "yaml"
+      ],
+      "titleEn": "Open Factory Spec is an open, declarative specification for building software factories.",
+      "titleVi": "Open Factory Spec: đặc tả mở của Warp để mô tả “nhà máy phần mềm” nhiều agent bằng file YAML và Markdown",
+      "summary": "Open Factory Spec là đặc tả mở do Warp công bố, cho phép mô tả cả một hệ thống agent lập trình, gồm agent, quy trình, trigger, môi trường chạy và cách chấm điểm, bằng các file YAML và Markdown trong kho mã. Ý tưởng giống infrastructure as code: cấu hình được review, quản lý phiên bản, đo lường và chia sẻ giữa các đội. Đặc tả mới ở bản v0.1 và hiện do Warp duy trì.",
+      "keyPoints": [
+        "Một “nhà máy phần mềm” là thư mục có file factory.yaml bắt buộc, cùng các thư mục cho worker, runner, automation, skill, scorer và benchmark.",
+        "Mỗi nhà máy có một foreman nhận việc và điều phối, có thể giao cho các worker chuyên trách chạy trong sandbox riêng.",
+        "Blueprint mô tả các công đoạn, điều kiện chuyển bước viết bằng ngôn ngữ tự nhiên và các cổng chờ con người duyệt.",
+        "Scorer dùng LLM-as-a-judge để chấm các lượt chạy, còn benchmark phát lại tác vụ thật ghim theo commit để so sánh cấu hình.",
+        "Đặc tả mới ở v0.1, hiện chỉ Warp Factories được nêu là nơi triển khai."
+      ],
+      "body": [
+        "Open Factory Spec là một đặc tả mở do Warp công bố trên GitHub (giấy phép MIT, phiên bản v0.1). Nó mô tả một “nhà máy phần mềm” (software factory) bằng một bộ file YAML và Markdown đặt trong kho mã, tách khỏi hạ tầng chạy nó.",
+        "## Vấn đề cần giải quyết",
+        "Nhiều đội đang dùng coding agent theo kiểu mỗi người tự cài trên máy mình, kèm prompt và file SKILL.md riêng. Với một agent, cách này ổn. Nhưng khi có nhiều agent chuyên trách, nhiều repo, nhiều trigger và vòng review tương tác với nhau, logic điều phối nằm rải rác trong các đoạn văn mô tả.",
+        "Theo README, khi đó rất khó thấy các phần ghép với nhau ra sao, sửa một bước dễ làm hỏng bước khác, và gần như không biết đổi mô hình hay prompt thì kết quả tốt lên hay kém đi. Vấn đề thứ hai là mỗi đội tự nghĩ ra định dạng cấu hình riêng. Một đặc tả chung cho các đội một ngôn ngữ chung để thảo luận, quản lý phiên bản, làm mẫu và viết công cụ.",
+        "## Ý tưởng: nhà máy dưới dạng mã",
+        "Warp so sánh với infrastructure as code: thay vì bấm tay trên giao diện đám mây, đội viết file cấu hình rồi review và quản lý phiên bản như mã. Open Factory Spec áp dụng cách đó cho hệ thống agent, với ba mục tiêu:",
+        "- Quản lý phiên bản: thay đổi nhà máy được review như mã, có thể so sánh cấu hình giữa các nhánh, rồi giữ lại hoặc quay về sau khi đo.",
+        "- Tái lập: chia sẻ một kiến trúc nhà máy đã chạy tốt sang dự án hoặc đội khác.",
+        "- Cải tiến: đo chất lượng bằng dữ liệu của chính đội, qua chấm điểm LLM-as-a-judge và benchmark.",
+        "## Cấu trúc thư mục",
+        "Một nhà máy là một thư mục. File factory.yaml là bắt buộc, chứa repo, giá trị mặc định, quy tắc quản trị và Blueprint tùy chọn. Sơ đồ dưới đây rút gọn từ README, cho thấy mỗi phần của nhà máy nằm ở đâu:",
+        "```text\nmy-factory/\n├── factory.yaml                     # repositories, defaults, governance, blueprint\n├── stages/<name>.md                 # stage prompts\n├── automations/<name>/automation.md # triggers: events, webhooks, cron\n├── workers/foreman/worker.md        # primary orchestrator\n├── workers/<name>/worker.md         # optional specialist workers\n├── runners/<name>.yaml              # Linux, macOS or Windows sandboxes\n├── webhooks/<name>.yaml\n├── skills/                          # shared Agent Skills (SKILL.md)\n├── scorers/<slug>/scorer.md         # LLM-as-a-judge evaluators\n└── benchmarks/<suite-slug>/suite.yaml\n```",
+        "## Các thành phần chính",
+        "- Worker: một agent làm việc. Nhà máy nào cũng có một foreman (quản đốc) nhận việc và điều phối, cùng các worker chuyên trách tùy chọn như phân loại, lập kế hoạch, lập trình, review.",
+        "- Runner: sandbox trên đám mây chạy Linux, macOS hoặc Windows, cung cấp hệ điều hành, tài nguyên tính toán và lệnh chuẩn bị môi trường để build, test.",
+        "- Automation và webhook: trigger tự đưa việc vào nhà máy theo sự kiện của repo, lịch cron hoặc webhook từ hệ thống bên ngoài. Việc cũng có thể đến trực tiếp từ Slack hay hệ thống quản lý issue.",
+        "- Skill: quy trình và “cẩm nang” dùng lại được, chia sẻ cho cả nhà máy hoặc chỉ cho một worker.",
+        "- Quản trị (governance): danh sách repo, chính sách mạng, liên kết danh tính đám mây, và tham chiếu tới secret mà không lưu giá trị secret trong repo.",
+        "factory.yaml đặt mặc định chung như mô hình và agent harness. Từng worker có thể ghi đè cho vai trò của mình, ví dụ worker review dùng mô hình khác với worker lập trình.",
+        "## Blueprint: quy trình viết bằng ngôn ngữ tự nhiên",
+        "Mặc định, worker tự quyết cách làm một việc. Đội muốn quy trình chặt hơn thì khai báo Blueprint trong factory.yaml, gồm ba khái niệm:",
+        "- Stage (công đoạn): việc agent làm tại một “trạm”, như phân loại, viết spec, lập trình, review.",
+        "- Transition (chuyển bước): quy tắc chuyển sang công đoạn tiếp theo, viết bằng ngôn ngữ tự nhiên để agent tự phán đoán.",
+        "- Gate (cổng duyệt): điểm dừng chờ con người góp ý hoặc phê duyệt rồi mới đi tiếp.",
+        "Có thể hình dung như dây chuyền trong xưởng, nhưng người chuyển hàng giữa các trạm là một quản đốc biết suy nghĩ: luật được ghi bằng lời, không phải công tắc cứng. Đoạn YAML dưới đây rút gọn từ ví dụ trong README: công đoạn triage đánh giá phạm vi rồi chọn đi tiếp tới spec hoặc implement; công đoạn spec có cổng duyệt khi thay đổi chạm tới schema cơ sở dữ liệu hoặc API công khai.",
+        "```yaml\nblueprint:\n  worker: foreman\n  stages:\n    triage:\n      worker: task-worker\n      prompt: Research and assess the scope of the incoming task.\n      to:\n        - stage: spec\n          when: A spec is needed, or the requester asked for one.\n        - stage: implement\n          when: Well-defined single-service change, no spec needed.\n    spec:\n      gates:\n        schema_signoff:\n          when: The proposed change modifies a database schema or public API contract.\n```",
+        "Luồng công việc tách khỏi nơi chạy và mô hình dùng. Nhiều công đoạn có thể dùng chung một worker để giữ ngữ cảnh trong một cuộc hội thoại, hoặc chia cho các worker riêng với mô hình, skill và sandbox riêng. Foreman vẫn dùng phán đoán của mình, nên có thể bỏ qua một bước khi yêu cầu đề nghị như vậy.",
+        "## Đo và cải tiến nhà máy",
+        "- Scorer: dùng LLM-as-a-judge, tức là cho một mô hình ngôn ngữ chấm điểm theo bộ tiêu chí, để chấm các cuộc hội thoại agent đã xong về chất lượng mã, độ phủ test và hiệu quả.",
+        "- Benchmark: phát lại các tác vụ lập trình thật lấy từ repo của đội, ghim theo commit SHA cụ thể, để so sánh mô hình, harness và cấu hình nhà máy về chất lượng và chi phí trước khi triển khai thay đổi.",
+        "## So với cách làm cũ",
+        "- Agent cục bộ trên từng máy: mỗi người một cấu hình, khó chia sẻ và khó đo. Đặc tả gom về một định nghĩa chung trong repo.",
+        "- Prompt và SKILL.md rời rạc: vẫn dùng được (thư mục skills/), nhưng phần điều phối được tách ra thành Blueprint có cấu trúc.",
+        "- Định dạng tự chế của từng đội: đặc tả có JSON Schema để trình soạn thảo gợi ý và kiểm tra lỗi.",
+        "> README không đưa số liệu hiệu quả nào. Các lợi ích nêu trên là mục tiêu thiết kế do Warp mô tả.",
+        "## Khi nào nên dùng, hạn chế",
+        "- Đặc tả mới ở v0.1, do Warp xây từ kinh nghiệm vận hành nhà máy phần mềm của họ và hiện do Warp duy trì. Warp nói sẽ dần mở cho cộng đồng cùng phát triển.",
+        "- README chỉ nêu một nơi triển khai là Warp Factories, dịch vụ đám mây của Warp. Đặc tả cho phép người khác viết runtime, tích hợp editor hay kiểm tra CI tương thích, nhưng README chưa nêu runtime độc lập nào.",
+        "Gợi ý của người biên tập: cấu trúc này hợp với đội đã chạy nhiều agent và muốn quản lý chúng như một hệ thống. Với một người dùng một agent, nó có thể nặng nề. Transition viết bằng lời thì linh hoạt nhưng kém chắc chắn hơn luật cứng, nên các cổng duyệt của con người vẫn quan trọng.",
+        "## Bắt đầu thử",
+        "README trỏ tới bốn nguồn: SPEC.md (quy tắc đầy đủ của v0.1 về bố cục thư mục, định dạng file, kế thừa và cách chạy Blueprint), kho nhà máy mẫu, thư mục docs/ hướng dẫn từng thành phần, và thư mục schemas/ chứa JSON Schema. Muốn chạy thật trên đám mây thì xem tài liệu Warp Factories."
+      ],
+      "glossary": [
+        {
+          "term": "Software factory (nhà máy phần mềm)",
+          "explain": "Hệ thống gồm nhiều agent, quy trình và môi trường chạy được gom vào một cấu hình chung để cả đội cùng làm phần mềm."
+        },
+        {
+          "term": "Đặc tả khai báo (declarative specification)",
+          "explain": "Cách mô tả hệ thống cần trông như thế nào, thay vì viết từng bước phải làm. Công cụ đọc mô tả và tự thực hiện."
+        },
+        {
+          "term": "Infrastructure as code",
+          "explain": "Quản lý hạ tầng máy chủ, mạng bằng file cấu hình trong kho mã, được review và quản lý phiên bản như mã nguồn."
+        },
+        {
+          "term": "Foreman",
+          "explain": "Agent quản đốc trong nhà máy: nhận việc đầu vào và giao cho các worker phù hợp."
+        },
+        {
+          "term": "Runner",
+          "explain": "Sandbox cô lập trên đám mây, nơi mỗi worker chạy, có hệ điều hành và công cụ để build, test."
+        },
+        {
+          "term": "Blueprint",
+          "explain": "Bản mô tả quy trình gồm các công đoạn, điều kiện chuyển bước và cổng duyệt mà agent đi theo."
+        },
+        {
+          "term": "LLM-as-a-judge",
+          "explain": "Dùng một mô hình ngôn ngữ làm giám khảo, chấm kết quả của agent theo bộ tiêu chí cho trước."
+        },
+        {
+          "term": "Agent harness",
+          "explain": "Phần mềm bao quanh mô hình, cung cấp công cụ, vòng lặp làm việc và ngữ cảnh để mô hình hoạt động như một agent."
+        }
+      ]
+    },
+    {
+      "id": "rscode-vs-code-viet-lai-bang-rust",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/rokartur/rscode",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50872936",
+      "points": 180,
+      "comments": 151,
+      "publishedAt": "2026-12-13T04:45:00Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "rust",
+        "editor",
+        "vscode",
+        "ai-agents"
+      ],
+      "titleEn": "Visual Studio Code, rebuilt in Rust",
+      "titleVi": "RScode: VS Code 1.150.0 được agent AI viết lại thành ứng dụng native bằng Rust",
+      "summary": "RScode là bản viết lại Visual Studio Code 1.150.0 thành ứng dụng native bằng Rust, giữ nguyên giao diện, phím tắt và chạy được extension của VS Code không cần sửa. Theo README, toàn bộ bản port do agent AI viết trong khoảng ba tuần, tốn chừng 10.434 USD tiền gọi mô hình. Tác giả tự công bố RScode mở nhanh hơn và dùng ít bộ nhớ hơn nhiều so với VS Code, nhưng các con số này chưa được kiểm chứng độc lập.",
+      "keyPoints": [
+        "Phần workbench, editor và service được viết lại bằng Rust, còn extension chạy nguyên vẹn trong extension host của VS Code trên Bun.",
+        "RScode không phải fork: mã VS Code gốc chỉ được đọc khi build, và tiến độ được đối chiếu từng phần với bản gốc.",
+        "README ghi 442 phần khớp 1:1 với VS Code, 156 phần bỏ có chủ đích như tính năng AI, dịch vụ Microsoft, telemetry, remote.",
+        "Bản port do agent AI viết qua 1.997 phiên, 145.096 lần gọi mô hình, 18,7 tỷ token, theo số liệu tác giả tự đếm.",
+        "Bản Linux còn là preview và bản Windows chưa ký số."
+      ],
+      "body": [
+        "RScode là dự án trên GitHub của Artur Rok, viết lại Visual Studio Code 1.150.0 thành ứng dụng native bằng Rust. Điểm đáng chú ý không chỉ là sản phẩm: theo README, bản port do agent AI viết trong khoảng ba tuần. Dự án được thảo luận trên Hacker News với 180 điểm và 151 bình luận.",
+        "## Vấn đề cần giải quyết",
+        "VS Code được xây trên Electron, một nền tảng làm ứng dụng desktop bằng công nghệ web (Chromium và Node.js). README của RScode cho biết bản native thay thế đúng các lớp đó: tiến trình Electron, lớp IPC và lớp DOM. Phần đo hiệu năng trong README tập trung vào thời gian mở, bộ nhớ và CPU, cho thấy đây là thứ dự án muốn cải thiện.",
+        "Khó nhất khi viết lại một trình soạn thảo lớn là giữ tương thích. Người dùng VS Code phụ thuộc vào extension, phím tắt và settings quen thuộc. Một bản viết lại không chạy được extension thì khó thuyết phục ai chuyển sang.",
+        "## Cách hoạt động",
+        "- Phần workbench (khung làm việc), editor và các service được viết lại bằng Rust, vẽ giao diện bằng GPUI.",
+        "- Extension không bị viết lại: chúng chạy nguyên vẹn trong extension host của chính VS Code, trên runtime Bun.",
+        "- Không phải fork: repo chỉ chứa phần port. Mã VS Code là bản checkout nguyên của tag phát hành, quá trình build chỉ đọc, không sửa.",
+        "- Extension lấy từ Open VSX, có thể thêm các kho extension VS Code khác.",
+        "- Giao diện, bàn phím, chuột, settings và extension API được giữ như VS Code, kiểm tra từng phần với mã gốc.",
+        "Có thể hình dung như thay toàn bộ khung và động cơ của một chiếc xe nhưng giữ nguyên vô lăng, bàn đạp và ổ cắm phụ kiện, để người lái và đồ đi kèm không phải đổi.",
+        "## Đo mức hoàn thành như thế nào",
+        "Dự án ghi tiến độ trong một “sổ cái” (ledger) ở port/ledger.md. Mỗi “phần” là một thư mục của mã gốc: một tính năng, một service hoặc một extension có sẵn. Theo README, 442 phần được port khớp 1:1 với bản gốc, nghĩa là test của chính VS Code hoặc một phép kiểm tra có tên so với VS Code đều đạt. 156 phần bị bỏ có chủ đích.",
+        "Phần bị bỏ gồm tính năng AI, dịch vụ của Microsoft, telemetry, remote và tunnel, hạ tầng test của bản gốc, cùng các lớp Electron, IPC, DOM mà bản native thay thế. Giao diện mới dịch được 1.534 trên 3.162 chuỗi (48%), lấy từ gói ngôn ngữ của 13 ngôn ngữ; phần còn lại hiện tiếng Anh.",
+        "## Hiệu năng theo README",
+        "README so sánh RScode với VS Code 1.150.0 và Zed 1.32.0 khi mở mã nguồn VS Code 1.148.0 (21.627 file), cache đã ấm, lấy trung vị 5 lần chạy, trên Mac Studio M1 Max 32 GB. Các số dưới đây theo thứ tự RScode, VS Code, Zed:",
+        "- Cửa sổ có thư mục hiện ra: 0,83 giây, so với 1,10 giây và 1,07 giây.",
+        "- Sẵn sàng (CPU đã lắng): 1,9 giây, so với 12,6 giây và 2,7 giây.",
+        "- Bộ nhớ đỉnh (footprint, mọi tiến trình): 199 MiB, so với 1.153 MiB và 326 MiB.",
+        "- Thoát: 0,14 giây, so với 0,98 giây và 0,35 giây.",
+        "> Các số liệu hiệu năng do tác giả RScode tự đo và tự công bố, chưa có kiểm chứng độc lập. README ghi máy đo đang chạy việc khác (tải 1 phút từ 9 đến 24), tính năng AI của VS Code và Zed được tắt, phương pháp và dữ liệu thô nằm ở port/results/benchmark.md.",
+        "## Agent AI viết bản port tốn bao nhiêu",
+        "Theo README, bản port do agent AI viết qua 1.997 phiên (gồm agent điều phối và các subagent), từ 23/11 đến 11/12/2026: 145.096 lần gọi mô hình, 18,7 tỷ token. Phần lớn lời gọi dùng Claude Opus 5.5; ngoài ra có Claude Mythos 5.2, Claude Fable 5.2, Claude Haiku 5.5 và GPT-6 Luna.",
+        "Tổng chi phí khoảng 10.434 USD, tính theo giá niêm yết của OpenRouter. Tác giả nhấn mạnh vai trò của prompt caching: 17,4 tỷ token đọc từ cache tốn 3.452 USD, trong khi nếu tính theo giá đầu vào đầy đủ sẽ khoảng 70.000 USD.",
+        "> Số phiên, số lần gọi và chi phí do tác giả tự đếm từ log phiên agent và tự công bố.",
+        "## Ví dụ: build từ mã nguồn",
+        "README yêu cầu Rust bản stable với cargo-gc 0.2.0, Bun 1.4.5, Node.js 24 và Zig 0.17 (Zig dùng để build thư viện terminal libghostty-vt). Các lệnh dưới đây lấy mã VS Code đúng tag 1.150.0 và biên dịch nó, cài cargo-gc, build extension host, rồi build và chạy ứng dụng Rust:",
+        "```bash\ngit clone --branch 1.150.0 --depth 1 https://github.com/microsoft/vscode upstream\n(cd upstream && npx -y pnpm@12.16.0 install && npx -y pnpm@12.16.0 run compile)\ncargo install cargo-gc --version 0.2.0 --locked\nbun port/tools/build-exthost\n(cd native && cargo gc build --release -p app)\nnative/target/release/rscode\n```",
+        "## So với VS Code",
+        "- Giống: giao diện, phím tắt, settings và extension API; có thể nhập settings từ VS Code.",
+        "- Khác: không có tính năng AI, dịch vụ Microsoft, telemetry, remote và tunnel, theo quyết định của dự án. Kho extension mặc định là Open VSX. Bản dịch giao diện mới khoảng một nửa.",
+        "## Khi nào nên dùng, hạn chế",
+        "- Bản Linux còn là preview: webview chỉ chạy trong phiên X11, không tự cập nhật, cần glibc 2.39 trở lên.",
+        "- Bản Windows chưa ký số nên SmartScreen cảnh báo lần chạy đầu; CI cho Windows đang tạm dừng, chỉ chạy tay.",
+        "- Ai cần remote, tunnel hay tính năng AI tích hợp của VS Code thì RScode không có.",
+        "- README nói mọi phần đã port đều qua test gốc hoặc kiểm tra có tên, nhưng độ ổn định khi dùng hằng ngày chưa có đánh giá độc lập.",
+        "Gợi ý của người biên tập: dù có dùng RScode hay không, dự án là một thử nghiệm đáng xem về cách lấy test suite của phần mềm gốc làm “thước đo” để agent port cả một ứng dụng lớn sang ngôn ngữ khác.",
+        "## Bắt đầu thử",
+        "Bản phát hành có cho macOS (Apple silicon và Intel, đã ký, tự cập nhật; hoặc brew install --cask rscode), Linux (tar.gz và AppImage cho x64, arm64), Windows (bộ cài cho người dùng và file zip, x64 và arm64) và Nix (nix run github:rokartur/rscode). Giấy phép Apache-2.0, kế thừa phần MIT của VS Code. Dự án không liên kết với Microsoft."
+      ],
+      "glossary": [
+        {
+          "term": "Electron",
+          "explain": "Nền tảng làm ứng dụng desktop bằng công nghệ web, đóng gói trình duyệt Chromium và Node.js. VS Code được xây trên Electron."
+        },
+        {
+          "term": "Native app",
+          "explain": "Ứng dụng biên dịch thẳng ra mã máy cho hệ điều hành, không chạy bên trong một trình duyệt nhúng."
+        },
+        {
+          "term": "GPUI",
+          "explain": "Thư viện giao diện viết bằng Rust mà RScode dùng để vẽ cửa sổ. README chỉ nêu tên, không mô tả thêm."
+        },
+        {
+          "term": "Extension host",
+          "explain": "Tiến trình riêng của VS Code để chạy extension, tách khỏi giao diện chính. RScode dùng lại nguyên phần này."
+        },
+        {
+          "term": "Open VSX",
+          "explain": "Kho extension mở cho các trình soạn thảo tương thích VS Code. RScode lấy extension từ đây."
+        },
+        {
+          "term": "Bun",
+          "explain": "Runtime JavaScript, cùng vai trò như Node.js. RScode chạy extension host của VS Code trên Bun."
+        },
+        {
+          "term": "Port",
+          "explain": "Chuyển một phần mềm sang nền tảng hoặc ngôn ngữ khác mà vẫn giữ hành vi như cũ."
+        },
+        {
+          "term": "Prompt caching",
+          "explain": "Lưu lại phần đầu vào đã gửi cho mô hình để các lần gọi sau đọc lại với giá rẻ hơn nhiều so với gửi mới."
+        }
+      ]
+    },
+    {
+      "id": "ngon-ngu-lap-trinh-do-agent-viet-cho-agent",
+      "group": "explain",
+      "source": "Armin Ronacher (lucumr.pocoo.org)",
+      "url": "https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50878383",
+      "points": 81,
+      "comments": 32,
+      "publishedAt": "2026-12-13T16:38:05Z",
+      "hot": false,
+      "readMinutes": 8,
+      "tags": [
+        "programming-languages",
+        "ai-agents",
+        "rust",
+        "go",
+        "opinion"
+      ],
+      "titleEn": "A Language For Nobody",
+      "titleVi": "“A Language For Nobody”: Armin Ronacher bàn về ngôn ngữ lập trình do agent viết, dành cho agent",
+      "summary": "Trong tiểu luận “A Language For Nobody”, Armin Ronacher cho rằng ta đã qua giai đoạn con người thiết kế ngôn ngữ cho agent, và đang bước vào giai đoạn agent tự làm ngôn ngữ, trình biên dịch cho agent. Ông giải thích vì sao Rust đang được chuộng hơn Go trong công việc do agent làm, vì sao các bản viết lại bằng agent ngày càng khả thi, và đặt câu hỏi cộng đồng lập trình sẽ ra sao khi ngôn ngữ không còn ai thật sự gắn bó. Đây là bài nêu quan điểm cá nhân, nhiều dẫn chứng là lời kể lại chưa kiểm chứng.",
+      "keyPoints": [
+        "Tác giả cho rằng Rust hợp với agent hơn Go vì hệ thống kiểu và borrow checker kiểm chứng nhiều lỗi trước khi chạy.",
+        "Thời gian biên dịch và dung lượng đĩa của Rust thành nỗi đau lớn khi nhiều agent làm việc song song, kéo theo nhiều bản fork trình biên dịch do agent làm.",
+        "Agent viết lại được công cụ và cả ngôn ngữ vì có “đáp án mẫu”: bản cài đặt gốc và bộ test để so sánh từng bước.",
+        "Theo tác giả, mã viết cho agent và tối ưu token sẽ ngày càng khó đọc với con người, và đó không phải lỗi huấn luyện.",
+        "Ông lo cộng đồng quanh ngôn ngữ lập trình sẽ suy yếu khi ngôn ngữ do máy làm ra và có thể không ai duy trì lâu dài."
+      ],
+      "body": [
+        "Armin Ronacher là lập trình viên lâu năm, theo lời ông thì gắn bó với cộng đồng Python và hơn mười năm với Rust. Ngày 13/12/2026, ông đăng tiểu luận “A Language For Nobody” trên blog cá nhân. Đây là bài nêu quan điểm, không phải báo cáo nghiên cứu. Bài này tóm lại các ý chính và giải thích thêm các khái niệm nền để người chưa theo dõi chủ đề cũng nắm được.",
+        "## Bối cảnh: từ “ngôn ngữ cho agent” tới “agent làm ngôn ngữ”",
+        "Đầu năm, tác giả từng viết rằng sẽ có những ngôn ngữ dành riêng cho agent, và chúng có lẽ mượn nhiều từ Go và từ effect system. Mười tháng sau, ông thấy rất nhiều người đã thử làm ngôn ngữ cho agent. Nhưng theo ông, mọi thứ đi nhanh tới mức ta đã sang bước tiếp theo: agent tự xây ngôn ngữ cho agent.",
+        "## Vì sao Go, rồi Rust, hợp với agent",
+        "Có thể hiểu nền tảng của lập luận như sau: agent viết mã rồi dựa vào phản hồi để sửa. Ngôn ngữ nào báo đúng, sai sớm và rõ thì agent sửa nhanh hơn. Theo tác giả, Go từng được ưa chuộng vì là điểm cân bằng: chạy nhanh và dễ với con người.",
+        "Tác giả kể lại rằng, theo Kately Lesse của Anthropic trên podcast Pragmatic Engineer, Anthropic đã chuyển stack Python của máy chủ API, gồm cả messages API, sang Rust với phần lớn việc được tự động hóa. Chi tiết ông thấy thú vị: họ làm vậy dù không thạo Rust, và chọn Rust thay vì Go, ngôn ngữ họ từng dùng cho các service.",
+        "Lý do, theo tác giả, là Rust kiểm chứng nhiều hơn trước khi chương trình chạy. Hệ thống kiểu (type system) và borrow checker bắt nhiều loại lỗi ngay khi biên dịch. Với con người, đó là sự khắt khe khó chịu. Với agent, đó như một người chấm bài miễn phí, chấm ngay lập tức.",
+        "Borrow checker là phần của trình biên dịch Rust theo dõi đoạn mã nào đang “mượn” dữ liệu nào và trong bao lâu. Giống quy tắc ở thư viện: nhiều người có thể cùng đọc một cuốn sách, nhưng khi có người đang ghi chú vào sách thì không ai khác được cầm. Nhờ vậy nhiều lỗi bộ nhớ và tranh chấp dữ liệu bị chặn trước khi chạy.",
+        "Cái giá là Rust biên dịch chậm và tốn nhiều dung lượng đĩa. Tác giả gọi đây là nguồn đau lớn cho các quy trình có nhiều agent chạy song song, khi mỗi agent đều biên dịch liên tục.",
+        "## Effect system là gì",
+        "Tác giả nhắc effect system như một thành phần đáng có trong ngôn ngữ cho agent. Hiểu đơn giản, hiệu ứng (effect) là những việc một hàm làm ngoài việc trả về giá trị: đọc ghi file, gọi mạng, đọc đồng hồ, ném lỗi. Effect system đưa các hiệu ứng này vào kiểu của hàm. Nhìn chữ ký hàm là biết nó có thể đụng tới mạng hay không, và trình biên dịch báo lỗi nếu một hàm khai báo không gọi mạng mà lại gọi.",
+        "Có thể so với nhãn thành phần trên bao bì thực phẩm: không cần mở ra nếm, đọc nhãn là biết có chất gây dị ứng hay không. Với agent, nhãn này là thông tin rẻ và chắc chắn để suy luận về mã mà không phải đọc hết bên trong.",
+        "> Phần giải thích effect system và borrow checker ở trên là của người biên tập; bài gốc chỉ nhắc tới các khái niệm này.",
+        "## Khi agent sửa cả trình biên dịch",
+        "Tác giả mô tả một làn sóng “slopfork”: các bản fork trình biên dịch Rust do agent làm, nhằm giảm thời gian biên dịch và dung lượng đĩa. Ông kể tên Relax, rustd, blaze, và cho rằng phần lớn do người không có nền tảng về ngôn ngữ hay trình biên dịch làm ra.",
+        "Cũng có tên tuổi lớn. Theo tác giả, thí nghiệm Ohm của Astral là một fork thông thường của toolchain Rust, trong đó agent “leo đồi” (hillclimb), tức là thử thay đổi, đo, giữ lại thay đổi tốt hơn, để biên dịch nhanh hơn và tốn ít đĩa hơn. Ông viết rằng Ohm biên dịch nhanh hơn hai lần và dùng khoảng một nửa dung lượng. Ông cũng nhận xét phần lớn người làm Rust hoài nghi AI, và dù upstream có cải tiến thì cũng không theo kịp “đội quân agent”.",
+        "## Khi agent làm cả ngôn ngữ mới",
+        "Ví dụ nổi bật trong bài là Blood, do Kit Langton của Anomaly công bố tháng 11, nhằm thay Rust cho nhu cầu của Anomaly. Theo những gì tác giả dẫn lại: Blood có kiểu cho hiệu ứng (typed effects), có vẻ lưu mã trong SQLite, không có unsafe, ban đầu được dựng trong chưa tới 12 giờ và nay được cho là có 35 nghìn commit. Anomaly đang viết lại các công cụ dòng lệnh fd, du, jq và awk bằng Blood.",
+        "Tác giả dùng các chữ như “apparently”, “supposedly”, tức là chính ông cũng chưa kiểm chứng. Ông cho rằng Blood xuất hiện nhiều trên mạng xã hội một phần nhờ cách tiếp thị mạnh và “phi lý” của Anomaly, và còn nhiều ngôn ngữ khác được làm theo cách tương tự.",
+        "## Bí quyết: luôn có “đáp án mẫu” để so",
+        "Vì sao agent làm được những việc này? Theo tác giả, vì có sẵn rất nhiều oracle, tức là bản cài đặt tham chiếu đã biết là đúng. Ví dụ: dùng Blood viết lại ripgrep, rồi so với bản Rust gốc và bộ test gốc. Có đáp án để so, agent có thể leo đồi dần tới kết quả tốt hơn về tốc độ biên dịch và hiệu quả token.",
+        "Ông kể thêm: Astral cho Codex viết một trình biên dịch bytecode CPython bằng Rust, cho ra kết quả giống hệt trên 10.000 gói hàng đầu của PyPI. Bản thân ông từng làm lineread, một bản thay thế readline không theo giấy phép GPL: cho agent chạy thử nhị phân readline để sinh rất nhiều test, rồi dùng chúng để viết bản mới. Kết luận của ông: một bộ test tốt là đủ để viết lại một công cụ, và agent có thể tự dựng bộ test đó cho hầu hết công cụ đang có.",
+        "Hình ảnh dễ hiểu: một học sinh có đáp án cho mọi bài tập. Không cần thầy giảng, cứ làm, so đáp án, sửa, cho tới khi khớp.",
+        "## Mã viết cho agent, không cho người",
+        "Tác giả nhắc lại nhận xét cũ của mình rằng mã do mô hình Astra sinh ra “objectively bad” nhìn từ góc độ con người, dù Astra đứng đầu SlopCodeBench. Theo ông, Astra 6.3 là mô hình rất giỏi nhưng mã nó viết trông “repulsive”, đưa vào codebase truyền thống sẽ bị phản đối. Ông không coi đây là lỗi huấn luyện: đó là hình dạng của mã khi được viết cho agent và tối ưu số token, không phải cho người đọc.",
+        "Ông mô tả một sự chia rẽ: có người vẫn viết mã cho người đọc, có người để agent viết và không bao giờ xem lại, và có người cố đứng giữa, trong một khoảng không gian đang thu hẹp.",
+        "## Còn con người thì sao",
+        "Phần cuối là mối lo của tác giả. Ngôn ngữ do người làm thì có người chịu trách nhiệm, có cộng đồng, có quan hệ thầy trò và tình bạn. Python và Rust với ông là những cộng đồng như vậy, sống được hàng chục năm. Ông khó hình dung con người sẽ quan tâm tương tự tới một thứ hoàn toàn do máy làm.",
+        "Các cộng đồng hiện có cũng đang chọn phe. Theo tác giả, Zig cấm đóng góp do LLM viết, còn Bun, người dùng nổi bật nhất của Zig khi đó, đã chuyển sang Rust. Rust đứng ở giữa, chưa đủ cởi mở để người làm AI thấy được chào đón.",
+        "Câu hỏi thực tế ông đặt ra: công ty nên tự làm ngôn ngữ, hay dựa vào ngôn ngữ “slop” của người khác mà hai năm sau có thể không còn ai hỗ trợ? Ông thừa nhận đánh cược có lẽ vẫn đáng, miễn là còn chuyển đi được, nhưng khi đó bạn có thể thành một cộng đồng chỉ có một thành viên. Đó là ý của tiêu đề “ngôn ngữ cho không ai cả”.",
+        "## Nên đọc bài này thế nào",
+        "- Đây là quan điểm cá nhân. Tác giả tự nói chưa biết mọi chuyện sẽ đi về đâu, và có thể ngôn ngữ cùng cộng đồng của chúng sẽ sống lâu hơn ông nghĩ.",
+        "- Nhiều dẫn chứng là lời kể lại từ podcast, mạng xã hội hay repo GitHub, chưa được kiểm chứng ở đây, như chuyện Anthropic chuyển sang Rust, số liệu của Ohm hay số commit của Blood.",
+        "- Gợi ý của người biên tập: ý đáng giữ cho kỹ sư là khi làm việc với agent, những thứ cho phản hồi đúng, sai sớm và rẻ, như hệ thống kiểu chặt, trình biên dịch nghiêm và bộ test tốt, càng có giá trị."
+      ],
+      "glossary": [
+        {
+          "term": "Effect system",
+          "explain": "Phần của hệ thống kiểu ghi lại các tác động phụ của hàm như đọc file, gọi mạng. Nhìn kiểu là biết hàm có thể làm gì ngoài việc trả kết quả."
+        },
+        {
+          "term": "Type system (hệ thống kiểu)",
+          "explain": "Bộ quy tắc của ngôn ngữ về kiểu dữ liệu, giúp trình biên dịch phát hiện lỗi như truyền chuỗi vào chỗ cần số."
+        },
+        {
+          "term": "Borrow checker",
+          "explain": "Phần của trình biên dịch Rust kiểm tra quyền dùng và sửa dữ liệu, chặn nhiều lỗi bộ nhớ và tranh chấp dữ liệu trước khi chạy."
+        },
+        {
+          "term": "Unsafe",
+          "explain": "Từ khóa trong Rust cho phép tạm tắt một số kiểm tra an toàn. Blood được mô tả là không có tính năng này."
+        },
+        {
+          "term": "Oracle (trong kiểm thử)",
+          "explain": "Nguồn cho biết kết quả đúng, thường là một bản cài đặt đã có. Đầu ra của bản mới được so với nó."
+        },
+        {
+          "term": "Hillclimbing (leo đồi)",
+          "explain": "Cách tối ưu từng bước: thử một thay đổi, đo, giữ lại nếu tốt hơn, rồi lặp lại."
+        },
+        {
+          "term": "Slopfork",
+          "explain": "Chữ tác giả dùng để chỉ bản fork hoặc bản viết lại do agent làm ra hàng loạt, chất lượng mã không nhắm tới người đọc."
+        },
+        {
+          "term": "Token",
+          "explain": "Đơn vị văn bản mà mô hình ngôn ngữ đọc và viết. Mã “hiệu quả token” là mã tốn ít token để agent đọc, viết."
+        }
+      ]
+    },
+    {
+      "id": "baku-blender-khong-giao-dien-cho-agent",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/anomalyco/baku",
+      "points": 528,
+      "publishedAt": "2026-12-08T14:52:28Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "3d",
+        "blender",
+        "ai-agents",
+        "mcp",
+        "javascript"
+      ],
+      "titleEn": "Agent-first headless Blender: warm daemon, CLI + MCP, the bpy API in JavaScript (Psychoscript, no Python)",
+      "titleVi": "Baku: chạy Blender không giao diện cho agent AI, điều khiển qua CLI và MCP bằng ngôn ngữ dựa trên JavaScript",
+      "summary": "Baku là công cụ chạy Blender ở chế độ không giao diện, thiết kế trước hết cho agent AI, dưới dạng một daemon luôn sẵn sàng, điều khiển qua dòng lệnh hoặc qua MCP. Thay vì cho agent chạy Python tùy ý, Baku cho agent viết Psychoscript, một ngôn ngữ giới hạn gọi API của Blender bằng JavaScript, kèm khả năng quay lui chính xác và chụp trạng thái cảnh. Công cụ còn tách việc render bằng GPU sang tiến trình riêng và cho phép mượn máy render đang rảnh.",
+      "keyPoints": [
+        "Baku giữ một Blender không giao diện chạy nền liên tục, để agent gửi lệnh mà không phải khởi động lại mỗi lần.",
+        "Agent viết Psychoscript, ngôn ngữ giới hạn gọi API bpy bằng JavaScript, thay vì Python tùy ý, và có quay lui chính xác cùng snapshot.",
+        "Mỗi tài liệu chỉnh sửa bằng một tiến trình CPU riêng, còn render GPU chạy trong worker tách biệt với giới hạn số lượng.",
+        "Một lời gọi script_run có thể vừa sửa cảnh, vừa lưu bản sao, render ảnh so với ảnh mẫu và ghi nhật ký.",
+        "Baku chạy trên Linux x86_64 và macOS chip Apple; Windows phải build từ mã nguồn."
+      ],
+      "body": [
+        "Baku (repo anomalyco/baku trên GitHub) là một Blender “headless”, tức chạy không có giao diện đồ họa, được thiết kế trước hết cho agent AI. Khẩu hiệu của dự án: agent viết Psychoscript, Blender lo phần còn lại. Baku chạy trên Linux x86_64 và macOS chip Apple; Windows x64 phải build từ mã nguồn.",
+        "## Vấn đề cần giải quyết",
+        "Blender là phần mềm dựng hình 3D mã nguồn mở, có API Python tên bpy để điều khiển bằng mã. Cách dễ nghĩ tới nhất để agent dùng Blender là cài add-on rồi cho agent chạy script Python. README của Baku nói rõ nó không đi đường đó: không add-on, không Python tùy ý.",
+        "Thay vào đó, Baku đưa ra ba thứ: một ngôn ngữ bị giới hạn (confined) để agent chỉ làm được những gì được phép, khả năng quay lui chính xác cùng snapshot để sửa sai, và một Blender luôn “ấm” để không phải khởi động lại. Nói cách khác, dự án nhắm tới ba nỗi lo khi giao Blender cho agent: quyền quá rộng, khó hoàn tác, và chậm.",
+        "## Cách hoạt động",
+        "- Daemon luôn ấm: Blender chạy nền liên tục, agent gửi lệnh vào thay vì mở Blender mới mỗi lần.",
+        "- Psychoscript: agent viết mã JavaScript gọi API bpy của Blender, không dùng Python.",
+        "- Quay lui và snapshot: có thể khôi phục chính xác trạng thái cảnh trước đó.",
+        "- Hai cửa vào: CLI tên ba, và máy chủ MCP khởi động bằng ba mcp. Agent làm việc theo phiên (session) có tên riêng, ví dụ film7-shot04; mỗi phiên là một cảnh độc lập.",
+        "Có thể hình dung một trường quay luôn bật sẵn đèn. Đạo diễn (agent) chỉ gửi chỉ dẫn bằng một bộ lệnh đã được duyệt, và lúc nào cũng có nút “quay lại cảnh trước”.",
+        "## Tách việc chỉnh sửa và việc render",
+        "Mỗi tài liệu Blender có một tiến trình riêng chỉ dùng CPU. Mở, chạy script, lưu và khôi phục cảnh không chiếm GPU, nên vẫn chỉnh được tài liệu khác khi card đồ họa đang bận.",
+        "Render bằng EEVEE, Workbench, Cycles trên GPU và bake ảnh trên GPU chạy trong các render worker tách biệt. Lần gọi GPU đầu tiên khởi động một worker; các lần sau dùng lại cảnh, shader và dữ liệu render đã nạp. Render Cycles bằng CPU thì chạy ngay trong tiến trình chỉnh sửa.",
+        "Hai chính sách độc lập giới hạn tài nguyên: gpu_slots (mặc định 2 lần render GPU cùng lúc) và max_gpu_sessions (mặc định 3 tiến trình GPU ấm). Khi cần chỗ, worker rảnh lâu nhất sẽ thoát, còn cảnh, snapshot và lịch sử job vẫn giữ. Nếu renderer hỏng, tiến trình chỉnh sửa và lịch sử undo vẫn còn.",
+        "## Ví dụ: sửa và xem kết quả trong một lời gọi",
+        "Một vòng làm việc của agent thường là: sửa cảnh, lưu, render ảnh xem trước, so với ảnh mẫu, ghi lại lý do. Baku gộp vòng này vào một lời gọi script_run. Đoạn JSON dưới đây dời vật thể tên Hero tới vị trí [1,0,0], rồi lưu bản take01.blend, render ảnh xem trước để so với target.png, và ghi một dòng nhật ký với lý do “shift right”:",
+        "```json\n{\n  \"root\": \"//\",\n  \"code\": \"D.objects.get('Hero').location=[1,0,0]\",\n  \"post\": {\n    \"save\": \"//take01.blend\",\n    \"preview\": {\"reference\": \"//target.png\"},\n    \"log\": {\"path\": \"takes.jsonl\", \"entry\": {\"round\": 1, \"rationale\": \"shift right\"}}\n  }\n}\n```",
+        "Ký hiệu // nghĩa là cùng thư mục với file đang mở. Sau khi thay đổi được commit, Baku ghi bản sao, render take01.png và nối đường dẫn tuyệt đối vào file log. Nếu một bước sau lỗi thì các bước trước vẫn giữ, chỉ cần làm lại phần còn thiếu. Khôi phục snapshot không xóa các file đã xuất này.",
+        "## Các tính năng phụ trợ",
+        "- Dùng chung cache shader: các phiên dùng chung thư mục shader-cache. Nếu mỗi tác vụ có runtime riêng, đặt BAKU_CACHE_DIR trỏ về cùng một thư mục riêng tư để khỏi biên dịch shader lại. BAKU_SHADER_CACHE_SIZE chia ngân sách dung lượng giữa driver đồ họa, OptiX, CUDA và SPIR-V của Blender.",
+        "- Mượn máy render rảnh: chạy ba worker join trên máy render, rồi ba --session film worker host <worker-id> ở máy nhà và dán ticket ngắn hạn vào máy worker. Khi cấp quyền, toàn bộ cảnh được chia sẻ với máy đó; thu hồi bằng ba worker revoke <worker-id>. Cài đặt chưa cấu hình thì không bật dịch vụ render farm nào.",
+        "- Cất cảnh khi rảnh (idle checkpoint): hết thời gian chờ, phiên có GPU “đỗ” cảnh vào checkpoint rồi thoát. Checkpoint hết hạn sau parked_ttl_secs (mặc định 86400 giây, tức một ngày); tổng dung lượng giới hạn bởi max_parked_bytes (mặc định 4294967296 byte, khoảng 4 GiB).",
+        "## So với cách làm cũ",
+        "- Script Python qua add-on: linh hoạt nhưng không giới hạn quyền. Baku đổi sang ngôn ngữ giới hạn, kèm quay lui chính xác.",
+        "- Khởi động Blender ở chế độ nền cho mỗi tác vụ: mỗi lần lại nạp từ đầu. Baku giữ tiến trình ấm và dùng lại cảnh, shader đã nạp.",
+        "- Một tiến trình làm mọi việc: Baku tách render GPU ra worker riêng để việc chỉnh sửa không phải chờ card đồ họa.",
+        "> README không đưa số liệu tốc độ hay so sánh với công cụ khác. Các lợi ích trên là mô tả thiết kế của nhóm phát triển.",
+        "## Khi nào nên dùng, hạn chế",
+        "Baku hợp khi muốn agent tự dựng, chỉnh và render cảnh 3D lặp đi lặp lại, ví dụ thử nhiều phương án đặt vật thể rồi so với ảnh mẫu. Một số giới hạn README nêu rõ:",
+        "- Không render GPU được với mô phỏng chưa bake như vải, soft body, hạt, dynamic paint, rigid body; phải bake trước hoặc dùng Cycles CPU.",
+        "- render.frame không có giới hạn thời gian; một render nền bị treo giữ slot GPU cho tới khi gọi job.cancel.",
+        "- Thay đổi chưa lưu mà không “đỗ” được sẽ mất khi phiên tắt vì rảnh; README dặn lưu trước.",
+        "- Windows chưa có bản cài sẵn, phải build từ mã nguồn.",
+        "## Bắt đầu thử",
+        "README hướng dẫn cài bằng một script tải từ anoma.ly, rồi chép skill baku (ở ~/.local/share/baku/current/skills/baku) vào thư mục skill của agent. Các lệnh dưới đây lần lượt: cài Baku, chạy máy chủ MCP cho một phiên có tên riêng, kiểm tra phiên bằng ping rồi tắt phiên đó:",
+        "```bash\ncurl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh\nba mcp --session film7-shot04\nba --session setup session.ping\nba --session setup session.shutdown\n```",
+        "Muốn tìm hiểu thêm, dùng ba guide, ba --help và ba describe <lệnh>. Trong sandbox không ghi được vào ~/.baku, README gợi ý đặt BAKU_RUNTIME_DIR=/tmp/baku.",
+        "> Gợi ý của người biên tập: lệnh cài kiểu “curl ... | sh” chạy ngay script tải về. Nên đọc script trước hoặc chạy trong sandbox, nhất là trên máy có dữ liệu quan trọng."
+      ],
+      "glossary": [
+        {
+          "term": "Headless",
+          "explain": "Chạy phần mềm không có giao diện đồ họa, chỉ điều khiển bằng lệnh hoặc API."
+        },
+        {
+          "term": "Daemon",
+          "explain": "Chương trình chạy nền liên tục, chờ nhận yêu cầu. Nhờ chạy sẵn nên không mất thời gian khởi động mỗi lần."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "explain": "Giao thức chuẩn để agent AI gọi công cụ bên ngoài. Baku có máy chủ MCP để agent điều khiển Blender."
+        },
+        {
+          "term": "bpy",
+          "explain": "API Python của Blender, dùng để điều khiển cảnh, vật thể, render bằng mã. Baku cho gọi API này bằng JavaScript."
+        },
+        {
+          "term": "Psychoscript",
+          "explain": "Ngôn ngữ giới hạn dựa trên JavaScript mà agent dùng trong Baku, thay cho Python tùy ý."
+        },
+        {
+          "term": "Render worker",
+          "explain": "Tiến trình riêng chuyên render bằng GPU, tách khỏi tiến trình chỉnh sửa cảnh."
+        },
+        {
+          "term": "Bake",
+          "explain": "Tính trước và lưu lại kết quả mô phỏng hoặc ánh sáng, để lúc render chỉ việc đọc ra thay vì tính lại."
+        },
+        {
+          "term": "Shader cache",
+          "explain": "Nơi lưu shader đã biên dịch để các lần render sau dùng lại, khỏi biên dịch từ đầu."
+        }
+      ]
+    },
+    {
+      "id": "gravity-linux-m4-vulkan-1-4",
+      "group": "explain",
+      "source": "Gravity Linux",
+      "url": "https://gravitylinux.org/blog/m4-release/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50880229",
+      "points": 570,
+      "comments": 258,
+      "publishedAt": "2026-12-13T19:39:58Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "linux",
+        "apple-silicon",
+        "gpu",
+        "drivers",
+        "reverse-engineering",
+        "gaming"
+      ],
+      "titleEn": "Support for M4 Class Macs with Vulkan 1.4; Significant M5 Progress; Release/Progress Update",
+      "titleVi": "Gravity Linux chạy được trên mọi máy Mac M4: driver GPU Vulkan 1.4 tự viết bằng dịch ngược phần cứng",
+      "summary": "Gravity Linux, dự án đưa Linux lên máy Mac dùng chip Apple, vừa phát hành bản Alpha cho mọi máy Mac dòng M4 và MacBook Neo. Bản này có driver GPU hỗ trợ Vulkan 1.4 đủ để chạy nhiều game AAA, xuất hình ra màn hình ngoài qua USB-C, hệ thống âm thanh làm lại và trình cài đặt mới. Nhóm cho biết đã dịch ngược xong chip M5 nhưng còn thiếu máy để kiểm thử.",
+      "keyPoints": [
+        "Bản Alpha hỗ trợ mọi máy Mac dòng M4 và MacBook Neo, nhưng máy chưa được nhóm lõi kiểm thử phải bật Developer Mode trong trình cài đặt.",
+        "Driver GPU nay hỗ trợ Vulkan 1.4 và D3D12; nhóm cho biết Elden Ring chạy khoảng 40-45 khung hình/giây ở 1080p trên Mac mini M4.",
+        "Game Windows chạy được nhờ bốn tầng phiên dịch: Wine, DXVK và vkd3d-proton, FEX, P3S, nên vẫn tốn hiệu năng.",
+        "Âm thanh dùng beatdropd, một tiến trình nhóm tự viết bằng cách dịch ngược kiểu hộp đen hệ thống âm thanh của macOS.",
+        "Phần dịch ngược chip M5 đã xong; bản cho MacBook Air M5 13 inch chờ macOS 27.3, các máy M5 Pro/Max chờ có phần cứng để thử."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Máy Mac dùng chip Apple Silicon được làm ra để chạy macOS. Muốn chạy Linux trên đó, cần driver cho từng bộ phận: GPU, âm thanh, màn hình, Thunderbolt, Wi-Fi, camera, cảm biến vân tay. Gravity Linux là một dự án làm việc này, và bài blog mới nhất của nhóm thông báo bản Alpha cho mọi máy Mac dòng M4 cùng MacBook Neo.",
+        "“Alpha” là bản thử nghiệm sớm: dùng được, nhưng còn lỗi và hạn chế. Nhóm nói rõ máy nào đã được thử trên phần cứng thật, máy nào chưa.",
+        "> Kiến thức nền chung (không phải từ bài gốc): Apple không công bố tài liệu lập trình chi tiết cho GPU và nhiều khối phần cứng khác trong chip của mình, nên các dự án Linux cho Mac phải tự tìm hiểu phần cứng bằng dịch ngược.",
+        "## Driver, GPU driver và Vulkan là gì",
+        "Driver là phần mềm đứng giữa hệ điều hành và một thiết bị. Hệ điều hành nói “vẽ hình này” hay “phát âm thanh kia”, driver dịch thành các lệnh cụ thể mà con chip hiểu. Có thể hình dung driver như người phiên dịch riêng cho từng thiết bị: thiếu người phiên dịch, thiết bị nằm im.",
+        "GPU driver thường có hai phần. Phần chạy trong kernel (kernel driver) quản lý bộ nhớ và gửi việc cho GPU. Phần chạy ở tầng ứng dụng cài đặt các API đồ hoạ. Vulkan là một API đồ hoạ chuẩn mở: game gọi hàm Vulkan, driver biến chúng thành lệnh cho GPU. Driver hỗ trợ phiên bản chuẩn càng mới thì càng nhiều phần mềm hiện đại chạy được. Hai đoạn giải thích này là kiến thức nền chung.",
+        "Điều Gravity Linux tự báo cáo: nhóm đã thêm hỗ trợ Vulkan 1.4 và D3D12 (Direct3D 12, API đồ hoạ của Windows) vào driver GPU, và viết lại hoàn toàn kernel driver GPU. Theo nhóm, bản mới nhanh hơn bản đầu tiên “hơn gấp đôi” trong các lần đo của họ.",
+        "## Dịch ngược phần cứng nghĩa là gì",
+        "Dịch ngược (reverse engineering, RE) phần cứng là tìm hiểu một thiết bị hoạt động ra sao khi không có tài liệu: quan sát phần mềm gốc điều khiển nó thế nào, thử gửi lệnh và xem phản ứng, rồi suy ra quy tắc. Giống như học luật một trò chơi chỉ bằng cách đứng xem người khác chơi. Bài viết cho thấy vài cách nhóm làm việc này:",
+        "- Âm thanh: tiến trình beatdropd được xây dựng bằng cách dịch ngược kiểu hộp đen hệ thống âm thanh của macOS, tức là chỉ nhìn đầu vào và đầu ra. Nó dùng hiệu chỉnh riêng cho từng bo mạch và từng máy, kèm chuỗi xử lý tín hiệu số (DSP) và cơ chế an toàn “fail-closed” (lỗi thì tắt, không để loa chạy sai).",
+        "- GPU: nhóm nói đã kết hợp năng lực kỹ thuật của mình với các LLM hiện đại để hiểu GPU, tìm và gỡ các điểm nghẽn hiệu năng.",
+        "- Máy chưa có trong tay: hỗ trợ được “ngoại suy” từ dữ liệu, chưa thử trên máy thật, nên bị khoá sau cờ Developer Mode cho tới khi cộng đồng kiểm thử đủ.",
+        "## Bản M4 có gì",
+        "- Hỗ trợ mọi máy dòng M4 và MacBook Neo, chọn được môi trường desktop KDE (được kiểm thử nhiều nhất), GNOME hoặc Sway.",
+        "- Màn hình ngoài qua USB-C; trên các máy nhóm sở hữu, xuất hình và Thunderbolt đã được kiểm thử.",
+        "- Trình cài đặt viết lại từ đầu bằng Swift, có giao diện đồ hoạ (GUI) và giao diện văn bản trong terminal (TUI), kiểm tra nhiều điều kiện trước khi cài để giảm lỗi.",
+        "Máy được nhóm lõi kiểm thử: MacBook Pro 16 inch M4 Max, MacBook Air 13 inch M4, Mac Mini M4 và MacBook Neo. Cộng đồng thử thêm MacBook Air 15 inch M4 và Mac Mini M4 Pro. Mọi máy khác, kể cả iMac và MacBook Pro 14 inch, chưa được kiểm thử.",
+        "## Ví dụ: game Windows chạy trên Mac qua bốn tầng phiên dịch",
+        "Một game AAA viết cho Windows trên chip x86 khác Gravity Linux ở bốn chỗ. Theo bảng trong bài, mỗi chỗ do một dự án khác lo phần phiên dịch:",
+        "- Hệ điều hành: Windows sang Linux, dùng Wine.",
+        "- API đồ hoạ: DirectX sang Vulkan, dùng DXVK và vkd3d-proton.",
+        "- Tập lệnh CPU: x86-64 sang ARM64, dùng FEX.",
+        "- Kích thước trang bộ nhớ: 4 KB sang 16 KB, dùng P3S.",
+        "Mỗi tầng phiên dịch tốn thêm thời gian. Nhóm nêu thêm một khó khăn: Apple đã tắt thanh ghi hệ thống cho phép bật chế độ TSO, nên việc phiên dịch các lệnh đọc/ghi bộ nhớ của x86 tốn hơn nhiều. FEX vẫn xử lý được, nhưng chậm hơn mong muốn. Về lý do, tác giả nói rõ đây là suy đoán “không có bằng chứng cụ thể”: có thể do yêu cầu hợp đồng với ARM.",
+        "Kết quả nhóm báo cáo: phần lớn game AAA hiện đại chạy ở tốc độ chấp nhận được; Elden Ring chạy khoảng 40-45 khung hình/giây ở 1080p trên Mac mini M4; MacBook Neo với 8 GB RAM chơi được game nhẹ như Skyrim và Terraria.",
+        "> Các số liệu hiệu năng và nhận định chất lượng (ví dụ âm thanh “tốt nhất trên mọi laptop Linux”) do nhóm Gravity Linux tự công bố, chưa được kiểm chứng độc lập.",
+        "## So với cách làm trước đây",
+        "Chơi game AAA trên Apple Silicon không phải điều mới. Theo chú thích trong bài, Asahi Linux là dự án đầu tiên làm được trên M1/M2. Gravity Linux dùng một phiên bản đã sửa của bộ công cụ đó cho M4 và A18 Pro. Điểm mới là phạm vi máy (M4, MacBook Neo, sắp tới M5) và driver được tối ưu cho phần cứng này.",
+        "## Hạn chế đã biết",
+        "- Cảm biến vân tay chưa chạy (đang làm, đã chạy trên MacBook Air M5).",
+        "- Trên MacBook Neo, băng tần Wi-Fi 6 GHz có thể chập chờn, webcam nhiễu hơn bình thường.",
+        "- Một số tính năng Thunderbolt 4 như tunneling USB và PCIe chỉ chạy trên M4 bản thường; xuất hình chạy trên mọi máy.",
+        "- HDR chưa ổn định; nhóm đang viết lại driver DCP (bộ điều khiển màn hình) để khắc phục.",
+        "- Máy tốn điện hơn macOS một chút.",
+        "## Kế hoạch tiếp theo",
+        "Phần dịch ngược M5 đã xong, gồm driver GPU Vulkan 1.4 có ray tracing và mesh shading. Bản Alpha cho MacBook Air 13 inch M5 dự kiến ra khi macOS 27.3 phát hành; nhóm đã có bản qua mọi bài kiểm thử tích hợp trên bản beta 27.3. Máy M5 Pro/Max bị hoãn vì không ai trong nhóm có máy, và nhóm không muốn phát hành khi chưa thử trên phần cứng thật. Nhóm ước tính khoảng 10.000 USD là đủ để hỗ trợ tốt các máy M4, M5, M6, và đã mở GitHub Sponsors.",
+        "Bản Beta sẽ có tiêu chuẩn kiểm thử và cam kết ổn định cao hơn. Nhóm cũng thừa nhận chưa đạt mục tiêu upstream, tức là đưa mã driver vào nhân Linux chính thức.",
+        "## Bắt đầu thử",
+        "Theo bài viết, dòng đầu dưới đây cài bản mới và được chạy từ macOS. Hai dòng sau dành cho người đã cài Gravity Linux: cập nhật hệ thống rồi cài Steam để chơi game.",
+        "```sh\ncurl -fsSL https://install.gravitylinux.org | sh\ndnf update --refresh\ndnf install steam\n```",
+        "> Gợi ý của người biên tập: lệnh dạng curl ... | sh chạy ngay một script tải từ mạng. Nên tải về và đọc script trước, và sao lưu dữ liệu trước khi cài một hệ điều hành đang ở giai đoạn Alpha."
+      ],
+      "glossary": [
+        {
+          "term": "Driver",
+          "explain": "Phần mềm đứng giữa hệ điều hành và một thiết bị phần cứng, dịch yêu cầu chung thành lệnh cụ thể cho thiết bị đó."
+        },
+        {
+          "term": "Vulkan",
+          "explain": "API đồ hoạ chuẩn mở để game và ứng dụng ra lệnh cho GPU. Driver GPU phải cài đặt chuẩn này thì phần mềm dùng Vulkan mới chạy được."
+        },
+        {
+          "term": "Reverse engineering (RE)",
+          "explain": "Dịch ngược: tìm hiểu cách một thiết bị hay phần mềm hoạt động khi không có tài liệu, bằng cách quan sát và thử nghiệm."
+        },
+        {
+          "term": "Kernel driver",
+          "explain": "Phần driver chạy bên trong nhân hệ điều hành, có quyền điều khiển trực tiếp phần cứng như cấp bộ nhớ và gửi việc cho GPU."
+        },
+        {
+          "term": "Wine",
+          "explain": "Lớp tương thích cho phép chương trình Windows chạy trên Linux bằng cách cung cấp lại các hàm hệ thống của Windows."
+        },
+        {
+          "term": "FEX",
+          "explain": "Công cụ phiên dịch mã máy x86-64 sang ARM64 để chương trình viết cho chip Intel/AMD chạy được trên chip ARM."
+        },
+        {
+          "term": "Page size",
+          "explain": "Kích thước một trang bộ nhớ mà hệ điều hành quản lý. Game x86 quen với trang 4 KB, còn hệ thống này dùng trang 16 KB nên cần lớp chuyển đổi."
+        },
+        {
+          "term": "TSO",
+          "explain": "Total Store Ordering, quy tắc thứ tự đọc/ghi bộ nhớ của chip x86. Bật được chế độ này trên phần cứng giúp phiên dịch mã x86 rẻ hơn."
+        },
+        {
+          "term": "Upstream",
+          "explain": "Đưa mã của một dự án nhánh vào dự án gốc, ở đây là nhân Linux chính thức, để mọi bản phân phối cùng dùng được."
+        }
+      ]
+    },
+    {
+      "id": "em-fi-doc-firmware-thiet-bi-nha-thong-minh",
+      "group": "explain",
+      "source": "GitHub (vegantransistor)",
+      "url": "https://github.com/vegantransistor/BoschSmartHome/blob/main/P2/README.md",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50872883",
+      "points": 198,
+      "comments": 26,
+      "publishedAt": "2026-12-13T04:34:55Z",
+      "hot": false,
+      "readMinutes": 6,
+      "tags": [
+        "security",
+        "hardware",
+        "embedded",
+        "firmware",
+        "fault-injection",
+        "iot"
+      ],
+      "titleEn": "Extracting the Firmware of a Smart Home Device with Electromagnetic Fault Injection (EM-FI)",
+      "titleVi": "Tìm hiểu tấn công gây lỗi bằng xung điện từ (EM-FI): cách một nhà nghiên cứu đọc được firmware bị khoá của thiết bị Bosch Smart Home",
+      "summary": "Một nhà nghiên cứu bảo mật đã dùng kỹ thuật gây lỗi bằng xung điện từ, gọi là EM-FI, để mở lại cổng debug bị khoá của vi điều khiển EFM32 trong một thiết bị Bosch Smart Home của chính mình, rồi đọc toàn bộ firmware. Lỗ hổng này đã được nhà nghiên cứu LimitedResults công bố từ năm 2021. Trường hợp này cho thấy cơ chế khoá đọc firmware có thể bị vượt qua khi người tấn công cầm được thiết bị trong tay.",
+      "keyPoints": [
+        "Vi điều khiển EFM32 khoá cổng debug bằng các bit khoá trong flash; mở khoá theo cách chính thức sẽ xoá sạch flash và SRAM.",
+        "EM-FI đặt một xung từ trường cục bộ, rất ngắn sát con chip để gây lỗi như lật bit, nhằm đẩy chip vào trạng thái kém an toàn.",
+        "Tác giả đo mức tiêu thụ điện khi khởi động để tìm lúc chip đọc bit khoá, rồi gây lỗi đúng lúc đó.",
+        "Lỗi chỉ đổi giá trị thanh ghi tạm thời, không đổi nội dung flash, nhưng đủ để đọc toàn bộ firmware qua cổng debug.",
+        "Tác giả làm trên thiết bị của mình và tái hiện một lỗ hổng đã được công bố công khai."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Firmware là phần mềm nằm sẵn trong chip của một thiết bị, ví dụ bộ điều khiển rèm cuốn thông minh. Nhà sản xuất thường khoá chip để người ngoài không đọc được firmware. Cơ chế này gọi chung là readout protection (chống đọc nội dung chip).",
+        "Với nhà nghiên cứu bảo mật, đọc được firmware là bước đầu để tìm lỗi phần mềm. Bài viết trên GitHub của vegantransistor kể lại việc này với một thiết bị Bosch Smart Home (bộ điều khiển rèm cuốn, tên tiếng Đức “Rolladensteuerung I”). Chip chính là vi điều khiển EFM32 của Silicon Labs.",
+        "> Tác giả ghi rõ lỗ hổng này đã được nhà nghiên cứu “LimitedResults” công bố năm 2021. Bài dưới đây chỉ giải thích khái niệm và ý nghĩa, không nêu thông số, thiết bị cụ thể hay các bước thực hiện.",
+        "## Khoá debug của chip hoạt động thế nào",
+        "Vi điều khiển có cổng debug để lập trình viên nạp mã và xem bộ nhớ. Trên EFM32, cổng này là SWD (Serial Wire Debug), được nối ra các điểm đo trên bo mạch. Theo tài liệu của EFM32 mà tác giả trích, khoá debug được bật bằng các bit khoá trong bộ nhớ flash.",
+        "Chip luôn cho phép mở khoá, nhưng phải trả giá: flash và SRAM bị xoá trước. Giống một chiếc két sắt cho mở bằng chìa dự phòng, nhưng tự huỷ hết giấy tờ bên trong trước khi cửa mở. Khi tác giả cắm bộ debug vào thiết bị, chip báo đã khoá và không đọc được gì.",
+        "## Fault injection và glitching là gì",
+        "Fault injection (tiêm lỗi) là cố tình làm chip tính sai trong một khoảnh khắc rất ngắn. Cú nhiễu ngắn đó thường được gọi là glitch. Theo hiểu biết chung (không phải từ bài gốc), glitch có thể tạo bằng nhiều cách như làm chập chờn điện áp nguồn, xung nhịp, chiếu laser hoặc dùng từ trường.",
+        "Bài viết dùng EM-FI (Electromagnetic Fault Injection). Một xung từ trường mạnh, cục bộ và thay đổi rất nhanh được đặt sát con chip. Từ trường này cảm ứng vào các vòng dòng điện hoặc dây nối bên trong vỏ chip, khiến chip mắc lỗi, ví dụ lật một bit. Người tấn công chỉ quan tâm những lỗi đẩy chip vào trạng thái kém an toàn hơn.",
+        "## Cách tiếp cận ở mức khái niệm",
+        "Tác giả ví việc gây đúng lỗi như “mò kim đáy bể”, vì có quá nhiều tham số: thời điểm, vị trí đầu dò, biên độ và cực tính của xung. Bài viết xử lý từng nhóm tham số:",
+        "- Thời điểm: khi khởi động, chip đọc các bit khoá rồi mới quyết định có khoá cổng debug hay không. Tác giả so sánh mức tiêu thụ điện của chip ở trạng thái khoá và không khoá; chỗ hai đường đo khác nhau cho biết lúc chip đọc bit khoá. Đây là một dạng side-channel analysis (phân tích kênh kề).",
+        "- Độ xê dịch: chip khởi động bằng bộ dao động RC bên trong, tần số thay đổi theo nhiệt độ, nên thời điểm cần tìm không cố định.",
+        "- Vị trí và cường độ: tìm bằng cách thử rất nhiều lần (brute force). Dấu hiệu duy nhất là chip tự reset, nghĩa là xung có thể quá mạnh. Theo tác giả, lỗi “thú vị” thường nằm ở ranh giới giữa “không có gì xảy ra” và “reset”.",
+        "- Thiết bị: thay vì tự chế từ đầu như LimitedResults, tác giả tận dụng thiết bị đo kiểm tương thích điện từ (EMC) đã có sẵn trên thị trường và tự động hoá việc thử bằng vài script nhỏ.",
+        "## Kết quả",
+        "Cuối cùng cổng debug mở ra. Tác giả lưu ý EM-FI không đổi nội dung flash, chỉ đổi giá trị một số thanh ghi bên trong chip, nên trạng thái mở chỉ kéo dài tới lần reset sau. Trong khoảng đó, tác giả đọc được toàn bộ flash. Sau đó, trên thiết bị của mình, tác giả ghi lại bit khoá để mở cổng debug vĩnh viễn, và thiết bị vẫn chạy bình thường.",
+        "Bước tiếp theo là phân tích firmware bằng disassembler hoặc decompiler, nhưng bài viết dừng ở đây.",
+        "## Ý nghĩa với nhà sản xuất thiết bị",
+        "Điều bài viết cho thấy trực tiếp: kiểm tra bit khoá diễn ra lúc khởi động có thể bị bỏ qua nếu người tấn công gây lỗi đúng thời điểm, và cách làm này đã được công bố công khai từ năm 2021.",
+        "> Gợi ý của người biên tập: nên coi readout protection là một lớp phòng thủ, không phải lớp duy nhất. Khi chọn chip, có thể cân nhắc loại được thiết kế để chống fault injection. Không nên để trong firmware những bí mật dùng chung cho mọi thiết bị (như một khoá mã hoá chung), để lộ firmware của một máy không làm lộ cả dòng sản phẩm.",
+        "## Ý nghĩa với người phòng thủ",
+        "> Gợi ý của người biên tập: tấn công kiểu này cần có thiết bị trong tay, mở vỏ, thiết bị đo chuyên dụng và nhiều lần thử, nên không phải tấn công từ xa. Rủi ro chính là gián tiếp: ai đọc được firmware có thể tìm ra lỗi phần mềm dùng được trên mọi thiết bị cùng loại. Khi đánh giá thiết bị IoT, nên giả định firmware sớm muộn sẽ bị đọc.",
+        "## Lưu ý",
+        "- Tác giả làm trên thiết bị của chính mình, tái hiện lỗ hổng đã công bố.",
+        "- Bài gốc cảnh báo nguy hiểm điện áp cao khi can thiệp vào thiết bị phát xung.",
+        "- Gợi ý của người biên tập: chỉ nghiên cứu trên thiết bị bạn sở hữu hoặc được phép kiểm thử, và tìm hiểu quy định pháp luật nơi bạn làm việc."
+      ],
+      "glossary": [
+        {
+          "term": "Firmware",
+          "explain": "Phần mềm được nạp sẵn trong chip của thiết bị, điều khiển các chức năng cơ bản của nó."
+        },
+        {
+          "term": "Vi điều khiển (microcontroller)",
+          "explain": "Con chip nhỏ gồm CPU, bộ nhớ flash và RAM trên cùng một chip, dùng trong thiết bị điện tử như đồ gia dụng thông minh."
+        },
+        {
+          "term": "Readout protection",
+          "explain": "Cơ chế khoá chip để không ai đọc được firmware qua cổng debug hay cổng lập trình."
+        },
+        {
+          "term": "SWD (Serial Wire Debug)",
+          "explain": "Cổng debug hai dây trên nhiều chip ARM, cho phép nạp mã, đọc bộ nhớ và dừng chương trình để kiểm tra."
+        },
+        {
+          "term": "Fault injection",
+          "explain": "Tiêm lỗi: cố tình gây nhiễu để chip tính sai trong khoảnh khắc ngắn, nhằm làm nó bỏ qua một bước kiểm tra."
+        },
+        {
+          "term": "Glitch",
+          "explain": "Cú nhiễu rất ngắn (về điện áp, xung nhịp, từ trường...) dùng để gây lỗi tạm thời cho chip."
+        },
+        {
+          "term": "Side-channel analysis",
+          "explain": "Phân tích kênh kề: suy ra chip đang làm gì qua dấu hiệu phụ như mức tiêu thụ điện hay bức xạ điện từ."
+        },
+        {
+          "term": "Bit flip",
+          "explain": "Lật bit: một bit trong thanh ghi hoặc bộ nhớ đổi từ 0 sang 1 hoặc ngược lại do nhiễu."
+        }
+      ]
+    },
+    {
+      "id": "idroid-chay-ios-tren-android",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/tiann/iDroid",
+      "points": 12280,
+      "publishedAt": "2026-12-09T12:52:57Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "mobile",
+        "ios",
+        "android",
+        "kernel",
+        "operating-systems",
+        "arm64"
+      ],
+      "titleEn": "iDroid: Open an app. You're in iOS.",
+      "titleVi": "iDroid: chạy iOS nguyên bản trong một app Android bằng cách thay kernel XNU bằng ikernel",
+      "summary": "iDroid là dự án mã nguồn mở chạy hệ điều hành iOS không sửa đổi bên trong một ứng dụng Android bình thường, không cần root và không flash máy. Vì iPhone và điện thoại Android cùng dùng CPU arm64, dự án không giả lập CPU mà chỉ thay kernel XNU của Apple bằng một chương trình nhỏ tên ikernel. Dự án tự nhận vẫn đang phát triển và còn nhiều thiếu sót.",
+      "keyPoints": [
+        "iDroid chạy mã iOS trực tiếp trên CPU arm64 của điện thoại, không phiên dịch lệnh và không dùng hypervisor.",
+        "ikernel bắt mọi system call của iOS qua seccomp và tự trả lời thay cho kernel XNU.",
+        "Đồ hoạ Metal của iOS được chuyển sang Vulkan để chạy trên GPU điện thoại; GPU không hỗ trợ thì iOS vẽ bằng CPU.",
+        "App không chứa phần mềm của Apple; firmware iOS được tải trực tiếp từ máy chủ Apple khi cài đặt.",
+        "Yêu cầu khá cao: tối thiểu 6 GB RAM dành cho iOS và khoảng 50 GB bộ nhớ trống."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Theo hiểu biết chung (không phải từ README), muốn chạy một hệ điều hành bên trong hệ điều hành khác thường có hai cách. Emulator (trình giả lập) phiên dịch từng lệnh máy: chạy được mã của CPU khác nhưng chậm. Hypervisor chạy cả hệ điều hành khách, kể cả kernel của nó, trong máy ảo: cần phần cứng hỗ trợ ảo hoá và thường cần quyền cao trên máy.",
+        "iDroid chọn một đường khác. Theo README, dự án chạy iOS không sửa đổi, tới tận màn hình chính và các app, ngay trong một ứng dụng Android bình thường: không root, không flash, không giả lập CPU, không hypervisor.",
+        "> Dự án tự ghi là đang phát triển (work in progress): còn thô và thiếu tính năng. iOS là phần mềm của Apple; README nói việc tuân thủ giấy phép của Apple là trách nhiệm của người dùng. Hãy tự đọc điều khoản giấy phép phần mềm của Apple trước khi dùng.",
+        "## Kernel và system call là gì",
+        "Kernel (nhân hệ điều hành) là phần lõi quản lý CPU, bộ nhớ, tiến trình và thiết bị. Ứng dụng không tự đụng vào phần cứng mà nhờ kernel qua system call (lời gọi hệ thống), ví dụ “mở file này”, “gửi gói tin kia”. Có thể hình dung kernel như quầy lễ tân khách sạn: khách không tự vào kho, chỉ gọi lễ tân.",
+        "Kernel của iOS là XNU. README liệt kê các loại lời gọi mà ikernel phải trả lời: lời gọi kiểu BSD (họ Unix), Mach IPC (để các tiến trình nhắn tin cho nhau), IOKit (để làm việc với driver thiết bị) và nhiều loại khác. Android dùng kernel Linux, có bộ system call khác.",
+        "## Cách hoạt động",
+        "Ý tưởng chính: iPhone và điện thoại Android đều dùng CPU kiến trúc arm64. Mã máy của iOS vì thế chạy thẳng trên CPU điện thoại, không cần phiên dịch. Chỗ khác nhau là kernel, nên iDroid chỉ thay kernel.",
+        "- ikernel đóng vai XNU: mọi system call iOS phát ra bị chặn lại qua seccomp (cơ chế lọc system call của Linux) và được ikernel trả lời.",
+        "- Tiến trình thật: mỗi tiến trình iOS là một tiến trình Linux trong sandbox của app, chia sẻ trạng thái kernel qua bộ nhớ dùng chung.",
+        "- Đồ hoạ: trên GPU được hỗ trợ, Metal (API đồ hoạ của Apple) được dịch sang Vulkan qua reims-vgpu và metal2vulkan; nếu không, iOS vẽ bằng CPU.",
+        "- Phần cứng được “mô tả” chứ không giả lập: màn hình, cảm ứng, phím âm lượng, loa và các cảm biến chuyển động (gia tốc, con quay, từ kế) được đưa thẳng cho iOS như thiết bị của chính nó.",
+        "So sánh đời thường: emulator giống thuê phiên dịch dịch từng câu của một vở kịch nước ngoài. iDroid để diễn viên nói thẳng vì khán giả đã hiểu cùng ngôn ngữ, chỉ thay người quản lý sân khấu (kernel) bằng một người mới nắm đúng các quy tắc mà đoàn kịch quen dùng.",
+        "## So với emulator và hypervisor",
+        "- Emulator: phiên dịch từng lệnh CPU. iDroid không cần, vì CPU cùng kiến trúc; README nói iOS chạy ở tốc độ gốc, không phiên dịch lệnh.",
+        "- Hypervisor: chạy nguyên kernel XNU trong máy ảo. iDroid không chạy XNU mà dùng ikernel thay thế, nên chỉ cần quyền của một app thường.",
+        "- Gợi ý của người biên tập: đổi lại, ikernel phải tự tái tạo hành vi của XNU mà iOS mong đợi; phần nào chưa làm thì tính năng tương ứng chưa chạy, nên nên đọc KNOWN-ISSUES.md trước khi thử.",
+        "## Làm được gì (theo README)",
+        "- Chạy nền: chuyển sang app khác thì iOS vẫn chạy; buộc dừng hoặc gỡ app thì iOS tắt gọn.",
+        "- Sau lần cài đặt đầu, iOS khởi động tới màn hình chính trong chưa tới một phút.",
+        "- Đồ hoạ tăng tốc phần cứng tới 120 khung hình/giây trên GPU được hỗ trợ, tuỳ tần số quét của màn hình.",
+        "- Cảm ứng toàn màn hình, cử chỉ vuốt cạnh của iOS, phím âm lượng Android và âm thanh qua loa.",
+        "- Truy cập Internet qua kết nối của điện thoại; dịch vụ lắng nghe bên trong chỉ mở trên loopback.",
+        "- Cài file .ipa chưa mã hoá. App tải từ App Store được mã hoá nên không chạy.",
+        "> Các con số như khởi động dưới một phút hay tới 120 khung hình/giây do nhóm phát triển iDroid tự công bố.",
+        "## Yêu cầu thiết bị",
+        "- CPU arm64 có LSE atomics.",
+        "- Kernel Linux 4.19 trở lên nếu máy không dùng pointer authentication (PAC); nếu có PAC thì cần Linux 5.13 trở lên hoặc kernel đã backport tính năng điều khiển khoá PAC (ví dụ Android 5.10 GKI).",
+        "- RAM: 6 GB cho iOS, khuyên dùng 8 GB; 4 GB đang thử nghiệm.",
+        "- Bộ nhớ trống 50 GB (ít hơn nếu dùng file IPSW có sẵn trên máy).",
+        "- GPU tuỳ chọn: dựng hình bằng Vulkan cần Android 11 trở lên và GPU được hỗ trợ.",
+        "- Firmware: iOS 27.2.1 cho iPhone 14, tải từ máy chủ Apple khi cài đặt.",
+        "## Bắt đầu thử",
+        "Trên điện thoại, README hướng dẫn tải file APK từ mục Releases rồi làm theo trình hướng dẫn trong app: kiểm tra thiết bị, cho phép tiến trình con (gỡ giới hạn “phantom process” của Android), tải firmware khoảng 11 GB, chuẩn bị firmware trong khoảng hai phút, rồi khởi động iOS. Lần đầu mất vài phút ở logo Apple.",
+        "iDroid cũng chạy được trên máy Linux arm64 (Linux 5.13 trở lên) hoặc Mac Apple Silicon qua Docker, cần ít nhất 8 GB RAM cho Docker và khoảng 40 GB đĩa. Lệnh dưới đây chạy image của dự án, lưu dữ liệu vào volume idroid-data và mở trình xem web ở cổng 8080 trên máy cục bộ.",
+        "```bash\ndocker run --rm -it \\\n  --platform linux/arm64 \\\n  --security-opt seccomp=unconfined \\\n  -p 127.0.0.1:8080:8080 \\\n  -v idroid-data:/data \\\n  ghcr.io/tiann/idroid:latest\n```",
+        "Lần chạy đầu, container tải firmware iOS từ máy chủ Apple vào volume; khởi động xong thì mở http://127.0.0.1:8080 để dùng.",
+        "> Gợi ý của người biên tập: cờ --security-opt seccomp=unconfined tắt hồ sơ seccomp mặc định của Docker cho container này, nên chỉ chạy trên máy bạn kiểm soát.",
+        "## Hạn chế",
+        "- Không có màn hình khoá, nút sườn không khoá máy.",
+        "- Không chạy app App Store; không cấp quyền kiểu TrollStore.",
+        "- Mỗi lần khởi động ghi đè log, nên cần chia sẻ log ngay sau khi gặp lỗi.",
+        "- Tốn nhiều RAM và bộ nhớ; khả năng tương thích GPU từng máy ghi trong KNOWN-ISSUES.md.",
+        "- iDroid là dự án độc lập, không liên kết với Apple hay Google; mã nguồn phát hành theo giấy phép GPL phiên bản 3 trở lên."
+      ],
+      "glossary": [
+        {
+          "term": "Kernel",
+          "explain": "Nhân hệ điều hành: phần lõi quản lý CPU, bộ nhớ, tiến trình và thiết bị, phục vụ yêu cầu của ứng dụng."
+        },
+        {
+          "term": "System call",
+          "explain": "Lời gọi hệ thống: cách ứng dụng nhờ kernel làm việc cần quyền cao, như mở file hay gửi dữ liệu mạng."
+        },
+        {
+          "term": "XNU",
+          "explain": "Kernel mà Apple dùng cho iOS và macOS. iDroid thay nó bằng ikernel."
+        },
+        {
+          "term": "seccomp",
+          "explain": "Cơ chế của kernel Linux để lọc hoặc chặn system call của một tiến trình. iDroid dùng nó để bắt lời gọi của iOS."
+        },
+        {
+          "term": "Emulator",
+          "explain": "Trình giả lập: phần mềm phiên dịch từng lệnh máy của một loại CPU sang CPU khác, chạy được nhưng thường chậm."
+        },
+        {
+          "term": "Hypervisor",
+          "explain": "Phần mềm tạo máy ảo để chạy nguyên một hệ điều hành khác, kể cả kernel của nó, trên cùng phần cứng."
+        },
+        {
+          "term": "Metal",
+          "explain": "API đồ hoạ của Apple. iDroid dịch lệnh Metal sang Vulkan để chạy trên GPU của điện thoại Android."
+        },
+        {
+          "term": "IPSW",
+          "explain": "Định dạng file firmware iOS mà Apple phát hành để cài lại hệ điều hành cho thiết bị."
+        }
+      ]
+    },
+    {
+      "id": "zword-dich-nguoc-nhi-phan-cho-ai-agent",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/sai2fast/zword",
+      "points": 2888,
+      "publishedAt": "2026-12-07T06:58:03Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "security",
+        "reverse-engineering",
+        "decompiler",
+        "rust",
+        "mcp",
+        "ai-agents"
+      ],
+      "titleEn": "zword: The reverse engineering engine built for AI agents. Decompile whole binaries in seconds; every answer is backed by the original bytes.",
+      "titleVi": "Zword: công cụ dịch ngược file nhị phân viết bằng Rust, có MCP server để AI agent hỏi trực tiếp",
+      "summary": "Zword là công cụ dịch ngược mã nguồn mở viết bằng Rust, đọc file thực thi, thư viện, firmware và gói ứng dụng rồi dịch mã máy thành mã giả C có kiểu. Công cụ có giao diện dòng lệnh và một MCP server để các AI agent như Claude Code hay Cursor hỏi trực tiếp về một file nhị phân. Nhóm phát triển tự công bố Zword nhanh hơn Ghidra hàng chục lần và đứng đầu bộ đo DecBench trong nhóm không dùng LLM.",
+      "keyPoints": [
+        "Zword tìm mọi hàm trong file nhị phân, lần theo tham chiếu và dịch ngược sang mã giả C, mỗi câu trả lời ghi rõ phần nào đọc trực tiếp, phần nào suy luận.",
+        "zword-mcp là MCP server cho agent, có các công cụ gọi một lần như find_function, decompile, callers và diff_binaries.",
+        "Theo số liệu tự công bố, Zword dịch ngược tám file nhị phân trong 56 giây, so với 39 phút của Ghidra.",
+        "Công cụ đọc nhiều định dạng: ELF, PE, Mach-O, APK, IPA, IPSW, .NET, WebAssembly và gói game console.",
+        "Zword là một file chạy Rust duy nhất, giấy phép Apache 2.0, chạy trên Linux, macOS và Windows."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Phần mềm thường được phát hành dưới dạng binary (file nhị phân): mã máy mà CPU chạy được nhưng con người rất khó đọc. Khi không có mã nguồn mà vẫn cần biết chương trình làm gì, người ta dùng reverse engineering (dịch ngược).",
+        "Decompiler là công cụ biến mã máy trở lại thành mã giống ngôn ngữ cấp cao, thường là C, gọi là pseudocode (mã giả). Giống việc nếm một chiếc bánh rồi viết lại công thức: kết quả gần đúng, không phải công thức gốc, vì tên biến, chú thích và nhiều cấu trúc ban đầu đã mất khi biên dịch. Đoạn giải thích này là kiến thức nền chung.",
+        "Các công cụ quen thuộc như Ghidra hay IDA Pro chủ yếu dành cho người ngồi trước giao diện đồ hoạ. Zword nhắm tới AI agent: cần hỏi rất nhiều câu, nhận câu trả lời nhanh, gọn và vừa với ngữ cảnh của mô hình.",
+        "## Zword gồm những gì",
+        "- zword: công cụ dòng lệnh cho terminal và script.",
+        "- zword-mcp: MCP server mà nhiều agent dùng chung được; một lượt quét bị gián đoạn sẽ chạy tiếp từ chỗ dừng.",
+        "- zword-gui: bản desktop thử nghiệm, tuỳ chọn, dùng chung server đó; bấm một dòng mã giả để xem lệnh máy và byte phía sau.",
+        "- Tất cả là một file chạy Rust: không cần JVM, không cần Python, không cần tạo project.",
+        "MCP (Model Context Protocol) là giao thức để AI agent gọi công cụ bên ngoài. MCP server công bố danh sách công cụ; agent chọn công cụ và gửi tham số dạng JSON. Giống ổ cắm chuẩn: thiết bị nào có phích đúng chuẩn đều cắm được.",
+        "## Cách hoạt động",
+        "Zword đọc file, tìm các hàm, lần theo mọi tham chiếu và dịch ngược sang mã C có kiểu. Theo README, điểm nhấn là mỗi câu trả lời đều kèm bằng chứng:",
+        "- Câu trả lời ghi rõ phần nào đọc thẳng từ file, phần nào là suy luận; mỗi hàm có trạng thái complete (đầy đủ) hoặc partial (một phần).",
+        "- Mã giả trích dẫn lại các lệnh máy gốc; mỗi cái tên ghi nguồn gốc: export, bảng symbol, bảng runtime của Go, chữ ký thư viện hay ghi chú của người dùng.",
+        "- Câu trả lời lớn được chia trang và kèm next_call, tức đúng lời gọi để lấy trang tiếp, để không vượt giới hạn của MCP client.",
+        "- Ở mỗi lần kiểm tra, hơn 300 hàm đã dịch ngược được biên dịch lại và chạy đối chiếu với file gốc.",
+        "## Ví dụ",
+        "Sau khi cài, có thể hỏi agent bằng ngôn ngữ thường. README gợi ý câu: “What does the function that calls CreateFileW in app.exe do?” (hàm gọi CreateFileW trong app.exe làm gì?). Agent sẽ gọi các công cụ như find_function, callers và decompile của zword-mcp để trả lời.",
+        "Dùng trực tiếp trong terminal, năm lệnh dưới đây lần lượt tìm hàm parse_header, liệt kê nơi gọi nó, dịch ngược nó, tìm mã dùng chuỗi “usage:” và dịch ngược toàn bộ file ra file TSV. Zword lưu kết quả phân tích trong thư mục ./.zword để các lệnh sau dùng lại.",
+        "```bash\nzword find-function ./app parse_header\nzword callers ./app parse_header\nzword decompile ./app parse_header --text\nzword find-string ./app 'usage:'\nzword sweep-export ./app --output app.tsv\n```",
+        "## Đọc được gì",
+        "- File thực thi và thư viện: ELF, PE (.exe, .dll, .sys, .efi...), Mach-O.",
+        "- Tập lệnh: x86-64, i386, AArch64, ARM32, RISC-V, PowerPC, MIPS và nhiều loại khác.",
+        "- Hệ sinh thái Apple: IPSW, kernelcache, dyld shared cache, metadata Objective-C và Swift.",
+        "- Mã quản lý và bytecode: .NET CIL, Android DEX, Java class/JAR, WebAssembly; gói ZIP, APK, IPA, ảnh đĩa; file thực thi và gói của PlayStation và Xbox đời đầu.",
+        "## So với Ghidra, IDA Pro và công cụ khác",
+        "- Tốc độ: dịch ngược mọi hàm của tám file nhị phân hết 56 giây, so với 39 phút của Ghidra 12.2, 62 phút của Kuna và 4,9 phút của Borer; bộ nhớ tối đa 69 MiB so với 5,0 GiB của Ghidra.",
+        "- Độ chính xác trên DecBench (so mã dịch ngược với mã nguồn đã biết): điểm Union trên mã không tối ưu là 60,9%, so với 49,1% của IDA Pro và 37,5% của Ghidra, trong nhóm decompiler không dùng LLM.",
+        "- Biên dịch lại và chạy thử: 1.203 trên 1.600 hàm cho kết quả khớp mọi đầu vào, so với 988 của Ghidra, 922 của Borer và 779 của Kuna.",
+        "- Độ dễ đọc trên 105 hàm: Zword thắng 53, Ghidra thắng 33, hoà 18; ít lệnh goto hơn 35% và không dùng tên tạm DAT_.",
+        "> Các số liệu trên do nhóm phát triển Zword tự đo và tự công bố, chưa được kiểm chứng độc lập. Chính README ghi Ghidra và Kuna được đo vào ngày khác, khi máy bận hơn, và không đo lại; điểm DecBench được chấm cục bộ dựa trên kết quả đã công bố của các công cụ khác.",
+        "## Dùng vào việc gì",
+        "README nêu các tình huống: xem nhanh toàn bộ một firmware, ứng dụng hay một họ mã độc mới; so sánh hai phiên bản (patch diffing) để thấy bản vá thay đổi gì; chạy trong CI để kiểm tra mọi bản build. Zword cũng nhập và xuất tên hàm, chú thích từ Ghidra và IDA, nên dùng song song được với công cụ cũ.",
+        "> Gợi ý của người biên tập: các mục đích hợp pháp phổ biến gồm phân tích mã độc, kiểm tra bảo mật phần mềm của chính mình hoặc của bên khác khi được phép, và tìm hiểu định dạng để phần mềm tương thích với nhau (interoperability). Quy định về dịch ngược khác nhau theo quốc gia và theo giấy phép phần mềm, nên cần kiểm tra trước khi phân tích phần mềm không phải của mình.",
+        "## Hạn chế",
+        "- Kết quả là mã giả; hàm có thể ở trạng thái partial, cần đối chiếu với lệnh máy gốc khi quan trọng.",
+        "- Bản desktop chưa được ký số nên Windows SmartScreen sẽ cảnh báo; trên macOS và Linux chỉ có khi tự build từ mã nguồn.",
+        "- Dữ liệu quét từ bản 0.2.1 trở về trước phải chuẩn bị lại để dùng với 0.2.2.",
+        "- Số liệu hiệu năng đo trên bản release candidate, máy Linux 32 CPU.",
+        "## Bắt đầu thử",
+        "Có gói dựng sẵn cho Linux, Windows và macOS trên x86-64 và ARM64: giải nén, đưa thư mục vào PATH rồi chạy zword-mcp setup. Lệnh này tìm các MCP client đã cài (Claude Code, Claude Desktop, Cursor, Pi, OpenCode), tạo thư mục store và samples, rồi đăng ký Zword. Theo README, lệnh không ghi đè cấu hình có sẵn nếu không có --force, sao lưu file nó sửa, không dùng mạng; thêm --print để xem trước.",
+        "Muốn build từ mã nguồn cần Rust 1.98 trở lên. Dòng đầu dưới đây build hai chương trình zword và zword-mcp, dòng sau đăng ký Zword với các MCP client.",
+        "```bash\ncargo install --locked --path . --bin zword --bin zword-mcp\nzword-mcp setup\n```"
+      ],
+      "glossary": [
+        {
+          "term": "Binary (file nhị phân)",
+          "explain": "File chứa mã máy mà CPU chạy trực tiếp, như .exe, .dll hay file ELF trên Linux. Con người khó đọc trực tiếp."
+        },
+        {
+          "term": "Decompiler",
+          "explain": "Công cụ dịch mã máy ngược lại thành mã gần giống ngôn ngữ cấp cao như C để dễ hiểu chương trình làm gì."
+        },
+        {
+          "term": "Pseudocode (mã giả)",
+          "explain": "Mã do decompiler tạo ra: giống C nhưng chỉ là bản tái dựng gần đúng, không phải mã nguồn gốc."
+        },
+        {
+          "term": "MCP (Model Context Protocol)",
+          "explain": "Giao thức chuẩn để AI agent gọi công cụ bên ngoài. MCP server cung cấp danh sách công cụ, agent gọi chúng bằng tham số JSON."
+        },
+        {
+          "term": "Patch diffing",
+          "explain": "So sánh hai phiên bản của một file nhị phân để thấy bản vá đã thay đổi những hàm nào."
+        },
+        {
+          "term": "Stripped binary",
+          "explain": "File nhị phân đã bị gỡ tên hàm và thông tin gỡ lỗi, nên công cụ phải tự đoán tên, ví dụ bằng chữ ký thư viện."
+        },
+        {
+          "term": "CI",
+          "explain": "Continuous Integration: hệ thống tự động build và kiểm tra mỗi khi mã thay đổi."
+        }
+      ]
+    },
+    {
+      "id": "cloud-lab-may-the-tich-webgl-2",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/lovisdotio/cloud-lab",
+      "points": 612,
+      "publishedAt": "2026-12-12T17:49:42Z",
+      "hot": false,
+      "readMinutes": 6,
+      "tags": [
+        "graphics",
+        "webgl",
+        "javascript",
+        "rendering",
+        "shaders"
+      ],
+      "titleEn": "cloud-lab: Volumetric clouds in WebGL 2. Seeded formations, animated airflow and a real-time lighting pipeline.",
+      "titleVi": "Cloud Lab: dựng mây thể tích theo thời gian thực trong trình duyệt bằng WebGL 2",
+      "summary": "Cloud Lab là bộ dựng hình mây thể tích chạy theo thời gian thực trong trình duyệt bằng WebGL 2, do Lovis Odin xây dựng. Người dùng có thể bay xuyên qua đám mây, đổi hướng ánh sáng hoặc cắt ngang để xem bên trong. Bộ engine nhúng được vào trang web tĩnh, không cần bước build hay thư viện phụ thuộc.",
+      "keyPoints": [
+        "Cloud Lab có tám kiểu mây và bảy kiểu chiếu sáng, hình dạng mây tách riêng khỏi ánh sáng.",
+        "Mỗi khung hình đi qua năm bước: dựng khung bằng ellipsoid, bào mòn bằng nhiễu 3D, tính bộ đệm ánh sáng, ray marching và hậu kỳ.",
+        "Tán xạ nhiều lần được tính gần đúng; chuyển động dùng trường toạ độ thay đổi theo thời gian chứ không giải bài toán chất lưu.",
+        "Renderer giữ bước lấy mẫu đều cả qua vùng trời trống để không bỏ sót các sợi mây mỏng khi ngược sáng.",
+        "Engine gồm các module JavaScript và GLSL, chỉ cần chép vào trang tĩnh và phục vụ qua HTTP."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Phần lớn đồ hoạ 3D vẽ vật thể bằng bề mặt: một lưới tam giác bọc bên ngoài. Mây thì không có bề mặt rõ ràng. Ánh sáng đi vào bên trong, bị hấp thụ và tán xạ nhiều lần, nên rìa mây sáng rực khi ngược nắng còn lõi mây tối. Muốn vẽ thật, phải coi mây là một khối có mật độ thay đổi trong không gian. Cách vẽ này gọi là volumetric rendering (dựng hình thể tích).",
+        "> Các giải thích khái niệm đồ hoạ trong bài (volumetric rendering, ray marching, nhiễu, tán xạ) là kiến thức nền chung, không phải tuyên bố của dự án. Những gì Cloud Lab làm được nêu riêng theo README.",
+        "Cloud Lab là một renderer mây thể tích thời gian thực cho WebGL 2 (API đồ hoạ 3D trong trình duyệt). Theo README, người dùng có thể bay xuyên qua một đám mây sinh từ seed, di chuyển nguồn sáng quanh rìa mây, hoặc cắt một lát qua trường mật độ để xem bên trong.",
+        "Có tám họ mây và bảy kiểu chiếu sáng. Hình dạng mây độc lập với ánh sáng: đổi từ ngược sáng ánh bạc sang ánh trăng mà không mất seed, vị trí camera hay pha của gió.",
+        "## Ba khái niệm nền",
+        "- Ray marching: với mỗi điểm ảnh, bắn một tia từ camera vào cảnh rồi “bước” dọc tia từng đoạn nhỏ. Ở mỗi bước, đọc mật độ mây và cộng dồn lượng ánh sáng bị chặn hoặc tán xạ về phía mắt. Giống đi xuyên màn sương và đếm từng bước xem mọi thứ đã mờ tới đâu.",
+        "- Noise (nhiễu): hàm sinh giá trị trông ngẫu nhiên nhưng mượt và tái tạo được. Nhiễu 3D dùng để tạo gợn, lỗ và mép xơ của mây.",
+        "- Tán xạ và hàm pha (phase function): ánh sáng gặp hạt nước thì đổi hướng. Hàm pha cho biết ánh sáng dễ đi theo hướng nào; với mây, phần lớn tán xạ về phía trước, tạo viền sáng khi nhìn ngược nắng.",
+        "## Một khung hình được dựng thế nào",
+        "README chia mỗi khung hình thành năm bước:",
+        "- Scaffold (khung): các ellipsoid sinh theo seed tạo một trường khoảng cách 112 × 80 × 112. Có thể hình dung là phác khối thô của đám mây bằng các quả bóng bầu dục.",
+        "- Erosion (bào mòn): các hàm riêng cho từng họ mây cùng nhiễu 3D lặp được tạo hình một khối thể tích 160 × 112 × 160, giống gió bào khối thô thành mây.",
+        "- Visibility (tầm nhìn của ánh sáng): một bộ đệm 96 × 72 × 96 lưu optical depth, độ chiếu sáng từ phía trên và phía dưới, và khối lượng được chiếu sáng.",
+        "- Ray march: dọc tia nhìn, tích phân độ tắt dần cục bộ, tán xạ về phía trước và ánh sáng khuếch tán.",
+        "- Finish (hoàn thiện): vệt sáng xuyên khe, cộng dồn qua thời gian (temporal accumulation), tone mapping, bloom và hạt nhiễu (grain).",
+        "README nói rõ hai chỗ đơn giản hoá: tán xạ nhiều lần được tính gần đúng bằng các bậc tán xạ liên tiếp và ánh sáng lọc từ các ô lân cận; chuyển động dùng một trường toạ độ thay đổi theo thời gian, không có bộ giải chất lưu (fluid solver).",
+        "## Một đánh đổi đáng chú ý",
+        "Theo README, mật độ mây đã bị bào mòn và chuyển động làm méo, nên giá trị của nó không cho biết chắc khoảng cách tới đám mây kế tiếp. Vì vậy renderer giữ khoảng lấy mẫu như nhau cả khi đi qua không khí trong, để không bỏ sót các sợi mây mỏng khi ngược sáng.",
+        "> Gợi ý của người biên tập: nhiều renderer ray marching tăng tốc bằng cách nhảy qua vùng trống. Cloud Lab ưu tiên không bỏ sót chi tiết, nên có thể phải trả giá bằng nhiều bước lấy mẫu hơn; nên đo trên máy của mình trước khi dùng thật.",
+        "## Ví dụ",
+        "Đoạn mã dưới đây lấy từ README: tạo một thẻ canvas, khởi tạo renderer, chọn cảnh mây tích (cumulus) với kiểu sáng “gold” và seed 18, đặt camera theo tỉ lệ khung hình, rồi vẽ lại ở mỗi khung hình bằng requestAnimationFrame.",
+        "```html\n<canvas id=\"sky\" width=\"1280\" height=\"720\"></canvas>\n<script type=\"module\">\n  import { createCloudRenderer, scene, frame } from './engine/index.mjs'\n  const canvas = document.querySelector('#sky')\n  const renderer = await createCloudRenderer(canvas)\n  const sky = scene({ cloud: 'cumulus', lighting: 'gold', seed: 18 })\n  const camera = frame(sky.cloud, canvas.width / canvas.height)\n  function draw(ms) {\n    renderer.draw(sky, camera, ms / 1000)\n    requestAnimationFrame(draw)\n  }\n  requestAnimationFrame(draw)\n</script>\n```",
+        "Theo README, renderer giữ canvas context; người dùng tự quản lý thời gian và camera, và gọi renderer.dispose() khi xong. Muốn dùng làm bầu trời trong một renderer khác, có thể truyền một canvas riêng làm texture. Ảnh ra đã qua tone mapping.",
+        "Để học và gỡ lỗi, README cho các chế độ xem: sky.pass = 2 cùng sky.slice = 0.45 để cắt ngang khối mây; sky.pass = 4 cùng sky.reveal = 0.5 để so ánh sáng trực tiếp với ảnh hoàn chỉnh; sky.pass = 5 để xem các ellipsoid gốc; sky.pass = 6 để xem một lát voxel.",
+        "## Nền tảng nghiên cứu",
+        "- Henyey và Greenstein (1941) mô tả hàm pha được dùng trong forwardPhase; shader trộn nhiều thuỳ (lobe) của hàm này.",
+        "- Bouthors và cộng sự (2008) nghiên cứu đóng góp của các bậc tán xạ; Cloud Lab xấp xỉ chúng bằng vài hệ số suy giảm và bộ đệm ánh sáng 3D.",
+        "- Wrenninge (2015) mô tả việc co giãn optical depth ảnh hưởng tới độ tương phản của mây; hàm scatter trong trace.glsl là phiên bản xấp xỉ thời gian thực.",
+        "## Khi nào nên dùng, hạn chế",
+        "Cloud Lab hợp để học cách dựng mây thể tích, hoặc làm bầu trời cho một trang web hay bản demo 3D, vì không cần bước build và không phụ thuộc gói chạy kèm. README không nêu số khung hình/giây hay yêu cầu phần cứng cụ thể; tài liệu Renderer reference có mục giới hạn (limitations), nên đọc trước khi dùng thật.",
+        "## Bắt đầu thử",
+        "Chép thư mục engine vào trang tĩnh, giữ file GLSL và khối nhiễu cạnh các module JavaScript, rồi phục vụ qua HTTP. Dòng đầu dưới đây chạy máy chủ tĩnh từ thư mục gốc repo để mở ví dụ bay qua mây ở http://127.0.0.1:8765/examples/; dòng sau chạy các bài kiểm thử hình học và camera bằng Node.",
+        "```bash\npython3 -m http.server 8765 --bind 127.0.0.1\nnode --test tests/*.test.mjs\n```"
+      ],
+      "glossary": [
+        {
+          "term": "WebGL 2",
+          "explain": "API đồ hoạ 3D chạy trong trình duyệt, cho phép trang web dùng GPU qua các chương trình shader viết bằng GLSL."
+        },
+        {
+          "term": "Volumetric rendering",
+          "explain": "Dựng hình thể tích: vẽ vật thể như một khối có mật độ thay đổi bên trong (mây, khói, sương) thay vì chỉ vẽ bề mặt."
+        },
+        {
+          "term": "Ray marching",
+          "explain": "Kỹ thuật bước dọc tia nhìn từng đoạn nhỏ, lấy mẫu mật độ và ánh sáng ở mỗi bước rồi cộng dồn thành màu điểm ảnh."
+        },
+        {
+          "term": "Noise (nhiễu)",
+          "explain": "Hàm tạo giá trị trông ngẫu nhiên nhưng mượt và tái tạo được, dùng để tạo chi tiết tự nhiên như gợn mây."
+        },
+        {
+          "term": "Optical depth",
+          "explain": "Độ dày quang học: đo lượng vật chất ánh sáng phải đi qua, càng lớn thì ánh sáng càng bị chặn nhiều."
+        },
+        {
+          "term": "Phase function",
+          "explain": "Hàm pha: mô tả ánh sáng sau khi gặp hạt sẽ tán xạ theo hướng nào nhiều hơn."
+        },
+        {
+          "term": "Tone mapping",
+          "explain": "Bước chuyển dải sáng rất rộng của cảnh về dải mà màn hình hiển thị được, giữ chi tiết ở cả vùng sáng và tối."
+        },
+        {
+          "term": "Voxel",
+          "explain": "Ô lập phương nhỏ trong lưới 3D, giống điểm ảnh nhưng có thêm chiều sâu."
+        }
+      ]
+    },
+    {
+      "id": "universal-brain-model-tin-hieu-nao",
+      "group": "explain",
+      "source": "GitHub (Meta FAIR)",
+      "url": "https://github.com/facebookresearch/universal-brain",
+      "points": 1579,
+      "publishedAt": "2026-12-09T09:17:43Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "neuroscience",
+        "foundation-model",
+        "machine-learning",
+        "python",
+        "research"
+      ],
+      "titleEn": "Universal Brain Model: a single foundation model for EEG, MEG, iEEG, fMRI and fNIRS",
+      "titleVi": "Universal Brain Model của Meta FAIR: một mô hình nền đọc tín hiệu não từ năm loại thiết bị",
+      "summary": "Meta FAIR công bố Universal Brain Model, một mô hình nền duy nhất đọc được bản ghi hoạt động não từ năm loại thiết bị: EEG, MEG, iEEG, fMRI và fNIRS. Mô hình được huấn luyện trước trên 113 nghìn giờ bản ghi, rồi biến mỗi đoạn tín hiệu thành vector đặc trưng để giải các bài toán giải mã cụ thể. Mã nguồn theo giấy phép MIT, còn trọng số chỉ được dùng phi thương mại.",
+      "keyPoints": [
+        "Mỗi loại thiết bị có lớp đầu vào riêng, nhưng mọi bản ghi đều được cắt thành token để cùng một mô hình đọc.",
+        "Mô hình học bằng cách khôi phục phần tín hiệu bị che và dự đoán đặc trưng của kích thích mà người tham gia tiếp nhận: văn bản, lời nói, hình ảnh, video.",
+        "Nhóm tác giả cho biết mô hình đứng đầu ở mọi loại thiết bị trên NeuralBench (74 tác vụ, 60 mô hình); đây là số liệu tự công bố.",
+        "Bản v0.1 có bốn cỡ từ xtiny tới base, cài bằng pip, kèm notebook chạy trên CPU trong vài phút."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Hoạt động của não có thể được ghi lại bằng nhiều loại máy. Mỗi loại đo một đại lượng khác nhau, với tốc độ lấy mẫu và số kênh khác nhau. Vì vậy, các nhóm nghiên cứu thường phải xây một mô hình riêng cho từng loại máy, thậm chí cho từng bộ dữ liệu.",
+        "Năm loại tín hiệu mà dự án hỗ trợ, kèm tần số lấy mẫu mô hình dùng:",
+        "- EEG (điện não đồ): điện cực đặt trên da đầu, đo hoạt động điện của não. Mô hình đọc ở 200 Hz, tức 200 mẫu mỗi giây.",
+        "- MEG (từ não đồ): cảm biến đo từ trường rất yếu sinh ra từ hoạt động điện của não. Dự án xử lý MEG giống EEG, cũng ở 200 Hz.",
+        "- iEEG (EEG nội sọ): điện cực đặt bên trong hộp sọ, gồm các dạng sEEG, ECoG và DBS. Mô hình đọc ở 500 Hz.",
+        "- fMRI (cộng hưởng từ chức năng): đo thay đổi liên quan tới máu trong não, chậm nhưng phủ cả bộ não. Mô hình đọc ở 1 Hz, tức một mẫu mỗi giây.",
+        "- fNIRS: dùng ánh sáng cận hồng ngoại để đo hemoglobin có oxy (HbO) và không có oxy (HbR). Mô hình đọc ở 5 Hz.",
+        "Có thể so sánh với chuyện phiên dịch: thay vì thuê một người cho mỗi thứ tiếng, ta muốn một người hiểu được cả năm. Universal Brain Model đặt mục tiêu đó cho tín hiệu não.",
+        "## Mô hình nền là gì",
+        "Mô hình nền (foundation model) là mô hình được huấn luyện trước trên lượng dữ liệu rất lớn, không nhắm vào một bài toán cụ thể. Sau đó người dùng lấy đặc trưng nó tạo ra, hoặc tinh chỉnh nhẹ, để giải bài toán riêng của mình.",
+        "Ở đây, dữ liệu huấn luyện trước là 113 nghìn giờ bản ghi não. Mô hình học hai việc cùng lúc. Thứ nhất, khôi phục những đoạn tín hiệu bị che đi (masked). Thứ hai, dự đoán kích thích mà người tham gia đang tiếp nhận, như văn bản, lời nói, hình ảnh hoặc video.",
+        "## Cách hoạt động",
+        "- Cắt thành token: mỗi kênh được chia thành đoạn ngắn. Với EEG, MEG và iEEG, một token là 0,5 giây của một kênh. Với fMRI, một token là 2 giây của một vùng não theo bản đồ Glasser. Với fNIRS, một token là 2 giây của một cặp nguồn sáng và đầu thu.",
+        "- Lớp đầu vào riêng cho từng thiết bị: mỗi loại máy có một lớp chuyển dữ liệu thô thành token, kèm thông tin vị trí cảm biến. Với EEG, đó là tọa độ 3D trong hệ tọa độ chuẩn MNI305.",
+        "- Tiền xử lý cố định: tín hiệu được lọc tần số, chuẩn hóa theo từng kênh, rồi cắt thành cửa sổ 8 giây (EEG, MEG, iEEG) hoặc 16 giây (fMRI, fNIRS).",
+        "- Đặc trưng kích thích: kích thích được mô tả bằng đặc trưng lấy từ ba mô hình có sẵn: Llama-3.2-3B cho văn bản, w2v-BERT 2.0 cho âm thanh lời nói, DINOv2-large cho hình ảnh.",
+        "Đầu ra là một dãy vector, mỗi token một vector. Lấy trung bình các vector này được một vector đại diện cho cả cửa sổ. Vector đó có thể đưa vào một bộ phân loại tuyến tính đơn giản (linear probe).",
+        "## Ví dụ",
+        "Các notebook hướng dẫn chạy trên CPU trong vài phút với bản Tiny. Một số bài toán trong đó:",
+        "- Đoán người tham gia vừa nhận kích thích nào trong 4 loại (tiếng tone hoặc ô bàn cờ, bên trái hoặc bên phải) từ 1 giây MEG, rồi từ EEG.",
+        "- Ước lượng lực nắm của tay trái từ từng giây ECoG của một bệnh nhân.",
+        "- Phân biệt người trẻ (18-35 tuổi) và người lớn tuổi (từ 69 tuổi) từ 30 giây fNIRS.",
+        "- Đoán ảnh đang xem có phải con vật hay không từ 4 giây fMRI.",
+        "Đoạn mã dưới đây, rút gọn từ README, nạp bộ tiền xử lý và encoder cỡ base cho EEG, cắt ba cửa sổ 8 giây từ một file mẫu của thư viện MNE, rồi lấy một vector đại diện cho mỗi cửa sổ.",
+        "```python\nimport mne\nimport torch\nfrom universal_brain import load_encoder, load_processor\npath = mne.datasets.sample.data_path() / \"MEG\" / \"sample\" / \"sample_audvis_raw.fif\"\nprocessor = load_processor(\"base\", device=\"eeg\")\nencoder = load_encoder(\"base\", device=\"eeg\")\ninputs = processor(path, starts=[0, 8, 16], duration=8)  # three 8-s windows\nwith torch.no_grad():\n    tokens = encoder(**inputs)  # (3 windows, 60 channels x 16 patches, 768)\nembedding = tokens.mean(dim=1)  # one vector per window\n```",
+        "Tham số device nhận một trong các giá trị eeg, meg, ieeg, fnirs, fmri. Cỡ mô hình là xtiny, tiny, small hoặc base, hoặc đường dẫn tới một checkpoint trên máy.",
+        "## So với cách làm cũ",
+        "Cách phổ biến là mỗi loại thiết bị một mô hình. Universal Brain Model đi hướng ngược lại: một mô hình, nhiều lớp đầu vào, huấn luyện trước trên dữ liệu gộp từ cả năm loại thiết bị.",
+        "Để so sánh, nhóm tác giả dùng NeuralBench gồm 74 tác vụ và 60 mô hình. Điểm của mỗi mô hình được tính tương đối so với mô hình tốt nhất ở từng tác vụ, rồi lấy trung bình theo thiết bị. Theo README, Universal Brain Model đứng đầu ở mọi loại thiết bị, và hiệu năng tăng khi tăng cỡ mô hình và lượng tính toán.",
+        "> Các kết quả xếp hạng trên NeuralBench do nhóm phát triển (Meta FAIR) tự công bố, chưa được kiểm chứng độc lập.",
+        "## Khi nào nên dùng, hạn chế",
+        "- Hợp với nhóm nghiên cứu cần trích đặc trưng từ bản ghi não của nhiều loại thiết bị mà không muốn huấn luyện mô hình riêng cho từng loại.",
+        "- Bốn cỡ đã phát hành: xtiny (6 lớp, độ rộng 128), tiny (12 lớp, 192), small (12 lớp, 384), base (12 lớp, 768). Bản large (24 lớp, độ rộng 1024) được hẹn ra sau.",
+        "- Checkpoint v0.1 chỉ được huấn luyện trên một phần các bộ dữ liệu huấn luyện trước. Nhóm hứa sẽ cập nhật checkpoint.",
+        "- Dữ liệu đầu vào phải đúng quy cách của từng thiết bị: tần số lấy mẫu, bộ lọc, vị trí cảm biến. Ví dụ fMRI phải ở dạng 91 nghìn grayordinate theo chuẩn fs_LR.",
+        "- Trọng số theo giấy phép CC BY-NC 4.0, chỉ dùng phi thương mại. Mã nguồn theo giấy phép MIT.",
+        "> README không đưa ra tuyên bố nào về chẩn đoán hay điều trị. Gợi ý của người biên tập: nên xem đây là công cụ nghiên cứu, không phải thiết bị y tế.",
+        "## Bắt đầu thử",
+        "Thư viện cần Python 3.12 trở lên. Trọng số tự tải từ Hugging Face Hub ở lần dùng đầu, không cần đăng nhập. Ba lệnh dưới đây, theo README, lần lượt cài thư viện, cài NeuralBench và chạy bản đánh giá rút gọn cho EEG.",
+        "```bash\npip install universal-brain\npip install neuralbench\nneuralbench eeg lite -m universal_brain_eeg -w frozen_no-agg_attentive lpft_no-agg_attentive\n```",
+        "Muốn huấn luyện trước lại thì cần cụm máy chạy Slurm: script universal_brain/launch.py đọc cấu hình trong thư mục universal_brain/configs/."
+      ],
+      "glossary": [
+        {
+          "term": "Mô hình nền (foundation model)",
+          "explain": "Mô hình được huấn luyện trước trên rất nhiều dữ liệu, không cho riêng bài toán nào. Sau đó được dùng lại hoặc tinh chỉnh nhẹ cho nhiều bài toán khác nhau."
+        },
+        {
+          "term": "EEG / MEG",
+          "explain": "EEG đo hoạt động điện của não bằng điện cực trên da đầu. MEG đo từ trường rất yếu do hoạt động đó sinh ra."
+        },
+        {
+          "term": "iEEG",
+          "explain": "Ghi tín hiệu điện bằng điện cực đặt bên trong hộp sọ, gồm sEEG, ECoG và DBS. Tín hiệu rõ hơn EEG nhưng chỉ có ở một số bệnh nhân."
+        },
+        {
+          "term": "fMRI / fNIRS",
+          "explain": "Hai cách đo gián tiếp hoạt động não qua máu. fMRI dùng máy cộng hưởng từ; fNIRS dùng ánh sáng cận hồng ngoại để đo hemoglobin."
+        },
+        {
+          "term": "Token",
+          "explain": "Một mẩu dữ liệu nhỏ mà mô hình đọc mỗi lần. Ở đây, một token là một đoạn ngắn của một kênh tín hiệu, ví dụ 0,5 giây EEG."
+        },
+        {
+          "term": "Linear probe",
+          "explain": "Bộ phân loại tuyến tính đơn giản đặt trên vector đặc trưng của mô hình. Dùng để kiểm tra đặc trưng đó chứa bao nhiêu thông tin hữu ích."
+        },
+        {
+          "term": "Slurm",
+          "explain": "Phần mềm xếp lịch công việc trên cụm máy tính, thường dùng ở các trung tâm tính toán để chạy huấn luyện lớn."
+        }
+      ]
+    },
+    {
+      "id": "qwen-image-2-1-tao-va-sua-anh",
+      "group": "explain",
+      "source": "GitHub (Qwen)",
+      "url": "https://github.com/QwenLM/Qwen-Image-2.1",
+      "pdfUrl": "https://arxiv.org/pdf/2612.18943",
+      "publishedAt": "2026-12-10T19:00:00.000Z",
+      "hot": false,
+      "readMinutes": 8,
+      "tags": [
+        "image-generation",
+        "diffusion",
+        "computer-vision",
+        "open-source",
+        "python"
+      ],
+      "titleEn": "Qwen-Image-2.1: Qwen's most powerful open-source image generation model",
+      "titleVi": "Qwen-Image-2.1: mô hình mở vừa tạo ảnh vừa sửa ảnh, tạo được cả ảnh nền trong suốt",
+      "summary": "Nhóm Qwen công bố Qwen-Image-2.1, mô hình mở gộp tạo ảnh từ văn bản, sửa ảnh với tối đa 10 ảnh tham chiếu và tạo ảnh nền trong suốt vào cùng một mô hình. Phần sinh ảnh có 7 tỷ tham số và dùng bộ nhớ đệm KV để không phải tính lại câu lệnh và ảnh tham chiếu ở mỗi bước. Bản Turbo chỉ cần 8 bước khử nhiễu thay vì 40.",
+      "keyPoints": [
+        "Một mô hình làm được cả tạo ảnh từ văn bản, sửa ảnh và tạo ảnh RGBA có nền trong suốt.",
+        "Phần sinh ảnh là DiT 32 lớp, 7 tỷ tham số; Qwen3-VL 8B mã hóa cả câu lệnh lẫn ảnh đầu vào.",
+        "Câu lệnh và ảnh tham chiếu được tính một lần ở bước khử nhiễu đầu tiên rồi dùng lại cho mọi bước sau.",
+        "Nhóm tác giả tự công bố tốc độ nhanh hơn 6,70 lần so với attention đầy đủ ở một cấu hình sửa ảnh, và hạng nhất trong các mô hình mã nguồn mở trên LMArena.",
+        "Mô hình chạy được qua Diffusers, ComfyUI, vLLM-Omni, SGLang; giấy phép là Qwen Research License Agreement."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Theo bài báo đi kèm, các mô hình tạo ảnh mở hiện nay thường giỏi từng mảng riêng: chữ trong ảnh, chân dung hoặc thẩm mỹ. Các mô hình đóng làm được nhiều việc hơn, nhưng quy trình không công khai, thường gồm nhiều bước kiểu agent và tốn nhiều tính toán.",
+        "Nhóm Qwen muốn một mô hình nền mở, dùng được cho nhiều việc và chạy nhanh. Qwen-Image-2.1 gộp vào một mô hình bốn việc: tạo ảnh từ văn bản, sửa một ảnh, ghép từ nhiều ảnh, và tạo ảnh có nền trong suốt.",
+        "## Khái niệm nền: khử nhiễu từng bước",
+        "Phần lớn mô hình tạo ảnh hiện nay bắt đầu từ một khung toàn nhiễu, rồi khử nhiễu dần qua nhiều bước cho tới khi thành ảnh. Giống một nhà điêu khắc đẽo dần khối đá cho tới khi hiện ra bức tượng. Mỗi bước là một lần chạy mô hình, nên số bước quyết định phần lớn thời gian tạo ảnh. Qwen-Image-2.1 mặc định dùng 40 bước.",
+        "Việc khử nhiễu không làm trực tiếp trên điểm ảnh mà trong một không gian nén gọi là latent. Bộ VAE nén ảnh vào latent và giải nén latent ra ảnh. VAE của Qwen-Image-2.1 có 64 kênh, nén 16 lần theo không gian, và hỗ trợ kênh alpha (độ trong suốt).",
+        "## Cách hoạt động",
+        "- Transformer khuếch tán (DiT) 32 lớp, 7 tỷ tham số, dạng single-stream: văn bản và ảnh được xử lý trong cùng một chuỗi token.",
+        "- Bộ mã hóa văn bản là Qwen3-VL 8B, một mô hình thị giác-ngôn ngữ. Nó mã hóa cả câu lệnh lẫn ảnh điều kiện thành một biểu diễn chung.",
+        "- Bộ lập lịch Flow Matching với bước Euler rời rạc và dynamic shifting, quyết định mỗi bước khử nhiễu đi bao xa.",
+        "- Attention trộn hai mức (mixed-granularity): token văn bản dùng mặt nạ nhân quả theo từng token; token ảnh được xử lý theo từng khối ảnh.",
+        "Điểm mấu chốt nằm ở mục cuối. Mặt nạ nhân quả nghĩa là một token chỉ nhìn được các token đứng trước nó. Câu lệnh và ảnh tham chiếu đứng trước và không nhìn sang ảnh đang tạo, nên phần tính toán của chúng giống hệt nhau ở mọi bước khử nhiễu. Mô hình tính chúng một lần ở bước đầu, lưu vào KV cache, rồi dùng lại cho các bước sau.",
+        "Hình dung như nướng nhiều mẻ bánh theo cùng một công thức: chỉ cần đọc công thức và chuẩn bị nguyên liệu một lần, không phải làm lại cho từng mẻ. Theo bài báo, với ảnh 1024x1024 và tám ảnh tham chiếu cùng độ phân giải, cách này nhanh hơn 6,70 lần từ đầu tới cuối so với attention đầy đủ.",
+        "## Ảnh nền trong suốt",
+        "Ảnh RGBA có thêm kênh alpha cho biết mỗi điểm ảnh trong suốt tới đâu, thường dùng cho sticker, logo hay các lớp thiết kế. Bài báo mô tả hai VAE cho ảnh RGB và RGBA có latent khớp nhau. Nhờ vậy, mô hình học trên latent RGB có thể dùng bộ giải mã RGBA mà không cần huấn luyện lại.",
+        "Sau đó, nhóm tác giả huấn luyện tiếp theo hai hướng tách rời: học tăng cường (reinforcement learning) cho ảnh thường, và huấn luyện liên tục cho ảnh trong suốt. Cuối cùng, kỹ thuật chưng cất on-policy gộp hai khả năng lại trong một mô hình.",
+        "## Ví dụ",
+        "Kịch bản minh họa: một nhóm làm game cần nhiều sticker nhân vật có nền trong suốt. Thay vì tạo ảnh rồi tách nền bằng công cụ khác, họ có thể yêu cầu thẳng ảnh RGBA. README khuyên câu lệnh mở đầu bằng “This is an RGBA image with transparency.” và kết thúc bằng câu nói rõ ảnh có kênh alpha, nền trong suốt.",
+        "Đoạn mã dưới đây, rút gọn từ README, nạp mô hình qua thư viện Diffusers lên GPU và tạo một sticker rồng hoạt hình có nền trong suốt với 40 bước khử nhiễu.",
+        "```python\nimport torch\nfrom diffusers import QwenImage21Pipeline\npipe = QwenImage21Pipeline.from_pretrained(\n    \"Qwen/Qwen-Image-2.1\", torch_dtype=torch.bfloat16\n).to(\"cuda\")\nimage = pipe(\n    prompt=\"This is an RGBA image with transparency. A cute cartoon dragon sticker. The image has alpha channel and the background is transparent.\",\n    num_inference_steps=40,\n    generator=torch.Generator(\"cuda\").manual_seed(42),\n).images[0]\nimage.save(\"transparent_example.png\")\n```",
+        "Các khả năng sửa ảnh khác theo README: truyền tới 10 ảnh tham chiếu để ghép nhiều nhân vật vào một cảnh, khoanh tròn hoặc tô vùng cần sửa, và giữ nguyên nhận dạng của người hoặc sản phẩm.",
+        "## Bản Turbo và mô hình viết lại câu lệnh",
+        "Qwen-Image-2.1-Turbo dùng cùng kiến trúc 7 tỷ tham số nhưng chỉ cần 8 bước khử nhiễu. Lịch lấy mẫu được lưu sẵn trong checkpoint. README lưu ý: chỉ đặt num_inference_steps sẽ không thay được lịch này.",
+        "Nhóm cũng phát hành hai mô hình viết lại câu lệnh, tinh chỉnh từ Qwen3.5-VL 9B: một cho tạo ảnh, một cho sửa ảnh. Chúng mở rộng câu lệnh ngắn thành mô tả chi tiết và gợi ý tỷ lệ khung hình.",
+        "## So với cách làm cũ / công cụ tương tự",
+        "Nhiều quy trình hiện nay dùng các mô hình riêng cho tạo ảnh, sửa ảnh và tách nền. Qwen-Image-2.1 gộp các việc đó vào một mô hình. Mô hình được hỗ trợ ngay từ ngày phát hành trong Diffusers (QwenImage21Pipeline), ComfyUI, vLLM-Omni, SGLang, LightX2V và OpenVINO của Intel.",
+        "> Các số liệu về tốc độ (nhanh hơn 6,70 lần) và xếp hạng trên LMArena do nhóm Qwen tự công bố trong bài báo.",
+        "## Khi nào nên dùng, hạn chế",
+        "- Hợp với ứng dụng cần cả tạo lẫn sửa ảnh, đặc biệt khi cần ảnh nền trong suốt hoặc ghép từ nhiều ảnh tham chiếu.",
+        "- Độ phân giải gốc là 2K: mặc định 2048x2048, có bảng kích thước gợi ý cho các tỷ lệ từ 1:1 tới 16:9.",
+        "- Các ví dụ trong README đều chạy trên GPU CUDA. README không nêu dung lượng VRAM tối thiểu; với GPU ít bộ nhớ thì có thể bật enable_model_cpu_offload().",
+        "- Giấy phép là Qwen Research License Agreement. Cần đọc kỹ điều khoản trước khi đưa vào sản phẩm.",
+        "- Không muốn tự chạy thì có API Pro và Turbo trên Alibaba Cloud Model Studio.",
+        "## Bắt đầu thử",
+        "README yêu cầu torch 2.4.0 trở lên, transformers 5.17 trở lên, Diffusers cài từ mã nguồn trên GitHub, cùng accelerate và pillow. Sau đó dùng QwenImage21Pipeline như ví dụ trên. Muốn phục vụ qua HTTP thì có thể dùng vLLM-Omni với lệnh vllm serve Qwen/Qwen-Image-2.1 --omni."
+      ],
+      "glossary": [
+        {
+          "term": "Khử nhiễu (denoising)",
+          "explain": "Cách tạo ảnh bắt đầu từ nhiễu ngẫu nhiên rồi bớt nhiễu dần qua nhiều bước. Ít bước hơn thì nhanh hơn."
+        },
+        {
+          "term": "DiT (Diffusion Transformer)",
+          "explain": "Mô hình khử nhiễu dùng kiến trúc Transformer thay cho mạng tích chập. Qwen-Image-2.1 dùng DiT 32 lớp, 7 tỷ tham số."
+        },
+        {
+          "term": "VAE và latent",
+          "explain": "VAE là bộ nén và giải nén ảnh. Latent là dạng nén nhỏ hơn nhiều so với ảnh gốc, nơi mô hình thực hiện việc khử nhiễu."
+        },
+        {
+          "term": "KV cache",
+          "explain": "Bộ nhớ đệm lưu kết quả trung gian (key và value) của attention. Phần nào không đổi thì tính một lần rồi dùng lại, đỡ tính toán."
+        },
+        {
+          "term": "Mặt nạ nhân quả (causal mask)",
+          "explain": "Quy tắc cho mỗi token chỉ nhìn các token đứng trước nó. Nhờ vậy phần đứng trước không phụ thuộc phần sau và có thể lưu lại."
+        },
+        {
+          "term": "RGBA / kênh alpha",
+          "explain": "Ảnh RGBA có thêm kênh alpha cho biết độ trong suốt của từng điểm ảnh, dùng cho sticker, logo, lớp thiết kế."
+        },
+        {
+          "term": "Flow Matching",
+          "explain": "Một cách huấn luyện và lấy mẫu mô hình sinh ảnh, trong đó mô hình học hướng đi từ nhiễu tới ảnh qua từng bước."
+        }
+      ]
+    },
+    {
+      "id": "ace-music-v1-flash-tao-bai-hat-tren-may-ca-nhan",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
+      "points": 2212,
+      "publishedAt": "2026-12-11T04:21:45Z",
+      "hot": false,
+      "readMinutes": 8,
+      "tags": [
+        "music-generation",
+        "audio",
+        "llm",
+        "open-source",
+        "local-ai"
+      ],
+      "titleEn": "ACE Music V1 Flash: text to whole songs on your own computer, streamed faster than they play",
+      "titleVi": "ACE Music V1 Flash: tạo cả bài hát từ mô tả văn bản ngay trên máy cá nhân",
+      "summary": "ACE Music V1 Flash là mô hình mở tạo cả bài hát có lời hoặc không lời, dài tới 10 phút, từ một đoạn mô tả và lời bài hát, chạy ngay trên máy cá nhân. Điểm đặc biệt là mô hình ngôn ngữ 2 tỷ tham số được cho chạy lặp một khối lớp hai lần, để có độ sâu của mô hình lớn hơn mà không tốn thêm bộ nhớ. Theo nhóm phát triển, bài hát được phát ngay trong lúc tạo và tạo xong nhanh hơn thời lượng của chính nó.",
+      "keyPoints": [
+        "Đầu vào là mô tả và lời bài hát tùy chọn; đầu ra là nhạc stereo 48 kHz, hát bằng 30 ngôn ngữ hoặc không lời.",
+        "Mô hình ngôn ngữ Qwen3.5 2B được biến thành looped transformer: 8 lớp giữa chạy hai lần cho mỗi token.",
+        "Ba mô hình chạy nối tiếp: mô hình ngôn ngữ viết token nhạc, rồi một DiT 2 tỷ tham số và một bộ giải mã biến token thành âm thanh.",
+        "Nhóm tự công bố âm thanh đầu tiên ra sau 4,4 giây trên RTX 5090, và máy chỉ cần từ 8 GB bộ nhớ GPU.",
+        "Mã nguồn theo Apache 2.0, còn trọng số theo giấy phép cộng đồng riêng của ACE Music."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Một bài hát trọn vẹn dài vài phút, có giai điệu, hòa âm và lời hát, là chuỗi dữ liệu rất dài. Âm thanh stereo 48 kHz nghĩa là mỗi giây có 48.000 mẫu cho mỗi kênh trái, phải. Mô hình càng sâu thì càng nhiều lớp, tức càng nhiều trọng số và càng tốn bộ nhớ GPU.",
+        "ACE Music v1 Flash là phiên bản của ACE Music v1 được huấn luyện riêng để chạy cục bộ. Nhóm phát triển nhắm tới máy Apple silicon, GPU NVIDIA, AMD, Vulkan hoặc chỉ CPU, thấp nhất là GPU laptop 8 GB.",
+        "## Looped transformer: thêm độ sâu mà không thêm trọng số",
+        "Transformer là một chồng nhiều lớp; mỗi token đi qua lần lượt từng lớp. Thông thường, muốn mô hình sâu hơn thì phải thêm lớp.",
+        "Looped transformer cho token đi qua một nhóm lớp nhiều lần. Flash lấy Qwen3.5 2B có 24 lớp, chia thành ba phần: 8 lớp mở đầu (prelude), 8 lớp giữa (khối lặp), 8 lớp kết (coda). Khối giữa chạy hai lần cho mỗi token, nên xét về độ sâu, mô hình như có 32 lớp.",
+        "Trước mỗi lần lặp, kết quả của phần mở đầu được trộn vào trạng thái giữ lại từ lần lặp trước. Nhờ vậy lần thứ hai tinh chỉnh kết quả của lần thứ nhất, giống như đọc lại bản nháp để sửa. Theo README, đây là điều cho phép Flash chạy trên laptop: độ sâu của mô hình lớn, nhưng trọng số và bộ nhớ của mô hình nhỏ.",
+        "Cùng một bộ trọng số chạy được với một, hai hoặc ba lần lặp; mặc định là hai. Nhóm phát triển cho biết điểm trung bình WildSongBench lần lượt là 6,463, 6,484 và 6,509.",
+        "## Từ câu mô tả tới âm thanh",
+        "Ba mô hình chạy nối tiếp, và âm thanh được phát ra trong lúc bài hát còn đang được viết:",
+        "- Mô hình ngôn ngữ dạng lặp viết kế hoạch cho bài, một bản nhạc tùy chọn ở ký pháp ABC (cách viết nốt nhạc bằng chữ cái), rồi sinh 25 token nhạc cho mỗi giây âm thanh.",
+        "- DSpark, một mô hình nháp (draft model), đoán trước nhiều token cùng lúc; mô hình ngôn ngữ chỉ giữ những token mà chính nó cũng sẽ chọn. Giống một người viết nháp nhanh và một người duyệt kỹ.",
+        "- Một DiT 2 tỷ tham số cùng một bộ giải mã tích chập biến token thành âm thanh, mỗi lần một cửa sổ 30,72 giây. Phần giáp ranh được dựng lại để cửa sổ sau nối liền cửa sổ trước.",
+        "Token nhạc là dạng nén của âm thanh, tương tự dữ liệu của một codec: thay vì 48.000 mẫu mỗi giây, mô hình ngôn ngữ chỉ cần viết 25 token mỗi giây. Phần nặng là dựng lại sóng âm đầy đủ thì giao cho DiT (mô hình khuếch tán dùng kiến trúc Transformer) và bộ giải mã âm thanh. README không mô tả chi tiết cách chia việc giữa hai mô hình này; trang How it works trong repo có thêm chi tiết.",
+        "## Ví dụ",
+        "Kịch bản minh họa: một lập trình viên làm game indie cần một bài nhạc nền có lời cho màn chơi. Họ viết mô tả thể loại, tâm trạng và một file lời, rồi chạy lệnh tạo bài. Không ưng đoạn sau thì giữ 30 giây đầu và cho mô hình viết lại phần còn lại.",
+        "Các lệnh dưới đây, lấy từ README, lần lượt tạo một bài từ ví dụ có sẵn số 009, tạo một bài từ mô tả và file lời, giữ 30 giây đầu của một bài rồi viết lại phần sau, và xuất bài ra MP3.",
+        "```bash\nacemusic run --example 009 -o duet.flac\nacemusic run \"your description of the song\" --lyrics-file lyrics.txt -o song.flac\nacemusic retake SONG --at 30\nacemusic export SONG -o song.mp3\n```",
+        "Lần chạy đầu khởi động một dịch vụ nền. Trang http://127.0.0.1:23765 phát bài trong lúc tạo, hiện bản nhạc và lưu mọi phiên bản. Dịch vụ này có HTTP API để ứng dụng khác gọi. Flash cũng có thể viết giai điệu và hợp âm bằng ký pháp ABC trước (tùy chọn --abc) để người dùng sửa, và hát lại (cover) một bài có sẵn.",
+        "## So với công cụ tương tự",
+        "Nhóm phát triển so sánh trên WildSongBench, bộ đánh giá của bài báo YuE2:",
+        "- Chỉ số tổng hợp 83,28, cao nhất trong các mô hình mở trọng số được so sánh; chỉ Mureka 9 cao hơn (83,94) nhưng cần 16 giây mới ra âm thanh đầu tiên.",
+        "- Điểm chất lượng SongBench 6,582, so với 6,494 của YuE2.",
+        "- Điểm bám mô tả 4,791 theo Q3O, thang đo trong đó Qwen3-Omni chấm mức khớp giữa bài hát và mô tả.",
+        "- Tốc độ: nhanh hơn thời lượng bài từ 8 lần trên RTX 5090 tới 1,2 lần trên Radeon 16 GB; bài 3 phút 40 giây xong trong 55 giây; âm thanh đầu tiên ra sau 4,4 giây trên RTX 5090 và 10,7 giây trên M5 Max.",
+        "> Các số liệu chất lượng, xếp hạng và tốc độ trên do nhóm ACE Music tự công bố. README cho biết repo có trang kết quả đầy đủ và hướng dẫn tái lập (prompt, seed, công cụ chấm).",
+        "## Khi nào nên dùng, hạn chế",
+        "- Hợp với người muốn tạo nhạc cục bộ, không gửi dữ liệu lên đám mây, hoặc cần tích hợp tạo nhạc vào ứng dụng qua HTTP API hay dòng lệnh.",
+        "- Theo hướng dẫn cài đặt, máy cần khoảng 13 GB ổ đĩa và từ 8 GB bộ nhớ GPU.",
+        "- Trọng số theo ACE Music v1 Flash Community License Agreement, không phải giấy phép mã nguồn mở thông thường; cần đọc trước khi dùng thương mại.",
+        "- Ứng dụng macOS chưa được Apple ký. README hướng dẫn chạy lệnh xattr -cr để mở được ứng dụng. Gợi ý của người biên tập: chỉ làm vậy khi tin nguồn tải; tương tự, nên đọc script cài đặt trước khi chạy kiểu curl ... | sh.",
+        "> Nhạc do AI tạo đặt ra các câu hỏi về bản quyền: nguồn dữ liệu huấn luyện, quyền đối với bài được tạo ra, và việc cover bài hát của người khác. Người dùng nên tự tìm hiểu quy định áp dụng cho mình và điều khoản giấy phép của mô hình trước khi phát hành hoặc dùng thương mại.",
+        "## Bắt đầu thử",
+        "Cách dễ nhất là tải ứng dụng từ trang Releases: .dmg cho macOS, .exe hoặc .msi cho Windows, .deb, .rpm hoặc .AppImage cho Linux. Lần mở đầu, ứng dụng tự chọn cấu hình theo GPU và tải mô hình. Cũng có thể dùng script cài đặt một dòng trong README, hoặc thử trực tuyến tại acemusic.ai mà không cần cài.",
+        "Sau khi cài, lệnh acemusic examples liệt kê 200 mô tả mẫu bằng 30 ngôn ngữ, còn acemusic profile đo tốc độ trên chính máy của bạn."
+      ],
+      "glossary": [
+        {
+          "term": "Looped transformer",
+          "explain": "Transformer cho token đi qua một nhóm lớp nhiều lần. Mô hình sâu hơn mà không cần thêm trọng số."
+        },
+        {
+          "term": "Token nhạc",
+          "explain": "Dạng nén của âm thanh mà mô hình ngôn ngữ đọc và viết như chữ. Ở Flash, mỗi giây nhạc ứng với 25 token."
+        },
+        {
+          "term": "DiT (Diffusion Transformer)",
+          "explain": "Mô hình tạo dữ liệu bằng cách khử nhiễu dần, dùng kiến trúc Transformer. Ở Flash, nó cùng bộ giải mã biến token thành âm thanh."
+        },
+        {
+          "term": "Bộ giải mã âm thanh (audio decoder)",
+          "explain": "Phần cuối của pipeline, chuyển biểu diễn nén thành sóng âm nghe được. Flash dùng một bộ giải mã tích chập."
+        },
+        {
+          "term": "Mô hình nháp (draft model)",
+          "explain": "Mô hình nhỏ đoán trước nhiều token; mô hình chính chỉ giữ những token nó đồng ý. Giúp sinh nhanh hơn."
+        },
+        {
+          "term": "Ký pháp ABC",
+          "explain": "Cách viết bản nhạc bằng văn bản thuần, dùng chữ cái cho nốt nhạc. Người dùng có thể đọc và sửa trực tiếp."
+        },
+        {
+          "term": "Mở trọng số (open-weight)",
+          "explain": "Mô hình cho tải trọng số về chạy, nhưng giấy phép trọng số có thể có điều kiện riêng, khác giấy phép mã nguồn."
+        }
+      ]
+    },
+    {
+      "id": "harmochrono-tach-giong-noi-thoi-gian-thuc",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/vovanphuc/HarmoChrono",
+      "points": 582,
+      "publishedAt": "2026-12-07T05:11:50Z",
+      "hot": false,
+      "readMinutes": 8,
+      "tags": [
+        "audio",
+        "speech",
+        "onnx",
+        "real-time",
+        "edge-ai",
+        "webassembly"
+      ],
+      "titleEn": "48 kHz real-time streaming Voice Isolator (< 9 ms on CPU, zero PyTorch, pure Opset-17 ONNX, WebGPU/WASM)",
+      "titleVi": "HarmoChrono: tách giọng nói thời gian thực trên CPU, chạy bằng ONNX thuần, không cần PyTorch",
+      "summary": "HarmoChrono là mô hình tách giọng người nói chính khỏi tiếng ồn, tiếng vang phòng và cả giọng người khác nói xung quanh, chạy thời gian thực trên CPU. Mô hình được xuất thành file ONNX chuẩn nên chạy được bằng Python, trình duyệt, C++ hay di động mà không cần PyTorch. Tác giả tự công bố mỗi khung âm thanh 10 mili giây chỉ mất khoảng 6 đến 9 mili giây xử lý trên 4 luồng CPU.",
+      "keyPoints": [
+        "Mục tiêu chính là lọc tiếng người khác nói chen (babble), thứ mà theo tác giả nhiều bộ khử ồn mã nguồn mở còn xử lý kém.",
+        "Âm thanh được xử lý theo từng khung 10 ms, với độ trễ thuật toán cố định 52,67 ms ở 48 kHz và 50 ms ở 16 kHz.",
+        "Mô hình chỉ dùng toán tử chuẩn của ONNX opset 17, nên chạy được bằng ONNX Runtime ở Python, trình duyệt (WebGPU/WASM), C++ và di động.",
+        "Có bốn cấu hình: Base và Pro ở 48 kHz, base_16k và pro_16k ở 16 kHz cho nhận dạng giọng nói; bản INT8 nặng từ 13,1 MB tới 27,6 MB.",
+        "Mã nguồn theo Apache 2.0, nhưng trọng số theo CC-BY-NC-SA-4.0 nên chưa dùng thương mại được."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Hãy hình dung một voice agent, tức trợ lý AI nói chuyện bằng giọng, nghe qua micro của người dùng. Nếu người bên cạnh đang nói, hệ thống nhận dạng giọng nói có thể chép luôn lời của họ.",
+        "Theo tác giả, các bộ khử ồn mã nguồn mở như RNNoise và DeepFilterNet lọc tốt tiếng ồn đều đều, nhưng gặp khó khi có người khác nói gần đó. Các nhóm làm voice AI vì vậy phải dùng SDK thương mại đóng như Krisp, ai-coustics, hoặc mô hình nặng chạy GPU.",
+        "HarmoChrono nhắm vào khoảng trống đó: tách giọng chính khỏi tiếng người nói chen, tiếng vang phòng và tiếng ồn đường phố, chạy cục bộ trên CPU, không cần API đám mây hay máy chủ GPU.",
+        "## Các khái niệm cần biết",
+        "- Tần số lấy mẫu (sample rate): số lần đo âm thanh mỗi giây. 48 kHz là 48.000 mẫu mỗi giây, giữ được cả dải âm cao. Tác giả làm thêm bản 16 kHz cho nhận dạng giọng nói (ASR), điện thoại và LiveKit.",
+        "- Streaming: xử lý âm thanh từng mẩu nhỏ ngay khi nó tới, thay vì chờ cả file. HarmoChrono nhận mỗi lần 10 ms, tức 480 mẫu ở 48 kHz.",
+        "- Độ trễ (latency): thời gian từ lúc âm thanh vào tới lúc âm thanh sạch ra. Mô hình nhân quả (causal) chỉ dùng quá khứ và một đoạn tương lai rất ngắn đã định trước, nên độ trễ có giới hạn rõ ràng.",
+        "- RTF (real-time factor): thời gian xử lý chia cho thời lượng âm thanh. RTF nhỏ hơn 1 nghĩa là xử lý kịp thời gian thực.",
+        "## Cách hoạt động",
+        "Pipeline của bản 48 kHz theo README:",
+        "- Đầu vào: biến đổi STFT dùng cửa sổ Hann 2.048 mẫu, trượt mỗi lần 480 mẫu, cho ra 1.025 ô tần số. STFT giống việc nhìn xem ở từng thời điểm, những phím đàn nào đang kêu và kêu to cỡ nào.",
+        "- Bộ mã hóa: gom các ô tần số thành 46 băng không đều, theo hướng tâm lý âm học (cách tai người cảm nhận âm thanh).",
+        "- Lõi: các khối kết hợp X-SSM theo thời gian (một dạng mô hình không gian trạng thái, cùng họ ý tưởng với Mamba), trộn hai chiều theo tần số, và mạng SwiGLU. Các khối 3, 5, 7 thêm grouped-query attention nhìn lại 64, 160 và 256 khung.",
+        "- Bộ giải mã: dự đoán một mặt nạ phức và một phần hiệu chỉnh, có nhìn trước hai khung (lookahead).",
+        "- Đầu ra: biến đổi ngược STFT, ghép chồng (overlap-add), rồi trộn với tín hiệu gốc đã căn thời gian.",
+        "Độ trễ thuật toán là 2.528 mẫu: 1.568 mẫu chồng cửa sổ cộng 960 mẫu nhìn trước. Ở 48 kHz, đó là 52,67 ms. Thời gian đệm của thiết bị và thời gian tính toán còn cộng thêm vào con số này.",
+        "## ONNX và vì sao không cần PyTorch",
+        "ONNX là định dạng chuẩn để lưu mô hình học máy dưới dạng đồ thị phép tính. Huấn luyện bằng framework nào cũng được, sau đó xuất ra ONNX và chạy bằng một runtime nhẹ như ONNX Runtime.",
+        "Opset là phiên bản của tập toán tử ONNX. HarmoChrono chỉ dùng toán tử chuẩn của opset 17, không có toán tử tự viết. Vì vậy runtime nào hỗ trợ opset 17 cũng chạy được: Python, trình duyệt qua onnxruntime-web (WebGPU hoặc WASM), C++ và di động. Riêng bản INT4 tùy chọn dùng toán tử MatMulNBits riêng của ONNX Runtime.",
+        "Không cần PyTorch lúc chạy nghĩa là không phải cài một thư viện lớn chỉ để suy luận. Ứng dụng dễ đóng gói hơn và có thể chạy ngay trong trình duyệt. Giống như xem video bằng một trình phát nhẹ, thay vì phải cài cả phần mềm dựng phim.",
+        "Mô hình còn được lượng tử hóa INT8: trọng số lưu bằng số nguyên 8 bit thay vì số thực 32 bit, nên file nhỏ hơn. Bản Pro INT8 giữ phần đầu bộ mã hóa và bộ giải mã ở độ chính xác cao hơn để hạn chế mất chất lượng.",
+        "## Ví dụ",
+        "Đoạn mã dưới đây, rút gọn từ README, nạp bản Pro INT8 trên CPU với 4 luồng và làm sạch cả một file. Sau đó nó minh họa chế độ streaming: mỗi lần đưa vào 480 mẫu (10 ms ở 48 kHz) và nhận lại 480 mẫu đã lọc.",
+        "```python\nimport numpy as np\nfrom harmochrono import VoiceIsolator, HOP_SAMPLES\niso = VoiceIsolator.from_pretrained(\"pro\", variant=\"int8\", device=\"cpu\", threads=4)\nclean_wav, sr = iso.process_file(\"noisy.wav\", \"clean.wav\")\n# Real-time 10 ms causal streaming mode (480 float32 samples @ 48 kHz)\niso.reset()\nframe_480 = np.zeros(HOP_SAMPLES, dtype=np.float32)\nclean_frame_480 = iso.step_10ms(frame_480)\n```",
+        "Trong ứng dụng thật, vòng lặp đọc từng khung từ micro rồi gọi step_10ms liên tục. Repo có ví dụ examples/stream_microphone.py: thu micro 48 kHz và phát ra loa sau khi lọc, chạy trên CPU. Với voice agent, repo có bộ lọc cho Pipecat (đặt trước khâu VAD và STT) và plugin cho LiveKit Agents. Bản trình duyệt chạy hoàn toàn phía client qua AudioWorklet.",
+        "## So với công cụ tương tự",
+        "README so sánh với tám mô hình mở khác, đo trên cùng một máy với 4 luồng CPU. Một số điểm chính:",
+        "- Bản Base INT8 xử lý mỗi khung 10 ms trong 5,68 ms (trung vị), bản Pro INT8 khoảng 9 ms, đều nhanh hơn thời gian thực.",
+        "- Bộ nhớ trạng thái khi streaming (FP32) là 10,03 MB (Base) và 24,68 MB (Pro), so với 914,4 MB của Inworld RT 58M.",
+        "- Với ba người nói chen (LibriSpeech Babble +2 dB), tỷ lệ lỗi từ (WER) của Whisper sau khi lọc là 44,89% (Base) và 47,79% (Pro), so với 57,09% của Inworld RT 58M. Mô hình offline Inworld Offline 64M vẫn tốt hơn ở mục này (30,02%), nhưng không chạy streaming được.",
+        "- Tác giả tự ghi nhận đánh đổi: GTCRN, FastEnhancer-L và DeepFilterNet3 nhẹ hơn nhiều khi chỉ cần lọc tiếng ồn đều đều. Trong bảng của chính tác giả, ở một số bài như EARS Room Reverb và EARS Stationary, điểm OVRL của Pro thấp hơn Inworld RT 58M.",
+        "> Mọi số liệu tốc độ và chất lượng trên do tác giả HarmoChrono tự đo và tự công bố, chưa có kiểm chứng độc lập.",
+        "## Khi nào nên dùng, hạn chế",
+        "- Hợp với voice agent, cuộc gọi, ứng dụng web cần lọc giọng ngay trên máy người dùng, nhất là khi có người khác nói xung quanh.",
+        "- Nếu âm thanh sạch được đưa vào ASR 16 kHz, có thể chọn base_16k hoặc pro_16k để khỏi đổi tần số lấy mẫu; tác giả nói các bản này cần ít hơn khoảng 35% phép tính.",
+        "- Trọng số theo CC-BY-NC-SA-4.0 vì một số bộ dữ liệu huấn luyện có điều khoản phi thương mại. Tác giả dự định huấn luyện lại bằng dữ liệu cho phép thương mại ở bản sau, nhưng hiện chưa có.",
+        "- Độ trễ 50-53 ms chỉ là phần thuật toán; độ trễ thực tế còn cộng thêm đệm thiết bị và thời gian tính.",
+        "## Bắt đầu thử",
+        "Các lệnh sau, lấy từ README, cài gói từ PyPI, làm sạch một file WAV bằng bản Base INT8 trên CPU, rồi đo tốc độ streaming của bản Pro với 4 luồng.",
+        "```bash\npip install harmochrono\nharmochrono clean noisy.wav clean.wav --model base --variant int8 --device cpu\nharmochrono bench --model pro --variant int8 --device cpu --threads 4\n```",
+        "Có thể nghe các mẫu so sánh trên trang mô hình ở Hugging Face, hoặc thử với âm thanh của mình ngay trong trình duyệt."
+      ],
+      "glossary": [
+        {
+          "term": "Voice isolation",
+          "explain": "Tách giọng người nói chính khỏi mọi âm thanh khác, kể cả giọng người khác. Khác khử ồn thông thường chỉ bỏ tiếng ồn nền."
+        },
+        {
+          "term": "Babble",
+          "explain": "Tiếng nhiều người nói chen nhau ở phía sau, như trong quán cà phê. Đây là loại nhiễu khó lọc vì nó cũng là giọng người."
+        },
+        {
+          "term": "Sample rate",
+          "explain": "Số mẫu âm thanh đo được mỗi giây. 48 kHz là 48.000 mẫu mỗi giây; 16 kHz là 16.000 mẫu mỗi giây."
+        },
+        {
+          "term": "Causal / streaming",
+          "explain": "Mô hình chỉ dùng âm thanh đã tới (và một đoạn nhìn trước rất ngắn), nên xử lý được ngay khi âm thanh đang chảy vào."
+        },
+        {
+          "term": "RTF (real-time factor)",
+          "explain": "Thời gian xử lý chia cho thời lượng âm thanh. Dưới 1 nghĩa là xử lý nhanh hơn thời gian thực."
+        },
+        {
+          "term": "ONNX / opset",
+          "explain": "ONNX là định dạng chuẩn để lưu và chạy mô hình học máy trên nhiều nền tảng. Opset là phiên bản của tập phép tính mà file ONNX dùng."
+        },
+        {
+          "term": "Lượng tử hóa INT8",
+          "explain": "Lưu trọng số bằng số nguyên 8 bit thay vì số thực 32 bit. File nhỏ hơn, đổi lại có thể mất một chút chất lượng."
+        },
+        {
+          "term": "STFT",
+          "explain": "Biến đổi Fourier thời gian ngắn: cắt âm thanh thành các khung nhỏ và xem mỗi khung gồm những tần số nào."
+        }
+      ]
+    },
+    {
+      "id": "walzer-viet-nhac-bang-javascript",
+      "group": "explain",
+      "source": "GitHub",
+      "url": "https://github.com/DominikScholz/walzer",
+      "points": 794,
+      "publishedAt": "2026-12-07T22:52:50Z",
+      "hot": false,
+      "readMinutes": 7,
+      "tags": [
+        "audio",
+        "javascript",
+        "rust",
+        "webassembly",
+        "music",
+        "game-dev"
+      ],
+      "titleEn": "The three.js of audio: write songs in a few lines of JavaScript in a live editor, then play them in any app with a small Rust/WASM engine",
+      "titleVi": "Walzer: viết nhạc bằng vài dòng JavaScript rồi phát trong ứng dụng bằng một engine Rust/WASM nhỏ gọn",
+      "summary": "Walzer là thư viện mã nguồn mở cho phép viết một bài nhạc bằng vài dòng JavaScript, nghe ngay trong trình soạn thảo trên trình duyệt, rồi phát bài đó trong ứng dụng hay game. Bài nhạc được biên dịch thành một bản tổng phổ JSON, và một engine Rust nhỏ, khoảng 350 KB WASM đã nén, phát lại bằng nhạc cụ lấy mẫu và hiệu ứng. Dự án còn ở giai đoạn đầu, cú pháp có thể còn thay đổi.",
+      "keyPoints": [
+        "Một bài nhạc là một file JavaScript ngắn: chuỗi ký hiệu cho nốt nhạc, lời gọi phương thức cho âm sắc và hiệu ứng.",
+        "Bài được biên dịch thành bản tổng phổ JSON không còn JavaScript, rồi engine Rust phát lại trong trình duyệt (WASM) hoặc ứng dụng native.",
+        "Engine trên trình duyệt và engine native cho ra cùng âm thanh, nên file WAV kiểm tra được chính là thứ ứng dụng sẽ phát.",
+        "Dự án thiết kế cho AI agent viết nhạc: lỗi báo kèm số dòng, có lệnh render ra WAV không cần trình duyệt.",
+        "Mã nguồn theo MIT; tác giả cảnh báo tên hàm và ký hiệu còn có thể đổi."
+      ],
+      "body": [
+        "## Vấn đề cần giải quyết",
+        "Ứng dụng hay game muốn có nhạc thường chọn một trong hai cách. Cách thứ nhất là đóng gói các file âm thanh lớn. Cách thứ hai là phát qua bộ tổng hợp General MIDI có sẵn.",
+        "Walzer đưa ra cách thứ ba: bài nhạc là một file văn bản ngắn, và một engine nhỏ dựng âm thanh ngay lúc chạy, với nhạc cụ lấy mẫu, bộ lọc, reverb và sidechain. Tác giả muốn Walzer trở thành “three.js của âm thanh”, tức làm cho việc đưa âm nhạc vào ứng dụng dễ như three.js làm với đồ họa 3D trên web.",
+        "## Vài khái niệm âm thanh số",
+        "- Web Audio: API của trình duyệt để tạo và xử lý âm thanh bằng mã. AudioWorklet là phần của Web Audio cho phép chạy mã xử lý âm thanh riêng; Walzer chạy engine WASM của mình trong đó.",
+        "- Tổng hợp âm thanh (synthesis): tạo âm thanh từ dao động tính toán, không cần bản ghi. Walzer có các synth supersaw, pulse, FM, additive, noise và ZzFX.",
+        "- Nhạc cụ lấy mẫu (sampled instrument): dùng bản ghi âm thật của nhạc cụ rồi phát lại ở cao độ cần thiết. Walzer có sẵn grand piano, bộ trống uzu-drumkit, bộ gõ dàn nhạc, âm tiết giọng hát, và tải thêm soundfont General MIDI và nhạc cụ VCSL khi cần.",
+        "- Sequencing: sắp xếp nốt nhạc theo thời gian, tức quyết định nốt nào vang ở nhịp nào. Đây là phần mà ngôn ngữ của Walzer đảm nhận.",
+        "## Cách hoạt động",
+        "Một bài được ghép từ các phần: note() cho nốt, sound() cho âm thanh như trống, degree() cho bậc âm trong gam, chord() cho hợp âm. Hàm stack() chồng nhiều lớp vào cùng một track.",
+        "Chuỗi bên trong mỗi hàm mô tả các bước của một ô nhịp, theo kiểu mini-notation do Tidal Cycles và Alex McLean khởi xướng. Ví dụ, ký hiệu dạng “x(3,8)” rải đều ba nốt trên tám bước, theo thuật toán Bjorklund mà Godfried Toussaint gọi là nhịp Euclid.",
+        "Các phương thức thay đổi từng phần: nhịp điệu (.fast(), .struct(), .every()), cao độ (.scale(), .voicing(), .inversion(), .transpose()) và âm thanh (.sound(), .lpf(), .room(), .duck()). Hàm song() nhận các thiết lập (bpm, số ô nhịp, seed...) và các phần theo tên track.",
+        "Walzer không có pattern engine chạy liên tục. Nó trải từng chuỗi ký hiệu ra theo từng ô nhịp thành một danh sách nốt phẳng, rồi biên dịch thành bản tổng phổ. Một tham số như .lpf(“400 800”) chỉ được đọc một lần cho mỗi nốt, lúc nốt bắt đầu.",
+        "Bản tổng phổ là JSON chứa một vòng lặp gồm nốt, âm thanh và hiệu ứng, không còn chút JavaScript nào. Engine Rust phát nó: dạng WASM trong AudioWorklet trên trình duyệt, hoặc dạng crate Rust, thư viện C, CLI cho ứng dụng native. Engine lặp vòng liền mạch, giữ cả tiếng vọng và đuôi reverb qua điểm nối.",
+        "## Ví dụ",
+        "Đoạn mã dưới đây, lấy từ README, tạo một vòng lặp tám ô nhịp ở 104 BPM gồm ba track: trống kick, bass có ducking, và hợp âm keys. Lời gọi .during(“2-4 6-8”) cho keys chỉ chơi ở các ô nhịp 2-4 và 6-8 (đếm từ 0, không tính số cuối). Đặt keys dưới khóa 0.5 nghĩa là track này chỉ dần hiện ra khi ứng dụng nâng mức intensity lên 0,5.",
+        "```javascript\nimport { chord, note, song, sound } from \"walzerjs\";\nconst kick = sound(\"bd*4\");\nconst bass = note(\"c2 ~ g1 ~\").sound(\"bass\").gain(0.2).duck(0.4);\nconst keys = chord(\"<Cm7 Abmaj7>\").voicing().sound(\"keys\").gain(0.06).room(0.3)\n  .during(\"2-4 6-8\");\nexport default song(\n  { title: \"Eight bars\", bpm: 104, bars: 8 },\n  { kick, bass, 0.5: { keys } },\n);\n```",
+        "Kịch bản minh họa trong game: lúc nhân vật đi dạo, intensity thấp nên chỉ có trống và bass. Khi trận đánh bắt đầu, game gọi player.setIntensity(0.9) để các lớp nhạc phía trên vang lên. Vì bài nhạc là module JavaScript thường, chỉ cần import rồi gọi play(mySong) để phát.",
+        "## Thiết kế cho AI agent",
+        "Tác giả nói rõ Walzer là “AI-first”: thiết kế với giả định nhiều bài sẽ do agent viết. Vì vậy:",
+        "- Lỗi báo ngay bằng câu dễ hiểu kèm số dòng, ví dụ khi gõ nhầm tên phương thức.",
+        "- Bài hợp lệ biên dịch ra bản tổng phổ JSON mà agent đọc và kiểm tra được.",
+        "- Lệnh npm run render -- song.music.js --wasm xuất file WAV từ dòng lệnh, không cần trình duyệt. Thiếu mẫu âm thanh thì render dừng và báo tên mẫu bị thiếu.",
+        "- Trình soạn thảo biên dịch mỗi bài trong sandbox không có mạng, nên có thể thử cả mã người khác gửi.",
+        "## So với cách làm cũ / công cụ tương tự",
+        "So với file âm thanh đóng gói sẵn, một bài Walzer chỉ là vài dòng văn bản, và nhạc có thể đổi theo diễn biến trong ứng dụng qua mức intensity. So với bộ tổng hợp General MIDI, Walzer dùng nhạc cụ lấy mẫu và hiệu ứng kiểu phòng thu. Đổi lại, ứng dụng phải mang theo engine (khoảng 350 KB WASM nén gzip) và các mẫu âm thanh mà bài dùng tới.",
+        "Ý tưởng mini-notation đến từ Tidal Cycles, và tác giả cảm ơn cộng đồng Tidal Cycles và Strudel. Tuy vậy, trình đọc ký hiệu, các hàm và engine là của riêng Walzer, và mã viết cho môi trường khác không chạy được trong Walzer.",
+        "## Khi nào nên dùng, hạn chế",
+        "- Hợp với game và ứng dụng web cần nhạc nền nhẹ, thay đổi theo ngữ cảnh, hoặc quy trình để AI agent viết nhạc rồi tự kiểm tra bằng file WAV.",
+        "- Dự án ở giai đoạn đầu. Tác giả cảnh báo cả ngôn ngữ, tham số lẫn ký hiệu trong chuỗi đều có thể đổi giữa các phiên bản; agent nên đọc docs/API.md của đúng phiên bản đang dùng.",
+        "- Mã của Walzer, bài mẫu và âm thanh của dự án theo giấy phép MIT; thành phần bên thứ ba giữ giấy phép riêng, liệt kê trong docs/LICENSING.md.",
+        "## Bắt đầu thử",
+        "Cần Node.js 22.12 trở lên. Rust chỉ cần khi muốn sửa engine hoặc dùng bản native, vì repo đã có sẵn bản WASM dựng sẵn. Hai lệnh dưới đây, lấy từ README, cài phụ thuộc và chạy trình soạn thảo trên máy.",
+        "```bash\nnpm ci\nnpm run dev\n```",
+        "Sau đó mở http://127.0.0.1:4173, chọn một ví dụ và bấm Play (hoặc Ctrl/Cmd+Enter). Mã sửa xong có hiệu lực từ ô nhịp kế tiếp mà nhạc không dừng. Để dùng trong ứng dụng của mình, cài gói walzerjs từ npm."
+      ],
+      "glossary": [
+        {
+          "term": "Web Audio / AudioWorklet",
+          "explain": "Web Audio là API của trình duyệt để tạo và xử lý âm thanh. AudioWorklet cho phép chạy mã xử lý âm thanh tự viết bên trong nó."
+        },
+        {
+          "term": "WASM (WebAssembly)",
+          "explain": "Định dạng mã nhị phân chạy trong trình duyệt với tốc độ gần mã native. Walzer biên dịch engine Rust sang WASM."
+        },
+        {
+          "term": "Synthesis",
+          "explain": "Tạo âm thanh bằng tính toán, ví dụ từ sóng dao động, thay vì phát lại bản ghi âm."
+        },
+        {
+          "term": "Sampled instrument",
+          "explain": "Nhạc cụ được tạo từ bản ghi âm thật, phát lại ở cao độ cần thiết. Nghe giống thật hơn synth đơn giản."
+        },
+        {
+          "term": "Sequencing",
+          "explain": "Sắp xếp các nốt và âm thanh theo thời gian, quyết định cái gì vang ở nhịp nào."
+        },
+        {
+          "term": "Mini-notation",
+          "explain": "Cách viết nhịp và nốt nhạc bằng chuỗi ký tự ngắn, do Tidal Cycles khởi xướng. Mỗi chuỗi mô tả một ô nhịp."
+        },
+        {
+          "term": "Sidechain ducking",
+          "explain": "Kỹ thuật tự động giảm âm lượng một track khi track khác vang lên, ví dụ bass nhỏ lại mỗi khi trống kick đánh."
+        },
+        {
+          "term": "General MIDI",
+          "explain": "Bộ chuẩn nhạc cụ cho file MIDI. Các bộ tổng hợp General MIDI có sẵn thì nhẹ nhưng âm thanh thường đơn giản."
+        }
+      ]
     }
   ]
 }
