@@ -105,6 +105,18 @@ và tóm tắt của chúng trong "Nghe tin nổi bật", sau các tin `hot`, v�
 - Thứ tự bài trong file là thứ tự hiển thị ở tab "Tất cả".
 - Số báo có `date`, `title` (một dòng nêu tin chính), `intro` (2-3 câu tổng quan), `articles`.
 
+## Bản tiếng Anh (`en`) cho app song ngữ
+
+App Android Đọc Báo có chế độ xem bài AI song ngữ / chỉ tiếng Anh / chỉ tiếng Việt. Mỗi bài có thể có trường `en`:
+`{ "title", "summary", "keyPoints": [...], "body": [...], "glossary": [{ "term", "explain" }] }`, dịch từ bản tiếng Việt.
+
+- `body`, `keyPoints`, `glossary` cùng số phần tử và thứ tự với bản tiếng Việt (app ghép từng đoạn); giữ dấu `## `, `- `, `> `;
+  đoạn mã chép nguyên văn. Kiểm tra trong scripts/english.mjs (publish báo lỗi nếu `en` lệch).
+- Không viết `en` khi làm số. Sau khi số qua kiểm tra, scripts/daily.ps1 chạy lượt riêng theo scripts/translate-prompt.md
+  (quyền hẹp trong scripts/translate-settings.json): subagent viết work/drafts/en-*.json, rồi
+  `npm run merge-en -- <ngày> work/drafts/en-*.json` chỉ ghép bài đúng. `npm run merge-en -- <ngày> --missing` liệt kê bài còn thiếu.
+- Bài không có `en` vẫn hợp lệ: app tự dịch bằng máy trên điện thoại.
+
 ## Chuyên đề (series)
 
 - Loạt bài chuyên sâu tự biên soạn, nằm ở `public/data/series/<slug>.json` (`slug`, `title`, `intro`, `updated`,

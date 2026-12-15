@@ -15,6 +15,7 @@ import { existsSync } from 'node:fs'
 import {
   ISSUES_DIR, KEEP_DAYS, SEEN_DAYS, articleKeys, daysBefore, loadIssues, loadSeen, saveSeen, titleSimilarity, todayVn,
 } from './dedup.mjs'
+import { englishProblems } from './english.mjs'
 
 const GROUPS = new Set(['explain', 'research', 'lab', 'newsletter', 'press', 'community'])
 /** "explain": in-depth articles on a new technology or repository of the day (see CLAUDE.md). */
@@ -95,6 +96,8 @@ for (const { file, date } of await loadIssues()) {
       if (!Array.isArray(a.body) || a.body.length < EXPLAIN_MIN_BODY) err(`${at}: explain article needs at least ${EXPLAIN_MIN_BODY} body blocks`)
       if (!Array.isArray(a.glossary) || a.glossary.length < EXPLAIN_MIN_TERMS) err(`${at}: explain article needs at least ${EXPLAIN_MIN_TERMS} glossary terms`)
     }
+    // English edition for the app's bilingual view (scripts/english.mjs): optional, but must mirror the Vietnamese
+    if (a.en != null) for (const p of englishProblems(a)) err(`${at}: ${p}`)
 
     for (const k of articleKeys(a)) {
       if (byKey.has(k)) err(`${at}: trùng bài ${byKey.get(k)} (${k})`)

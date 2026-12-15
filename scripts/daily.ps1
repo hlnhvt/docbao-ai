@@ -3,7 +3,9 @@
 # 2. Asks Claude (Sonnet) to write today's issue, following scripts/daily-prompt.md. A retry run finds the
 #    issue written and only checks and pushes.
 #    If Claude is missing, broken or too old, reinstalls Claude Code and tries once more.
-# 3. When the final check passes, commits public/data and data, then pushes main.
+# 3. Asks Claude to add the English edition of every article (scripts/translate-prompt.md), for the app's
+#    bilingual view. Optional: when it fails, the issue is published in Vietnamese only.
+# 4. When the final check passes, commits public/data and data, then pushes main.
 # When no issue could be written, shows a Windows notification and exits 1 (visible in Task Scheduler).
 # Log: work/logs/daily-<date>.log
 #
@@ -66,16 +68,23 @@ function Find-Claude {
   return $null
 }
 
-function Write-Issue {
+# Subagents run in the background in print mode, and by default the CLI stops them 10 minutes after the main
+# agent's last turn: on 2026-12-15 that killed the last "Tìm hiểu sâu" writer and no issue was assembled.
+# Wait up to an hour instead (the whole run normally takes 20-30 minutes).
+$env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = '3600000'
+
+function Write-Issue { Invoke-Claude 'scripts\daily-prompt.md' 'scripts/daily-settings.json' }
+
+function Invoke-Claude($promptFile, $settings) {
   if (-not $script:claude) { Log 'claude: no working claude.exe found'; return @{ Code = 127; Out = '' } }
-  $prompt = (Get-Content -Raw -Encoding utf8 'scripts\daily-prompt.md').Replace('{{DATE}}', $date)
+  $prompt = (Get-Content -Raw -Encoding utf8 $promptFile).Replace('{{DATE}}', $date)
   # The model reads untrusted web pages, so it runs isolated from the user's own Claude settings and MCP
   # servers, with the narrow permissions in scripts/daily-settings.json: read the project, write only
   # work/ and public/data/issues/, run only the project's npm scripts. No node/shell/git, no web access.
   $global:LASTEXITCODE = 0
   try {
     $out = $prompt | & $script:claude -p --model claude-sonnet-5-5 --setting-sources project `
-      --settings scripts/daily-settings.json --strict-mcp-config *>&1 | Out-String
+      --settings $settings --strict-mcp-config *>&1 | Out-String
     $code = $LASTEXITCODE
   } catch {
     $out = "$_"
@@ -130,6 +139,28 @@ if (Test-Path "public\data\issues\$date.json") {
   if (-not $wrote) {
     Log "ERROR: issue $date was not written"
     Notify 'Đọc Báo AI: chưa làm được số hôm nay' "Số $date chưa được viết. Tác vụ sẽ thử lại; xem log work\logs\daily-$date.log"
+  }
+}
+
+# English edition of every article. Its drafts are checked by scripts/merge-en.mjs before they reach the issue;
+# the issue is still kept as it was before, in case the final check fails because of the English part.
+$issue = "public\data\issues\$date.json"
+$needsEnglish = $false
+if (Test-Path $issue) {
+  node scripts/merge-en.mjs $date --missing *>&1 | Out-Null
+  $needsEnglish = $LASTEXITCODE -ne 0
+}
+if ($needsEnglish) {
+  if (-not $script:claude) { $script:claude = Find-Claude }
+  Copy-Item -Force $issue "work\$date-before-en.json"
+  if (Test-Path 'work\drafts') { Get-ChildItem 'work\drafts' -Filter 'en-*.json' | Remove-Item -Force }
+  Log "claude: English edition of $date"
+  $null = Invoke-Claude 'scripts\translate-prompt.md' 'scripts/translate-settings.json'
+  node scripts/merge-en.mjs $date --missing *>&1 | Out-File -Append -Encoding utf8 $log
+  node scripts/publish.mjs *>&1 | Out-Null
+  if ($LASTEXITCODE -ne 0) {
+    Log 'ERROR: check failed after the English edition, restoring the Vietnamese-only issue'
+    Copy-Item -Force "work\$date-before-en.json" $issue
   }
 }
 
